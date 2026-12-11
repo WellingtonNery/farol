@@ -4,6 +4,8 @@ Aplicativo web progressivo (PWA) de uso pessoal para acompanhar uma trilha de le
 
 Cada conta começa vazia e escolhe, na primeira entrada, entre montar a própria trilha (marcando o que já leu, o que quer ler e o ritmo mensal; o app ordena e divide em meses) ou usar a trilha pronta. Todos os livros ficam numa biblioteca com status: na trilha, lendo, relendo, lido, fora da trilha e não vou ler.
 
+Também há busca de livros na Open Library ao adicionar (título, autor, número de páginas e capa preenchidos a partir de uma sugestão), trechos favoritos guardados por livro com página, cronômetro de sessões de leitura que calcula o ritmo em páginas por hora, meta anual de livros e uma retrospectiva por ano que pode ser compartilhada como imagem. A data de término de cada livro lido pode ser informada ao montar a trilha, ao concluir, na estante ou na ficha do livro, o que permite incluir na retrospectiva leituras de anos anteriores. Na tela inicial do celular, o ícone do app oferece atalhos para atualizar a página do livro atual e para adicionar um livro.
+
 O aplicativo funciona sem conexão e sincroniza os dados entre celular e computador por meio de uma conta própria (e-mail e senha), sem depender de login social.
 
 ## Como este projeto foi feito: com IA, de forma declarada
@@ -11,7 +13,7 @@ O aplicativo funciona sem conexão e sincroniza os dados entre celular e computa
 Este projeto foi construído com inteligência artificial, e isso é dito aqui de propósito. O código, o esquema do banco de dados e os testes automatizados foram gerados pelo Claude (Anthropic) a partir das minhas instruções. O trabalho que coube a mim foi o de quem especifica, dirige e valida:
 
 - **Problema e requisitos.** O app nasceu de uma necessidade minha: seguir uma trilha de leitura definida (começando em *As Ondas*, de Virginia Woolf), marcar cada livro como concluído, dar notas de uma a cinco estrelas e, ao trocar o próximo livro, receber as melhores alternativas e ver o restante da trilha reorganizado para alternar leituras leves e densas. Também defini que qualquer livro pudesse ser adicionado e que as capas aparecessem.
-- **Direção do produto.** Revisei cada versão e pedi correções e melhorias até chegar a algo que eu usasse de verdade. Foram sete versões, da primeira página até o app instalável com sincronização, contas independentes e biblioteca.
+- **Direção do produto.** Revisei cada versão e pedi correções e melhorias até chegar a algo que eu usasse de verdade. Foram dez versões, da primeira página até o app instalável com sincronização, contas independentes, biblioteca, trechos, cronômetro e retrospectiva. Na nona, pedi uma pesquisa de incrementos que agregassem algo, escolhi entre as propostas e organizei a entrega em quatro sprints. Na décima, pedi que a data de término pudesse ser informada ao marcar um livro como lido, para que a retrospectiva refletisse também o que li antes de usar o app.
 - **Decisões de arquitetura.** Decidi tirar o app do ambiente do Claude e hospedá-lo no GitHub Pages, funcionando no celular e no computador, com conta própria (sem depender de login do Google) e sincronização entre os aparelhos.
 - **Segurança como requisito.** Exigi que as boas práticas fossem pesquisadas e aplicadas, e que cada decisão viesse com a fonte (tabela abaixo). A configuração do Supabase (cadastro desligado, conta, chaves) e a publicação foram feitas por mim.
 
@@ -26,12 +28,14 @@ Por que declarar: hoje, saber transformar uma necessidade em requisitos claros, 
 | Autenticação | Supabase Auth (e-mail e senha, TOTP opcional) | Serviço gerenciado: o hash e o armazenamento das senhas não ficam a cargo do aplicativo |
 | Dados | Postgres do Supabase via API REST (PostgREST) | Regras de acesso aplicadas no próprio banco (RLS) |
 | Offline | `localStorage` + service worker | O app abre e registra leituras sem internet; sincroniza depois |
+| Catálogo externo | Open Library (busca e capas) | Base aberta e gratuita, sem chave de API; usada só quando a pessoa busca [13][14] |
+| Atalhos | `shortcuts` do manifesto | Ações direto do ícone instalado, sem código nativo [15] |
 
 O navegador conversa com o Supabase por `fetch`, sem bibliotecas de terceiros, o que reduz a superfície de ataque da cadeia de dependências.
 
 ### Sincronização
 
-Cada gravação leva um carimbo de tempo (`ts`). O servidor só aceita a atualização se o `ts` armazenado for menor (`PATCH ... ?ts=lt.<ts>`), de modo que um aparelho desatualizado nunca sobrescreve um estado mais novo. Quando os dois aparelhos mudaram desde a última sincronização, a estrutura da trilha vem do estado mais recente e o diário, as páginas, as anotações e as notas são combinados.
+Cada gravação leva um carimbo de tempo (`ts`). O servidor só aceita a atualização se o `ts` armazenado for menor (`PATCH ... ?ts=lt.<ts>`), de modo que um aparelho desatualizado nunca sobrescreve um estado mais novo. Quando os dois aparelhos mudaram desde a última sincronização, a estrutura da trilha vem do estado mais recente e o diário, as páginas, as anotações, as notas, os trechos, as sessões do cronômetro e a meta são combinados; uma data de término informada em um só aparelho não se perde.
 
 ## Segurança
 
@@ -45,17 +49,19 @@ Cada gravação leva um carimbo de tempo (`ts`). O servidor só aceita a atualiz
 | Senha mínima de 15 caracteres na criação de senha nova, sem regras de composição e sem truncamento silencioso (limite de 72 bytes verificado antes de enviar) | NIST SP 800-63B-4 (15 caracteres quando a senha é o único fator) [8]; OWASP ASVS 2.1.1 (mínimo de 12) [9]; OWASP sobre comprimento máximo e truncamento [7] |
 | Mensagem de erro genérica no login e no "esqueci a senha" (não revela se o e-mail existe) e espera progressiva após 5 falhas, além do limite de taxa do próprio Supabase | OWASP Authentication Cheat Sheet [7] |
 | A senha nunca é armazenada; só os tokens da sessão, em `sessionStorage` quando o usuário não pede para manter a conexão | Minimiza o que fica no aparelho |
-| Content Security Policy por `<meta>`: scripts só do próprio site, nenhum script em linha, conexões apenas com `*.supabase.co`, `object-src 'none'`, `base-uri 'none'`, `form-action 'none'` | O GitHub Pages não permite cabeçalhos HTTP personalizados; a meta tag é a alternativa [10] |
+| Content Security Policy por `<meta>`: scripts só do próprio site, nenhum script em linha, conexões apenas com `*.supabase.co` e `openlibrary.org`, imagens externas apenas de `covers.openlibrary.org` (e do `archive.org`, para onde as capas redirecionam), `object-src 'none'`, `base-uri 'none'`, `form-action 'none'` | O GitHub Pages não permite cabeçalhos HTTP personalizados; a meta tag é a alternativa [10] |
 | Proteção contra clickjacking por CSS e JavaScript (a página só aparece fora de iframe) | `frame-ancestors` não funciona em meta tag; a OWASP descreve a defesa por script para esse caso [11] |
 | Todo conteúdo exibido passa por escape de HTML; dados vindos do servidor passam pela mesma validação dos dados locais | Defesa contra XSS mesmo com dados adulterados |
 | Restrições no banco: tamanho do estado, formato `data:image/(jpeg\|png\|webp)` e tamanho das capas, limite de 400 capas, recusa de `ts` no futuro | Defesa em profundidade: o cliente não é a única barreira |
 | Dados pessoais (notas, comentários, progresso) ficam só no banco; o código contém apenas o catálogo | Princípio da necessidade (LGPD, art. 6º, III) [12] |
+| Busca na Open Library: só o texto digitado sai do aparelho, sem cookies (`credentials: 'omit'`) e sem referrer; a resposta é validada (tipos e tamanhos) antes de aparecer; a capa só é aceita no formato `https://covers.openlibrary.org/b/id/<número>-L.jpg`, buscada pelo identificador da capa | A API de busca é pública e sem chave [13]; capas por identificador (`/b/id/`) não entram no limite de requisições aplicado às buscas por ISBN e outros códigos [14] |
+| A retrospectiva é desenhada num `canvas` no próprio aparelho e compartilhada pela Web Share API; onde ela não aceita arquivos, a imagem é baixada | Nada sai do aparelho sem uma ação da pessoa [16] |
 | `noindex` e `robots.txt` bloqueando indexação; `Referrer-Policy: no-referrer` | O app é pessoal e não deve aparecer em buscadores |
 
 ### Testes
 
 - `supabase/testes/`: testes das políticas RLS em Postgres 16, com um esquema `auth` simulado (funções `auth.uid()` e `auth.jwt()` como as do Supabase). Cobrem leitura e escrita entre contas diferentes, acesso anônimo, guarda de `ts`, relógio no futuro, formato das capas e bloqueio de sessões `aal1` quando a verificação em duas etapas está ativa.
-- Testes de ponta a ponta (Playwright, 85 verificações em dois roteiros) contra um servidor que imita as APIs do Supabase: login, senha errada, limite de tentativas, importação de backup, sincronização entre dois aparelhos, conflito com um aparelho offline, troca de capa, ativação de TOTP, login com código, recuperação de senha, uso offline com service worker, recusa da chave secreta e execução dentro de iframe.
+- Testes de ponta a ponta (Playwright, 130 verificações em quatro roteiros) contra um servidor que imita as APIs do Supabase: login, senha errada, limite de tentativas, importação de backup, sincronização entre dois aparelhos, conflito com um aparelho offline, troca de capa, ativação de TOTP, login com código, recuperação de senha, uso offline com service worker, recusa da chave secreta e execução dentro de iframe. O terceiro roteiro simula a Open Library e cobre sugestões ao adicionar, troca de capa, atalhos do ícone, trechos (inclusive o trecho do dia), cronômetro que continua contando depois de fechar o app, meta anual e a imagem da retrospectiva. O quarto cobre a data de término: ao montar a trilha, ao remarcar na estante, na ficha, ao concluir e ao adicionar um livro já lido, além da recusa de datas no futuro, da retrospectiva de anos anteriores e da combinação entre aparelhos.
 
 ## Estrutura
 
@@ -65,7 +71,7 @@ app.js                 o aplicativo (trilha, algoritmo, estante, diário, sincro
 nuvem.js               autenticação e chamadas ao Supabase
 config.js              endereço do projeto e chave publicável
 sw.js                  service worker (uso offline)
-manifest.webmanifest   instalação como aplicativo
+manifest.webmanifest   instalação como aplicativo e atalhos do ícone
 covers/  icons/        capas do catálogo e ícones
 supabase/schema.sql    tabelas, gatilhos, permissões e políticas RLS
 supabase/testes/       testes das políticas
@@ -85,3 +91,7 @@ supabase/testes/       testes das políticas
 10. GitHub Community. *HTTP Headers (e.g. Content-Security-Policy) on Pages* (#54257). https://github.com/orgs/community/discussions/54257
 11. OWASP. *Clickjacking Defense Cheat Sheet*. https://cheatsheetseries.owasp.org/cheatsheets/Clickjacking_Defense_Cheat_Sheet.html
 12. Brasil. *Lei nº 13.709/2018 (LGPD)*. https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm
+13. Open Library. *Search API*. https://openlibrary.org/dev/docs/api/search
+14. Open Library. *Covers API*. https://openlibrary.org/dev/docs/api/covers
+15. MDN Web Docs. *shortcuts* (Web app manifest). https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest/Reference/shortcuts
+16. MDN Web Docs. *Navigator: share() method*. https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share

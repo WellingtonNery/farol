@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://covers.openlibrary.org https://*.archive.org; connect-src 'self' https://*.supabase.co https://openlibrary.org; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
@@ -107,6 +107,43 @@ body:has(#fab:not([hidden])) .toast{bottom:calc(146px + env(safe-area-inset-bott
 .fb::before{content:"";position:absolute;inset:6cqw;border:1px solid currentColor;opacity:.22;border-radius:2px;pointer-events:none}
 /* com uma janela aberta, o aviso sobe pro topo pra não cobrir o formulário */
 body:has(#m:not([hidden])) .toast{bottom:auto;top:calc(12px + env(safe-area-inset-top,0px))}
+/* v10: data de término */
+.dchip{position:relative;display:inline-flex;align-items:center;max-width:100%;min-height:28px;margin-top:6px;padding:3px 10px;border:1px dashed var(--line);border-radius:999px;font-size:12.5px;font-weight:600;color:var(--mute);cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .12s cubic-bezier(.2,.8,.2,1),background-color .12s,border-color .12s}
+.dchip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.dchip.on{border-style:solid;border-color:transparent;background:var(--soft);color:var(--ink)}
+.dchip:active{transform:scale(.97)}
+.dchip:has(:focus-visible){outline:2px solid var(--coral);outline-offset:2px}
+.dchip input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;font-size:16px;cursor:pointer;-webkit-appearance:none;appearance:none;touch-action:manipulation}
+.dline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;font-size:14px;color:var(--mute)}
+.dline .dchip{margin-top:0;min-height:36px;padding:6px 14px;font-size:14px}
+.rys{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}
+@media (hover:hover) and (pointer:fine){.dchip:hover{border-color:var(--sea2)}}
+/* v9: busca na Open Library */
+.olr{list-style:none;padding:0;margin:-4px 0 16px;border:1px solid var(--line);border-radius:14px;max-height:320px;overflow:auto;overscroll-behavior:contain;background:var(--card)}
+.olr li{border-bottom:1px solid var(--line)}.olr li:last-child{border:0}
+.olb{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:8px 10px;min-height:58px;color:var(--ink)}
+.olr .hint{padding:10px 12px;margin:0}
+.olg{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:14px 10px}
+/* trechos */
+.qbox{margin-top:18px}
+.qts{list-style:none;padding:0;margin:8px 0 0}
+.qt{border-left:3px solid var(--coral);padding:2px 0 2px 14px;margin:12px 0}
+.qt blockquote{margin:0;font:500 17px/1.5 Newsreader,Georgia,serif;white-space:pre-line;overflow-wrap:anywhere}
+.qm{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;margin-top:2px}.qm small{color:var(--mute);font-size:13px}.qm .lnk{min-height:36px;font-size:14px}
+.big-q{margin:4px 0 0;font:500 21px/1.45 Newsreader,Georgia,serif;white-space:pre-line;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
+.qday{border-left:4px solid var(--coral)}.qday .meta{margin-top:6px}.qday .lnk{font-size:14px;min-height:32px;padding:0}
+/* cronômetro */
+.tmr{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--card)}
+.tmr b{font:600 24px Newsreader,Georgia,serif;font-variant-numeric:tabular-nums;min-width:68px}.tmr .lbl{color:var(--mute);font-size:14px;flex:1}
+.live{width:10px;height:10px;border-radius:50%;background:var(--coral);animation:blink 1.4s ease-in-out infinite;flex:none}
+@keyframes blink{50%{opacity:.25}}
+/* meta e retrospectiva */
+.gbar{position:relative;height:12px;border-radius:99px;background:var(--soft);margin-top:14px}
+.gbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--sea2),var(--coral));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.gbar u{position:absolute;top:-4px;bottom:-4px;width:2px;border-radius:2px;background:var(--ink);opacity:.35}
+.rgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
+.rc{background:var(--soft);border-radius:16px;padding:14px}.rc b{display:block;font:600 30px/1.1 Newsreader,Georgia,serif}.rc span{color:var(--mute);font-size:13px}
+.rtop{display:flex;gap:14px;align-items:center;margin-top:6px}.rtop b{font:600 20px Newsreader,Georgia,serif}.rtop .mini{margin:4px 0 0}
 </style>
 </head>
 <body>
@@ -194,6 +231,7 @@ body:has(#m:not([hidden])) .toast{bottom:auto;top:calc(12px + env(safe-area-inse
 <section id="t-agora">
   <div class="card now" id="now" aria-live="polite"></div>
   <div class="card today" id="today"></div>
+  <div class="card qday" id="qday" hidden></div>
   <div class="card nextc" id="next"></div>
 <style>
 .h2row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
@@ -320,12 +358,14 @@ footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:w
 </style>
 <section id="t-diario" hidden>
   <div class="kpis" id="kpis"></div>
+  <div class="card" id="meta"></div>
   <div class="card">
     <div class="h2row"><h2 style="font-size:22px">Dias de leitura</h2><span class="cap" id="hmcap" style="margin:0"></span></div>
     <div class="heat" id="heat"></div>
     <div class="hlg">menos <i style="background:var(--h0)"></i><i style="background:var(--h1)"></i><i style="background:var(--h2)"></i><i style="background:var(--h3)"></i><i style="background:var(--h4)"></i> mais páginas</div>
   </div>
   <div class="card" id="retro"></div>
+  <div class="card" id="qts"></div>
   <div class="card"><h2 style="font-size:22px">Anotações</h2><ul class="notes" id="notes"></ul></div>
 </section>
 
