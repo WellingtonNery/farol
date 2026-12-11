@@ -2,6 +2,8 @@
 
 Aplicativo web progressivo (PWA) de uso pessoal para acompanhar uma trilha de leitura: livro atual, páginas lidas e previsão de término, ordem da trilha por blocos, estante de lidos com notas de uma a cinco estrelas, anotações por livro e diário de leitura. A troca do próximo livro é apoiada por um algoritmo que equilibra livros leves, médios e densos.
 
+Cada conta começa vazia e escolhe, na primeira entrada, entre montar a própria trilha (marcando o que já leu, o que quer ler e o ritmo mensal; o app ordena e divide em meses) ou usar a trilha pronta. Todos os livros ficam numa biblioteca com status: na trilha, lendo, relendo, lido, fora da trilha e não vou ler.
+
 O aplicativo funciona sem conexão e sincroniza os dados entre celular e computador por meio de uma conta própria (e-mail e senha), sem depender de login social.
 
 ## Como este projeto foi feito: com IA, de forma declarada
@@ -9,7 +11,7 @@ O aplicativo funciona sem conexão e sincroniza os dados entre celular e computa
 Este projeto foi construído com inteligência artificial, e isso é dito aqui de propósito. O código, o esquema do banco de dados e os testes automatizados foram gerados pelo Claude (Anthropic) a partir das minhas instruções. O trabalho que coube a mim foi o de quem especifica, dirige e valida:
 
 - **Problema e requisitos.** O app nasceu de uma necessidade minha: seguir uma trilha de leitura definida (começando em *As Ondas*, de Virginia Woolf), marcar cada livro como concluído, dar notas de uma a cinco estrelas e, ao trocar o próximo livro, receber as melhores alternativas e ver o restante da trilha reorganizado para alternar leituras leves e densas. Também defini que qualquer livro pudesse ser adicionado e que as capas aparecessem.
-- **Direção do produto.** Revisei cada versão e pedi correções e melhorias até chegar a algo que eu usasse de verdade. Foram sete versões, da primeira página até o app instalável com sincronização.
+- **Direção do produto.** Revisei cada versão e pedi correções e melhorias até chegar a algo que eu usasse de verdade. Foram sete versões, da primeira página até o app instalável com sincronização, contas independentes e biblioteca.
 - **Decisões de arquitetura.** Decidi tirar o app do ambiente do Claude e hospedá-lo no GitHub Pages, funcionando no celular e no computador, com conta própria (sem depender de login do Google) e sincronização entre os aparelhos.
 - **Segurança como requisito.** Exigi que as boas práticas fossem pesquisadas e aplicadas, e que cada decisão viesse com a fonte (tabela abaixo). A configuração do Supabase (cadastro desligado, conta, chaves) e a publicação foram feitas por mim.
 
@@ -53,7 +55,7 @@ Cada gravação leva um carimbo de tempo (`ts`). O servidor só aceita a atualiz
 ### Testes
 
 - `supabase/testes/`: testes das políticas RLS em Postgres 16, com um esquema `auth` simulado (funções `auth.uid()` e `auth.jwt()` como as do Supabase). Cobrem leitura e escrita entre contas diferentes, acesso anônimo, guarda de `ts`, relógio no futuro, formato das capas e bloqueio de sessões `aal1` quando a verificação em duas etapas está ativa.
-- Testes de ponta a ponta (Playwright, 49 verificações) contra um servidor que imita as APIs do Supabase: login, senha errada, limite de tentativas, importação de backup, sincronização entre dois aparelhos, conflito com um aparelho offline, troca de capa, ativação de TOTP, login com código, recuperação de senha, uso offline com service worker, recusa da chave secreta e execução dentro de iframe.
+- Testes de ponta a ponta (Playwright, 85 verificações em dois roteiros) contra um servidor que imita as APIs do Supabase: login, senha errada, limite de tentativas, importação de backup, sincronização entre dois aparelhos, conflito com um aparelho offline, troca de capa, ativação de TOTP, login com código, recuperação de senha, uso offline com service worker, recusa da chave secreta e execução dentro de iframe.
 
 ## Estrutura
 

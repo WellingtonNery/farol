@@ -24,25 +24,25 @@ vilarejo|O Vilarejo|Raphael Montes|1|O lado escuro|0||l0
 bruxa|A Bruxa Não Vai para a Fogueira Neste Livro|Amanda Lovelace|1|Amor e identidade|0||l0
 amorobvio|O Amor Não É Óbvio|Elayne Baeta|1|Amor e identidade|0||l0
 ladykillers|Lady Killers|Tori Telfer|1|O lado escuro|0||l0
-ondas|As Ondas|Virginia Woolf|3|Tempo sobre o eu|0|Sua favorita. O começo de tudo.|
+ondas|As Ondas|Virginia Woolf|3|Tempo sobre o eu|0|O começo de tudo: seis vozes da infância à velhice, em prosa que parece poema.|
 farol|Ao Farol|Virginia Woolf|3|Tempo sobre o eu|0|A Woolf mais próxima de As Ondas.|
 quarto|Quarto de Despejo|Carolina Maria de Jesus|1|O olhar social|1|Diário real, direto e curto. Perfeito pro Kindle no ônibus.|
 estrangeiro|O Estrangeiro|Albert Camus|2|Tempo sobre o eu|1|Curto, frases simples e ideia grande.|
 castelo|Sempre Vivemos no Castelo|Shirley Jackson|1|O lado escuro|1|Curto, gótico e inquietante, com humor macabro.|
 ivan|A Morte de Ivan Ilitch|Liev Tolstói|2|Tempo sobre o eu|1|Um homem diante da morte revendo como viveu.|
 lanterna|A Lanterna das Memórias Perdidas|Sanaka Hiiragi|1|Tempo sobre o eu|1|Acolhedor, no mesmo tema de Ivan Ilitch.|
-subsolo|Memórias do Subsolo|Fiódor Dostoiévski|3|Tragédia com ternura|1|Curto e ácido; você já gostou de Noites Brancas.|
+subsolo|Memórias do Subsolo|Fiódor Dostoiévski|3|Tragédia com ternura|1|Curto e ácido: um homem amargo falando sozinho sobre consciência e liberdade.|
 colina|A Assombração da Casa da Colina|Shirley Jackson|1|O lado escuro|1|O livro que inspirou A Maldição da Residência Hill.|
 metamorfose|A Metamorfose|Franz Kafka|2|O lado escuro|1|O absurdo concreto, parente dos seus poemas.|
-veronika|Veronika Decide Morrer|Paulo Coelho|1|Tragédia com ternura|1|Você deu 5 e parou pela faculdade. Terminar dá embalo.|p
-tabacaria|Tabacaria|Fernando Pessoa|3|Tempo sobre o eu|1|O tom do seu poema "Fluído". Cabe numa tarde.|
-dorian|O Retrato de Dorian Gray|Oscar Wilde|2|Tempo sobre o eu|1|Vaidade e envelhecer: sua pergunta sobre a beleza, em romance.|
+veronika|Veronika Decide Morrer|Paulo Coelho|1|Tragédia com ternura|1|Uma jovem internada num hospital psiquiátrico redescobre a vontade de viver.|p
+tabacaria|Tabacaria|Fernando Pessoa|3|Tempo sobre o eu|1|O grande poema de Álvaro de Campos sobre fracasso e sonho. Cabe numa tarde.|
+dorian|O Retrato de Dorian Gray|Oscar Wilde|2|Tempo sobre o eu|1|Vaidade, beleza e o preço de não envelhecer.|
 tristeza|Bom Dia, Tristeza|Françoise Sagan|1|Amor e identidade|1|Verão na Riviera aos 17 anos, curtíssimo.|
-cmbyn|Me Chame pelo Seu Nome|André Aciman|2|Amor e identidade|1|Seu filme favorito em livro.|
+cmbyn|Me Chame pelo Seu Nome|André Aciman|2|Amor e identidade|1|Um verão na Itália e o primeiro amor de Elio por Oliver.|
 gatsby|O Grande Gatsby|F. Scott Fitzgerald|2|Tempo sobre o eu|1|Verão dourado, desejo e nostalgia. Fecha as férias.|
 ove|Um Homem Chamado Ove|Fredrik Backman|1|Tempo sobre o eu|2|Fácil de pegar em pedacinhos com a faculdade.|
 cafe|Antes que o Café Esfrie|Toshikazu Kawaguchi|1|Tempo sobre o eu|2|Acolhedor, com premissa de "e se".|
-bras|Memórias Póstumas de Brás Cubas|Machado de Assis|2|Tempo sobre o eu|2|Capítulos curtíssimos, ótimos pro semestre.|p
+bras|Memórias Póstumas de Brás Cubas|Machado de Assis|2|Tempo sobre o eu|2|Narrado por um defunto, irônico e engraçado. Capítulos curtíssimos.|p
 capitaes|Capitães da Areia|Jorge Amado|1|O olhar social|2|Fio social com ternura e ritmo.|
 apanhador|O Apanhador no Campo de Centeio|J. D. Salinger|1|Tragédia com ternura|2|Narrador adolescente irônico e quebrado, humor torto.|
 less|As Desventuras de Arthur Less|Andrew Sean Greer|1|Amor e identidade|2|Escritor gay fracassado chegando aos 50: engraçado e melancólico.|
@@ -52,12 +52,12 @@ mulher|Uma Mulher|Annie Ernaux|1|Tempo sobre o eu|2|Curtíssimo, memória e luto
 frank|Frankenstein|Mary Shelley|2|Tragédia com ternura|2|O coração puro rejeitado que te fascina.|
 charing|84 Charing Cross Road|Helene Hanff|1|Repertório|2|Cartas curtas, perfeito pra semana de provas.|
 veneza|Morte em Veneza|Thomas Mann|2|Tempo sobre o eu|2|Beleza, desejo, envelhecer e morte, curto.|
-medicina|Medicina Macabra|Thomas Morris|1|O lado escuro|2|Você começou e parou pela correria. Capítulos curtos, bons pro semestre.|p
-cartas|Todas as Cartas|Clarice Lispector|2|Tempo sobre o eu|2|Você começou. Cartas curtas pra ler aos pedaços, ponte de volta pra Clarice.|p
-anna|Anna Kariênina|Liev Tolstói|3|Tragédia com ternura|3|O grande das férias de julho. Lembre: você só tem o volume 1.|
+medicina|Medicina Macabra|Thomas Morris|1|O lado escuro|2|Histórias reais e bizarras da medicina antiga. Capítulos curtos.|p
+cartas|Todas as Cartas|Clarice Lispector|2|Tempo sobre o eu|2|As cartas da Clarice, pra ler aos pedaços.|p
+anna|Anna Kariênina|Liev Tolstói|3|Tragédia com ternura|3|Amor, família e sociedade na Rússia. Longo: confira se a sua edição tem um ou dois volumes.|
 encontre|Encontre-me|André Aciman|1|Amor e identidade|3|Elio, Oliver e o pai de Elio anos depois.|
-respiracao|Quando a Respiração Vira Ar|Paul Kalanithi|1|Tempo sobre o eu|3|Você marcou "quero muito". Respiro depois de Anna.|
-arantes|A Morte É um Dia que Vale a Pena Viver|Ana Claudia Quintana Arantes|1|Tempo sobre o eu|3|Você quis dar outra chance a ele.|p
+respiracao|Quando a Respiração Vira Ar|Paul Kalanithi|1|Tempo sobre o eu|3|Um neurocirurgião escrevendo enquanto enfrenta um câncer. Curto e luminoso.|
+arantes|A Morte É um Dia que Vale a Pena Viver|Ana Claudia Quintana Arantes|1|Tempo sobre o eu|3|Uma médica de cuidados paliativos sobre o que a morte ensina sobre viver.|p
 descanso|Meu Ano de Descanso e Relaxamento|Ottessa Moshfegh|2|Tragédia com ternura|3|O mais perto de BoJack em livro.|
 estrela|A Hora da Estrela|Clarice Lispector|2|O olhar social|3|Teste de volta à Clarice.|
 estrada|A Estrada|Cormac McCarthy|2|Tragédia com ternura|3|Pai e filho num mundo acabado.|
@@ -65,56 +65,86 @@ someone|Someone Who Will Love You in All Your Damaged Glory|Raphael Bob-Waksberg
 sunburn|Sunburn|Chloe Michelle Howarth|2|Amor e identidade|3|Verão e primeiro amor sáfico na Irlanda dos anos 90. Em inglês.|
 ripley|O Talentoso Ripley|Patricia Highsmith|1|O lado escuro|3|Costa italiana, vida dourada e obsessão.|
 parafuso|A Volta do Parafuso|Henry James|3|O lado escuro|3|A novela que inspirou A Maldição da Mansão Bly.|
-arquitetura|Fundamentos da Arquitetura de Software|Mark Richards e Neal Ford|3|Carreira|3|Você começou e a faculdade não deixou terminar. Férias são o momento, e ajuda no caminho pra arquitetura de software.|p
-malnosso|O Mal Nosso de Cada Dia|Donald Ray Pollock|2|O lado escuro|3|Você começou e gostou. Sombrio como o filme que você ama.|p
-teto|Um Teto Todo Seu|Virginia Woolf|2|Repertório|4|Ensaio curto da sua autora favorita.|
+arquitetura|Fundamentos da Arquitetura de Software|Mark Richards e Neal Ford|3|Carreira|3|Os fundamentos de arquitetura de software, de estilos a decisões. Técnico.|p
+malnosso|O Mal Nosso de Cada Dia|Donald Ray Pollock|2|O lado escuro|3|Violência e fé num canto esquecido dos Estados Unidos. Sombrio.|p
+teto|Um Teto Todo Seu|Virginia Woolf|2|Repertório|4|Ensaio curto da Woolf sobre mulheres, dinheiro e escrita.|
 sangue|A Sangue Frio|Truman Capote|2|O lado escuro|4|True crime com linguagem de romance.|
 vidas|Vidas Secas|Graciliano Ramos|2|O olhar social|4|Curto, seco e cheio de subtexto.|
 cortico|O Cortiço|Aluísio Azevedo|2|O olhar social|4|Pobreza, desejo e violência no Rio.|
 engenho|Menino de Engenho|José Lins do Rego|1|O olhar social|4|Infância num engenho na Paraíba. Curto.|
-processo|O Processo|Franz Kafka|3|O lado escuro|4|O absurdo concreto que você usa nos seus poemas.|
+processo|O Processo|Franz Kafka|3|O lado escuro|4|Um homem é processado sem saber por quê. O absurdo de Kafka no auge.|
 maurice|Maurice|E. M. Forster|2|Amor e identidade|4|Clássico gay com final feliz.|
-intermitencias|As Intermitências da Morte|José Saramago|3|Tempo sobre o eu|4|Você marcou "quero muito".|
+intermitencias|As Intermitências da Morte|José Saramago|3|Tempo sobre o eu|4|A morte para de funcionar num país, e tudo vira caos.|
 vestigios|Os Vestígios do Dia|Kazuo Ishiguro|2|Tempo sobre o eu|4|Memória e arrependimento.|
 redoma|A Redoma de Vidro|Sylvia Plath|2|Tragédia com ternura|4|Saúde mental contada de dentro.|
 ariel|Ariel|Sylvia Plath|3|Tempo sobre o eu|4|Poemas sobre corpo, exposição e morte.|
 moscas|O Senhor das Moscas|William Golding|2|O lado escuro|4|O lado sombrio quando as regras somem.|
-addie|A Vida Invisível de Addie LaRue|V. E. Schwab|2|Fantasia|4|Você começou e pausou. Fantasia sobre memória e sobre ser esquecida.|p
-cemanos|Cem Anos de Solidão|Gabriel García Márquez|3|Tempo sobre o eu|5|Você marcou "quero muito".|
+addie|A Vida Invisível de Addie LaRue|V. E. Schwab|2|Fantasia|4|Fantasia sobre memória: uma mulher de quem ninguém consegue se lembrar.|p
+cemanos|Cem Anos de Solidão|Gabriel García Márquez|3|Tempo sobre o eu|5|Gerações de uma família, tempo circular e solidão.|
 orgulho|Orgulho e Preconceito|Jane Austen|2|Repertório|5|Ironia fina, clássico de repertório.|
 giovanni|O Quarto de Giovanni|James Baldwin|2|Amor e identidade|5|Amor queer trágico em Paris.|
-espiritos|A Casa dos Espíritos|Isabel Allende|2|Tempo sobre o eu|5|Você marcou "quero muito".|
+espiritos|A Casa dos Espíritos|Isabel Allende|2|Tempo sobre o eu|5|Uma família chilena ao longo de gerações, com um toque de realismo mágico.|
 irmaos|Dois Irmãos|Milton Hatoum|2|Tempo sobre o eu|5|Família e memória em Manaus.|
 amiga|A Amiga Genial|Elena Ferrante|2|O olhar social|5|Amizade e origem social em Nápoles.|
 anne|O Diário de Anne Frank|Anne Frank|1|Repertório|5|Diário real, como Quarto de Despejo.|
 anos|Os Anos|Virginia Woolf|3|Tempo sobre o eu|5|Uma família ao longo de 50 anos.|
 arturo|A Ilha de Arturo|Elsa Morante|2|Tempo sobre o eu|5|Um garoto crescendo numa ilha italiana: sol, mar e o fim da infância.|
-morro|O Morro dos Ventos Uivantes|Emily Brontë|3|Tragédia com ternura|5|Você começou. Vale outra chance, de preferência numa edição melhor, com férias pela frente.|p
-saboroso|Saboroso Cadáver|Agustina Bazterrica|1|O lado escuro|6|Adiado por um bom tempo, como você pediu.|p
-leveza|A Insustentável Leveza do Ser|Milan Kundera|3|Tempo sobre o eu|6|Você marcou "quero muito".|
+morro|O Morro dos Ventos Uivantes|Emily Brontë|3|Tragédia com ternura|5|Paixão e vingança nos pântanos ingleses. Vale uma edição com boa tradução.|p
+saboroso|Saboroso Cadáver|Agustina Bazterrica|1|O lado escuro|6|Distopia em que a carne humana virou comida. Perturbador.|p
+leveza|A Insustentável Leveza do Ser|Milan Kundera|3|Tempo sobre o eu|6|Amor, liberdade e o peso das escolhas.|
 estepe|O Lobo da Estepe|Hermann Hesse|3|Tragédia com ternura|6|Solidão e inquietude.|
-falencia|A Falência|Júlia Lopes de Almeida|2|O olhar social|6|Estava na sua wishlist.|
-aia|O Conto da Aia|Margaret Atwood|2|O olhar social|6|Você marcou "quero".|
+falencia|A Falência|Júlia Lopes de Almeida|2|O olhar social|6|A queda de uma família no Rio do fim do século XIX.|
+aia|O Conto da Aia|Margaret Atwood|2|O olhar social|6|Uma república religiosa em que as mulheres viram propriedade do Estado.|
 albergue|O Albergue|Autor a confirmar|2|A confirmar|6|Me diga o autor pra eu encaixar melhor.|
 pachinko|Pachinko|Min Jin Lee|2|O olhar social|6|Longo, bom pra férias.|
 rosa|O Nome da Rosa|Umberto Eco|3|O lado escuro|6|Denso, bom pra férias.|
 noite|Nossa Parte de Noite|Mariana Enríquez|3|O lado escuro|6|Terror latino com família e personagens queer.|
-aguaviva|Água Viva|Clarice Lispector|3|Tempo sobre o eu|6|O reencontro com a Clarice.|p
+aguaviva|Água Viva|Clarice Lispector|3|Tempo sobre o eu|6|Prosa livre da Clarice sobre o instante. Abstrata e intensa.|p
 karamazov|Os Irmãos Karamázov|Fiódor Dostoiévski|3|Repertório|6|Pra férias inteiras.|
 sertao|Grande Sertão: Veredas|Guimarães Rosa|3|Amor e identidade|6|Sertão, rios e o amor por Diadorim. Muito fôlego.|
 adriano|Memórias de Adriano|Marguerite Yourcenar|3|Tempo sobre o eu|6|Velhice e morte em linguagem lindíssima.|
 ulysses|Ulysses|James Joyce|3|Repertório|6|Depois de toda a Woolf.|
-ruina|Ruína e Ascensão|Leigh Bardugo|1|Fantasia|6|Você começou. Fecha a trilogia de Sombra e Ossos.|p
-grimorio|Grimório das Bruxas|Ronald Hutton|3|Repertório|6|Você começou quando ainda não estava acostumado com leitura densa. Agora tem mais fôlego.|p
+ruina|Ruína e Ascensão|Leigh Bardugo|1|Fantasia|6|O fim da trilogia Sombra e Ossos.|p
+grimorio|Grimório das Bruxas|Ronald Hutton|3|Repertório|6|A história real da bruxaria e da magia na Europa. Denso.|p
+cegueira|Ensaio sobre a Cegueira|José Saramago|3|O olhar social|6|Uma epidemia de cegueira e o que sobra das pessoas quando a sociedade desmorona.|b
+admiravel|Admirável Mundo Novo|Aldous Huxley|2|O olhar social|6|Vale a pena ser feliz sem ser livre?|b
+laranja|Laranja Mecânica|Anthony Burgess|2|O lado escuro|6|Alguém forçado a ser bom é bom de verdade?|b
+casmurro|Dom Casmurro|Machado de Assis|2|Amor e identidade|6|Capitu, ciúme e um narrador em quem não dá pra confiar.|b
+klara|Klara e o Sol|Kazuo Ishiguro|2|Tempo sobre o eu|6|Uma amiga artificial observa uma família. Dá pra substituir uma pessoa?|b
+algernon|Flores para Algernon|Daniel Keyes|2|Tragédia com ternura|6|Um homem fica genial depois de uma cirurgia. Inteligência traz felicidade?|b
+chiang|História da Sua Vida e Outros Contos|Ted Chiang|3|Tempo sobre o eu|6|Contos sobre tempo, linguagem e livre-arbítrio.|b
+sidarta|Sidarta|Hermann Hesse|1|Tempo sobre o eu|6|Curto e calmo: a busca de sentido de um jovem na Índia antiga.|b
+sofia|O Mundo de Sofia|Jostein Gaarder|2|Repertório|6|Um romance que passa pela história da filosofia.|b
+btk|BTK Profile: Máscara da Maldade|Roy Wenzl, Tim Potter, Hurst Laviana e Laura L. Kelly|2|O lado escuro|6|True crime sobre o assassino conhecido como BTK.|b
+sexta13|Sexta-Feira 13: Arquivos de Crystal Lake|David Grove|1|O lado escuro|6|Os bastidores da franquia de terror.|b
+maldicaomar|A Maldição do Mar|Shea Ernshaw|1|Fantasia|6|Uma cidade costeira, bruxas e afogamentos.|b
+soltormenta|Sol e Tormenta|Leigh Bardugo|1|Fantasia|6|O segundo livro da trilogia Sombra e Ossos.|b
+corcaiu|A Cor que Caiu do Céu e Outros Contos|H. P. Lovecraft|2|O lado escuro|6|Contos de horror cósmico.|b
+sussurros|Sussurros da Escuridão e Outros Contos|H. P. Lovecraft|2|O lado escuro|6|Contos de horror cósmico.|b
+dunwich|O Horror de Dunwich e Outros Contos|H. P. Lovecraft|2|O lado escuro|6|Contos de horror cósmico.|b
+cthulhu|O Chamado de Cthulhu|H. P. Lovecraft|2|O lado escuro|6|O conto que fundou os Mitos de Cthulhu.|b
+antigos|Os Grandes Antigos (O Panteão dos Mitos)|H. P. Lovecraft|2|O lado escuro|6|Os seres dos Mitos de Cthulhu.|b
+exteriores|Deuses Exteriores e Deuses Anciãos (O Panteão dos Mitos)|H. P. Lovecraft|2|O lado escuro|6|Os deuses dos Mitos de Cthulhu.|b
+servicais|Serviçais e Raças Independentes (O Panteão dos Mitos)|H. P. Lovecraft|2|O lado escuro|6|As criaturas dos Mitos de Cthulhu.|b
+favlove|Histórias Favoritas (Terríveis Mestres)|H. P. Lovecraft|2|O lado escuro|6|Uma seleção dos contos de Lovecraft.|b
+doyle|Histórias de Horror (Terríveis Mestres)|Arthur Conan Doyle|2|O lado escuro|6|O lado sombrio do criador de Sherlock Holmes.|b
+poe|Histórias Primordiais (Terríveis Mestres)|Edgar Allan Poe|2|O lado escuro|6|Os contos de Poe, pai do conto de horror moderno.|b
+cabomedo|Cabo do Medo|John D. MacDonald|1|O lado escuro|6|Um ex-presidiário persegue a família do homem que o mandou pra prisão.|b
+parada|A Gente Se Vê na Parada|Vários autores (Abdi Nazemian, Arquelana, Ryane e outros)|1|Amor e identidade|6|Antologia de contos queer.|b
+ficaentre|Fica Entre Nós|Sophie Gonzales e Cale Dietrich|1|Amor e identidade|6|Romance queer escrito a quatro mãos.|b
+anticristo|O Anticristo|Friedrich Nietzsche|3|Repertório|6|Nietzsche contra o cristianismo, curto e explosivo.|b
+contosclarice|Todos os Contos|Clarice Lispector|2|Tempo sobre o eu|6|Os contos reunidos da Clarice, pra ler aos pedaços.|b
+cronicas|Todas as Crônicas|Clarice Lispector|1|Tempo sobre o eu|6|Crônicas curtas, uma por dia.|b
 `;
 
 const BASE={},ORDER0=[];
-RAW.trim().split('\n').forEach((l,i)=>{const f=l.trim().split('|'),fl=f[7]||'',pre=fl[0]==='l';BASE[f[0]]={id:f[0],t:f[1],a:f[2],w:+f[3],fio:f[4],b:+f[5],why:f[6],p:fl==='p',pre,pr:pre?(+fl.slice(1)||0):0,i,c:false};ORDER0.push(f[0])});
+RAW.trim().split('\n').forEach((l,i)=>{const f=l.trim().split('|'),fl=f[7]||'',pre=fl[0]==='l';BASE[f[0]]={id:f[0],t:f[1],a:f[2],w:+f[3],fio:f[4],b:+f[5],why:f[6],p:fl==='p',pre,lib:fl==='b',pr:pre?(+fl.slice(1)||0):0,i,c:false};ORDER0.push(f[0])});
 const NOCOVER=new Set(['engenho','albergue','enquanto','malibu','crematorio','amorobvio','grimorio','cartas']);
 const BR=new Set(['quarto','estrangeiro','castelo','colina','lanterna','ivan','veronika','cmbyn','subsolo','tristeza']);
 const B={};
 const W={1:'leve',2:'médio',3:'denso'};
 const BL=['Antes da trilha','Férias, dez/26 a fev/27','Semestre 1, mar a jun/27','Férias, jul/27','Semestre 2, ago a nov/27','Férias, dez/27 a fev/28','2028'];
+const BLN=()=>S&&S.bl&&S.bl.length?S.bl:BL;
 const FIOS=['Tempo sobre o eu','O lado escuro','O olhar social','Tragédia com ternura','Amor e identidade','Repertório','Fantasia','Carreira'];
 const KEY='trilha-ondas-v1',LKEY='trilha-capas-v2',UKEY='trilha-ui-v1',DEC=.5;
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
@@ -136,7 +166,7 @@ const plural=(n,a,b)=>n+' '+(n===1?a:b);
    pg: páginas por livro {c: onde está, t: total}. log: páginas lidas por dia. st: dia em que começou. notes: anotações. */
 function cleanBook(x,base){
   x=obj(x);const t=str(x.t,160)||(base?base.t:'');if(!t)return null;
-  return {t,a:typeof x.a==='string'?x.a.trim().slice(0,120):(base?base.a:''),w:int(x.w,1,3,base?base.w:2),fio:str(x.fio,40)||(base?base.fio:FIOS[0]),b:int(x.b,0,BL.length-1,base?base.b:1),why:typeof x.why==='string'?x.why.trim().slice(0,240):(base?base.why:'')};
+  return {t,a:typeof x.a==='string'?x.a.trim().slice(0,120):(base?base.a:''),w:int(x.w,1,3,base?base.w:2),fio:typeof x.fio==='string'?x.fio.trim().slice(0,40):(base?base.fio:''),b:int(x.b,0,119,base?base.b:1),why:typeof x.why==='string'?x.why.trim().slice(0,240):(base?base.why:'')};
 }
 function build(custom,ed){
   for(const k of Object.keys(B))delete B[k];
@@ -146,36 +176,43 @@ function build(custom,ed){
 }
 function fix(d){
   d=obj(d);
+  /* v<4: estado criado pelas versões antigas (a sua conta). Nele os livros da trilha original que faltarem
+     entram na trilha, como antes. A partir da v4, livro que não está em lugar nenhum fica na biblioteca. */
+  const lg=own(d,'lg')?!!d.lg:(+d.v||0)<4;
+  const bl=(Array.isArray(d.bl)?d.bl:[]).map(x=>str(x,40)).filter(Boolean).slice(0,120),nb=bl.length||BL.length;
   const custom={},ed={};
   for(const [id,x] of Object.entries(obj(d.custom)))if(/^c[a-z0-9]{4,24}$/.test(id)&&!own(BASE,id)){const c=cleanBook(x,null);if(c)custom[id]=c}
   for(const [id,x] of Object.entries(obj(d.ed)))if(own(BASE,id)){const c=cleanBook(x,BASE[id]);if(c)ed[id]=c}
   build(custom,ed);
   const seen=new Set(),ok=id=>typeof id==='string'&&own(B,id)&&!seen.has(id);
   const done=(Array.isArray(d.done)?d.done:[]).filter(x=>x&&ok(x.id)&&seen.add(x.id)).map(x=>({id:x.id,r:int(x.r,0,5,0),at:str(x.at,10)}));
-  const gone=(Array.isArray(d.gone)?d.gone:[]).filter(id=>ok(id)&&seen.add(id));
   const order=(Array.isArray(d.order)?d.order:[]).filter(id=>ok(id)&&seen.add(id));
-  const blk={},paused={},cov={},pg={},log={},st={},notes={};
-  for(const [k,v] of Object.entries(obj(d.blk)))if(own(B,k))blk[k]=int(v,0,BL.length-1,B[k].b);
-  /* livros novos do catálogo entram no fim do bloco deles; os lidos antes vão direto pra estante */
-  const bo=id=>own(blk,id)?blk[id]:B[id].b,preAdd=[];
-  Object.keys(B).forEach(id=>{
-    if(seen.has(id))return;
-    if(B[id].pre){preAdd.push({id,r:B[id].pr,at:''});return}
-    const min=Math.min(2,order.length);let at=-1;
-    for(let i=order.length-1;i>=min;i--)if(bo(order[i])<=B[id].b){at=i+1;break}
-    order.splice(at<0?(order.length?min:0):at,0,id);
-  });
-  done.unshift(...preAdd);
-  if(!d.m1){const o=done.find(x=>x.id==='ondas');if(o&&!o.r)o.r=5}
+  const nao=(Array.isArray(d.nao)?d.nao:[]).filter(id=>ok(id)&&seen.add(id));
+  const gone=(Array.isArray(d.gone)?d.gone:[]).filter(id=>ok(id)&&seen.add(id));
+  const blk={},paused={},cov={},pg={},log={},st={},notes={},re={};
+  for(const [k,v] of Object.entries(obj(d.blk)))if(own(B,k))blk[k]=int(v,0,nb-1,Math.min(B[k].b,nb-1));
+  if(lg){
+    const bo=id=>own(blk,id)?blk[id]:B[id].b,preAdd=[];
+    Object.keys(B).forEach(id=>{
+      if(seen.has(id)||B[id].lib||B[id].c)return;
+      if(B[id].pre){preAdd.push({id,r:B[id].pr,at:''});return}
+      const min=Math.min(2,order.length);let at=-1;
+      for(let i=order.length-1;i>=min;i--)if(bo(order[i])<=B[id].b){at=i+1;break}
+      order.splice(at<0?(order.length?min:0):at,0,id);
+    });
+    done.unshift(...preAdd);
+    if(!d.m1){const o=done.find(x=>x.id==='ondas');if(o&&!o.r)o.r=5}
+  }
   for(const [k,v] of Object.entries(obj(d.paused)))if(own(B,k))paused[k]=!!v;
+  for(const [k,v] of Object.entries(obj(d.re)))if(order.includes(k)){const o=obj(v);re[k]={r:int(o.r,0,5,0),at:str(o.at,10)}}
   for(const [k,v] of Object.entries(obj(d.cov)))if(own(B,k)&&typeof v==='string'&&/^\d{6,16}$/.test(v))cov[k]=v;
   for(const [k,v] of Object.entries(obj(d.pg)))if(own(B,k)){const o=obj(v);pg[k]={c:int(o.c,0,20000,0),t:int(o.t,0,20000,0)}}
   Object.entries(obj(d.log)).filter(([k])=>DRE.test(k)).sort().slice(-1500).forEach(([k,v])=>{log[k]=int(v,0,5000,0)});
   for(const [k,v] of Object.entries(obj(d.st)))if(own(B,k)&&DRE.test(v))st[k]=v;
   for(const [k,v] of Object.entries(obj(d.notes)))if(own(B,k)&&typeof v==='string'&&v.trim())notes[k]=v.slice(0,8000);
-  return {v:3,m1:true,ts:+d.ts||0,touched:!!d.touched,done,order,gone,blk,paused,cov,custom,ed,pg,log,st,notes};
+  return {v:4,m1:true,lg,setup:lg||!!d.setup,pace:int(d.pace,0,12,0),ts:+d.ts||0,touched:!!d.touched,done,order,nao,gone,blk,bl,paused,re,cov,custom,ed,pg,log,st,notes};
 }
-const START=()=>({done:[{id:'ondas',r:5,at:''},{id:'farol',r:0,at:''}],order:ORDER0.filter(id=>!BASE[id].pre&&id!=='ondas'&&id!=='farol')});
+const START=()=>({v:4,setup:false,done:[],order:[]});
 let S;
 try{const j=localStorage.getItem(KEY);S=fix(j?JSON.parse(j):START())}catch(e){S=fix(START())}
 let LC={};
@@ -187,7 +224,7 @@ try{Object.assign(UI,obj(JSON.parse(localStorage.getItem(UKEY)||'{}')))}catch(e)
 const storeUI=()=>{try{localStorage.setItem(UKEY,JSON.stringify(UI))}catch(e){}};
 
 const blockOf=id=>(own(S.blk,id)?S.blk[id]:B[id].b);
-const isPaused=id=>(own(S.paused,id)?S.paused[id]:B[id].p);
+const isPaused=id=>(own(S.paused,id)?S.paused[id]:!!(S.lg&&B[id].p));
 const doneIds=()=>S.done.map(x=>x.id);
 function setBlock(id,bl){if(bl===B[id].b)delete S.blk[id];else S.blk[id]=bl}
 
@@ -237,6 +274,144 @@ function recs(){
   return S.order.slice(1).map((id,i)=>{const b=B[id];const s=pen(b,f,c)+Math.min(i*.12,3)+Math.max(0,blockOf(id)-cb)*1.2-(isPaused(id)?.6:0);return {id,s,why:reasons(b,f,c)}}).sort((x,y)=>x.s-y.s).slice(0,5);
 }
 
+/* ---------- Status de cada livro (v8) ----------
+   lendo / relendo: o livro atual (order[0]). trilha: na fila. pausado: na fila e já começou.
+   lido: na estante. nao: "não vou ler". lib: guardado na biblioteca, fora da trilha ("quero ler"). */
+function status(id){
+  const i=S.order.indexOf(id);
+  if(i===0)return own(S.re,id)?'relendo':'lendo';
+  if(i>0)return own(S.re,id)?'relendo':isPaused(id)?'pausado':'trilha';
+  if(S.done.some(x=>x.id===id))return 'lido';
+  if(S.nao.includes(id))return 'nao';
+  return 'lib';
+}
+const STL={lendo:'Lendo',relendo:'Relendo',pausado:'Já começou',trilha:'Na trilha',lido:'Lido',nao:'Não vou ler',lib:'Fora da trilha'};
+const inTrailDone=x=>S.lg?!B[x.id].pre:!!x.at;
+function lastBlock(){return S.order.length?blockOf(S.order[S.order.length-1]):(S.bl.length?S.bl.length-1:1)}
+/* tira o livro de onde estiver (sem salvar) */
+function detach(id){
+  S.order=S.order.filter(x=>x!==id);S.nao=S.nao.filter(x=>x!==id);S.gone=S.gone.filter(x=>x!==id);
+  const d=S.done.find(x=>x.id===id);S.done=S.done.filter(x=>x.id!==id);return d;
+}
+/* pôr na trilha: 'now' (ler agora), 'next' (a seguir) ou 'fit' (no fim, encaixado pelo peso) */
+function toTrail(id,where){
+  keep();const d=detach(id);delete S.re[id];
+  if(d)S.re[id]={r:d.r,at:d.at};
+  const cur=S.order[0];
+  if(where==='now'){S.order.unshift(id);if(cur&&!own(S.re,cur))S.paused[cur]=true;if(S.order[1])setBlock(id,blockOf(S.order[1]))}
+  else if(where==='next'&&S.order.length){S.order.splice(1,0,id);setBlock(id,blockOf(S.order[0]));rebalance(2)}
+  else{const lb=lastBlock();setBlock(id,lb);S.order.push(id);rebalance(Math.min(2,S.order.length))}
+  save();
+  const i=S.order.indexOf(id),t=B[id].t;
+  toast(d?(i===0?'Relendo '+t+'.':t+' vai ser relido, na posição '+(i+1)+'.'):(i===0?'Agora você está lendo '+t+'.'+(cur?' '+B[cur].t+' ficou pausado.':''):i===1?t+' é o próximo.':t+' entrou na trilha, na posição '+(i+1)+'.'),true);
+}
+function toLib(id){keep();detach(id);delete S.re[id];if(S.lg&&!B[id].lib&&!S.gone.includes(id))S.gone.push(id);save();toast(B[id].t+' voltou pra biblioteca.',true)}
+function notRead(id){keep();detach(id);delete S.re[id];S.nao.push(id);save();toast(B[id].t+' foi pra "não vou ler".',true)}
+function markRead(id,r){
+  keep();const inOrder=S.order.includes(id),old=S.re[id];detach(id);delete S.re[id];delete S.paused[id];
+  if(!r&&old&&old.r)r=old.r;
+  S.done.push({id,r:r||0,at:inOrder?today():''});
+  if(inOrder){if(S.pg[id]&&S.pg[id].t)S.pg[id].c=S.pg[id].t;if(!own(S.log,today()))S.log[today()]=0}
+  save();toast(B[id].t+(inOrder?' concluído.':' foi pra estante.')+(r?' '+'★'.repeat(r):''),true);
+}
+
+/* ---------- Montar a trilha ----------
+   Ordena os livros escolhidos com a mesma regra da maré (cansaço, nunca dois densos seguidos,
+   variar autor e tema) e divide em meses pelo ritmo: leve conta 0,7 livro, médio 1, denso 1,5. */
+const MES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+function montar(ids,pace){
+  const read=new Set(doneIds()),cur=S.order[0]&&ids.includes(S.order[0])?S.order[0]:null;
+  const pool=[...new Set(ids)].filter(id=>own(B,id)&&id!==cur&&!read.has(id));
+  const out=cur?[cur]:[];let f=fat(doneIds().concat(out)),prev=cur?B[cur]:null;
+  while(pool.length){
+    let best=0,bs=Infinity;
+    pool.forEach((id,i)=>{const s=pen(B[id],f,prev)-(isPaused(id)?.5:0)+i*.01;if(s<bs){bs=s;best=i}});
+    const id=pool.splice(best,1)[0];out.push(id);prev=B[id];f=f*DEC+prev.w;
+  }
+  const d=new Date();let m=d.getMonth(),y=d.getFullYear(),load=0;const names=[MES[m]+' de '+y],blk={};
+  out.forEach(id=>{const c=[0,.7,1,1.5][B[id].w];if(load>0&&load+c>pace+.2&&names.length<119){m++;if(m>11){m=0;y++}names.push(MES[m]+' de '+y);load=0}load+=c;blk[id]=names.length-1});
+  for(const id of out){S.nao=S.nao.filter(x=>x!==id);S.gone=S.gone.filter(x=>x!==id)}
+  for(const id of S.order)if(!out.includes(id)&&!B[id].lib&&S.lg&&!S.gone.includes(id))S.gone.push(id);
+  S.order=out;S.bl=names;S.blk=blk;S.pace=pace;
+}
+function usarPronta(){
+  const read=new Set(doneIds());
+  S.order=ORDER0.filter(id=>!BASE[id].pre&&!BASE[id].lib&&!read.has(id)&&!S.nao.includes(id));
+  S.bl=[];S.blk={};S.pace=0;S.gone=[];
+}
+
+/* ---------- Primeira entrada e "o que já li" ----------
+   Passos: inicio (montar ou pronta) > lidos > quero (só ao montar) > ritmo (só ao montar). */
+let ONB=null;
+function catalogIds(){
+  const rank=id=>B[id].lib?2:B[id].pre?1:0;
+  return Object.keys(B).sort((a,b)=>rank(a)-rank(b)||(B[a].c?1:0)-(B[b].c?1:0)||B[a].i-B[b].i);
+}
+function openOnb(step,opts){
+  ONB=Object.assign({step:step||'inicio',mode:'',lidos:new Set(doneIds()),quero:new Set(S.order),pace:S.pace||2,q:''},opts||{});
+  if(ONB.step==='lidos'&&ONB.only)ONB.mode='review';
+  onbRender();
+}
+function onbPick(set,ids,title,sub,next,back){
+  const q=norm(ONB.q),L=ids.filter(id=>!q||norm(B[id].t+' '+B[id].a).includes(q));
+  return `<p class="eyebrow">${esc(sub)}</p><h3>${esc(title)}</h3>
+<input class="search" id="oq" type="search" placeholder="Buscar título ou autor" aria-label="Buscar" value="${esc(ONB.q)}" style="margin-top:12px">
+<ol class="pickg" id="og">${L.map(id=>`<li><button class="pick" data-act="onb-t" data-id="${id}" aria-pressed="${set.has(id)}">${cover(id,'cv-f')}<b>${esc(B[id].t)}</b><small>${esc(B[id].a)}</small></button></li>`).join('')||'<li class="mute">Nada encontrado.</li>'}</ol>
+<div class="sticky"><span class="mute" id="ocnt" style="margin:0">${set.size} marcados</span><span style="display:flex;gap:8px">${back?`<button class="ghost" data-act="onb-go" data-s="${back}">Voltar</button>`:''}<button class="pri" data-act="onb-go" data-s="${next}">${next==='fim'?'Salvar':'Continuar'}</button></span></div>`;
+}
+function onbRender(){
+  const o=ONB,cloud=Nuvem.configured&&Nuvem.logged();let h='';
+  if(o.step==='inicio'){
+    const n=ORDER0.filter(id=>!BASE[id].pre&&!BASE[id].lib).length;
+    h=`<p class="eyebrow">${o.reset?'Recomeçar':'Bem-vindo'}</p><h3>Como você quer montar sua trilha?</h3>
+<button class="optc" data-act="onb-mode" data-v="montar"><b>Montar a minha</b><span>Você escolhe os livros e diz quantos lê por mês. Eu organizo a ordem, alternando leves e densos, e divido em meses.</span></button>
+<button class="optc" data-act="onb-mode" data-v="pronta"><b>Usar a trilha pronta</b><span>${n} livros a partir de As Ondas, já em ordem e divididos em blocos de férias e semestres.</span></button>
+<p class="hint" style="margin-top:14px">Antes, vou te perguntar quais livros você já leu. Dá pra mudar tudo depois.</p>
+<div class="links">${!o.reset&&cloud?'<button class="lnk" data-act="importar">Tenho um backup</button>':''}${o.reset?'<button class="lnk" data-act="close">Cancelar</button>':''}</div>`;
+  }else if(o.step==='lidos'){
+    h=onbPick(o.lidos,catalogIds(),'Quais desses você já leu?','Toque nas capas',o.mode==='montar'?'quero':'fim',o.mode==='review'?'':'inicio');
+  }else if(o.step==='quero'){
+    const ids=catalogIds().filter(id=>!o.lidos.has(id));
+    h=onbPick(o.quero,ids,'O que você quer ler?','Escolha à vontade','ritmo','lidos').replace('<ol class="pickg"',`<p class="hint" style="margin:6px 0 0">Não achou? Escreva aqui:</p><form class="onbadd" id="onbadd"><input class="num" name="t" maxlength="160" placeholder="Título" aria-label="Título do livro" enterkeyhint="next"><input class="num" name="a" maxlength="120" placeholder="Autor" aria-label="Autor" enterkeyhint="done"><button class="sec sm" style="background:var(--card)">Pôr</button></form><ol class="pickg"`);
+  }else if(o.step==='ritmo'){
+    h=`<p class="eyebrow">Último passo</p><h3>Quantos livros você lê por mês?</h3><p class="mute">Conta o ritmo de verdade, não o ideal. Livro denso conta como um e meio; leve, como menos de um.</p>
+<div class="seg" style="margin-top:18px">${[1,2,3,4,5,6].map(k=>`<label><input type="radio" name="pace" value="${k}"${k===o.pace?' checked':''}><span>${k===6?'6+':k}</span></label>`).join('')}</div>
+<p class="meta" id="oprev">${esc(onbPrev())}</p>
+<div class="sticky"><span></span><span style="display:flex;gap:8px"><button class="ghost" data-act="onb-go" data-s="quero">Voltar</button><button class="pri" data-act="onb-go" data-s="fim">Montar trilha</button></span></div>`;
+  }
+  const keepQ=document.activeElement&&document.activeElement.id==='oq';
+  modal(h,{type:'onb',tall:o.step!=='inicio'});
+  if(keepQ){const i=$('#oq');i.focus();i.setSelectionRange(i.value.length,i.value.length)}
+}
+function onbPrev(){
+  const n=[...ONB.quero].filter(id=>!ONB.lidos.has(id)).length;
+  if(!n)return 'Nenhum livro escolhido ainda.';
+  const w=[...ONB.quero].filter(id=>!ONB.lidos.has(id)).reduce((a,id)=>a+[0,.7,1,1.5][B[id].w],0),meses=Math.max(1,Math.ceil(w/ONB.pace));
+  return plural(n,'livro','livros')+', mais ou menos '+plural(meses,'mês','meses')+' de leitura.';
+}
+function onbFinish(){
+  const o=ONB;keep();
+  const old=new Map(S.done.map(x=>[x.id,x]));
+  const lidos=[...o.lidos].filter(id=>own(B,id));
+  /* desmarcados voltam pra biblioteca; marcados saem da trilha e vão pra estante */
+  S.done=S.done.filter(x=>o.lidos.has(x.id)).concat(lidos.filter(id=>!old.has(id)).map(id=>({id,r:0,at:''})));
+  for(const id of lidos){S.order=S.order.filter(x=>x!==id);S.nao=S.nao.filter(x=>x!==id);delete S.re[id]}
+  if(o.mode==='pronta')usarPronta();
+  else if(o.mode==='montar')montar([...o.quero].filter(id=>!o.lidos.has(id)),o.pace);
+  S.setup=true;ONB=null;closeM();save();setTab(o.mode==='review'?'estante':'agora');
+  toast(o.mode==='review'?'Estante atualizada.':S.order.length?'Trilha pronta: '+plural(S.order.length,'livro','livros')+'.':'Estante salva. Adicione livros pra montar a trilha.',true);
+}
+function onbAct(a,el){
+  const o=ONB;if(!o)return;
+  if(a==='onb-mode'){o.mode=el.dataset.v;o.step='lidos';o.q='';onbRender();return}
+  if(a==='onb-t'){
+    const id=el.dataset.id,set=o.step==='lidos'?o.lidos:o.quero;
+    if(set.has(id))set.delete(id);else set.add(id);
+    el.setAttribute('aria-pressed',String(set.has(id)));const c=$('#ocnt');if(c)c.textContent=set.size+' marcados';return;
+  }
+  if(a==='onb-go'){const s=el.dataset.s;if(s==='fim'){onbFinish();return}o.step=s;o.q='';onbRender();$('#mbody').scrollTop=0}
+}
+
 /* ---------- Guardar ---------- */
 let UNDO=null;
 const keep=()=>{UNDO=JSON.stringify(S)};
@@ -247,12 +422,8 @@ function save(){quiet();render();refresh()}
 
 /* ---------- Ações ---------- */
 function finish(id,r,note){
-  keep();const i=S.order.indexOf(id);if(i<0)return;
-  S.order.splice(i,1);S.done.push({id,r,at:today()});delete S.paused[id];
-  if(S.pg[id]&&S.pg[id].t)S.pg[id].c=S.pg[id].t;
-  if(!own(S.log,today()))S.log[today()]=0;
   if(note&&note.trim())S.notes[id]=((S.notes[id]||'')+(S.notes[id]?'\n\n':'')+'Ao terminar ('+fmt(today())+'): '+note.trim()).slice(0,8000);
-  save();toast(B[id].t+' concluído.'+(r?' '+'★'.repeat(r):''),true);
+  markRead(id,r);
 }
 function pause(id){if(S.order.length<2)return;keep();S.order.splice(0,1);S.order.splice(1,0,id);S.paused[id]=true;save();toast(B[id].t+' pausado. Agora você está lendo '+B[S.order[0]].t+'.',true)}
 function choose(id){
@@ -269,26 +440,10 @@ function readNow(id){
   save();toast('Agora você está lendo '+B[id].t+'.'+(cur?' '+B[cur].t+' ficou pausado.':''),true);
 }
 function rate(id,r){const d=S.done.find(x=>x.id===id);if(!d)return;keep();d.r=d.r===r?0:r;save()}
-function unread(id){keep();S.done=S.done.filter(x=>x.id!==id);S.order.splice(Math.min(1,S.order.length),0,id);save();toast(B[id].t+' voltou pra trilha como próximo.',true)}
-function drop(id){keep();S.order=S.order.filter(x=>x!==id);S.done=S.done.filter(x=>x.id!==id);if(!S.gone.includes(id))S.gone.push(id);save();toast(B[id].t+' saiu da trilha.',true)}
-function back(id){keep();S.gone=S.gone.filter(x=>x!==id);placeIn(id,blockOf(id));const n=rebalance(2);save();toast(B[id].t+' voltou pra trilha.'+(n?' Reorganizei '+n+' livros.':''),true)}
 function purge(id){
   if(!B[id]||!B[id].c)return;keep();const t=B[id].t;
-  S.gone=S.gone.filter(x=>x!==id);S.order=S.order.filter(x=>x!==id);S.done=S.done.filter(x=>x.id!==id);
-  ['custom','cov','blk','paused','pg','st','notes'].forEach(k=>delete S[k][id]);build(S.custom,S.ed);save();toast(t+' foi apagado.',true);
-}
-function addBook(c,pos,bl,file){
-  keep();
-  const id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  if(pos==='end')bl=S.order.length?blockOf(S.order[S.order.length-1]):bl;
-  c.b=bl;S.custom[id]=c;build(S.custom,S.ed);
-  if(pos==='next'){S.order.splice(Math.min(1,S.order.length),0,id);if(S.order[0]!==id)setBlock(id,blockOf(S.order[0]));rebalance(2)}
-  else if(pos==='end')S.order.push(id);
-  else{placeIn(id,bl);rebalance(2)}
-  save();
-  const i=S.order.indexOf(id);
-  toast(c.t+(i===0?' é o livro atual.':i===1?' é o próximo.':' entrou na trilha, na posição '+(i+1)+'.'),true);
-  if(file)setCover(id,file);
+  S.gone=S.gone.filter(x=>x!==id);S.order=S.order.filter(x=>x!==id);S.done=S.done.filter(x=>x.id!==id);S.nao=S.nao.filter(x=>x!==id);
+  ['custom','cov','blk','paused','re','pg','st','notes'].forEach(k=>delete S[k][id]);build(S.custom,S.ed);save();toast(t+' foi apagado.',true);
 }
 function editBook(id,c,bl){
   keep();const old=B[id],oldBl=blockOf(id),oldW=old.w;
@@ -296,7 +451,7 @@ function editBook(id,c,bl){
   else{const b=BASE[id];if(b.t===c.t&&b.a===c.a&&b.w===c.w&&b.fio===c.fio&&b.why===c.why)delete S.ed[id];else S.ed[id]={t:c.t,a:c.a,w:c.w,fio:c.fio,why:c.why}}
   build(S.custom,S.ed);
   let moved=false;
-  if(bl!==oldBl){setBlock(id,bl);const i=S.order.indexOf(id);if(i>=2){S.order.splice(i,1);placeIn(id,bl)}moved=true}
+  if(S.order.includes(id)&&bl!==oldBl){setBlock(id,bl);const i=S.order.indexOf(id);if(i>=2){S.order.splice(i,1);placeIn(id,bl)}moved=true}
   const n=(moved||c.w!==oldW)&&S.order.includes(id)?rebalance(2):0;
   save();toast('Livro atualizado.'+(n?' Reorganizei '+n+' livros.':''),true);
 }
@@ -312,7 +467,7 @@ function readToday(){if(own(S.log,today())){toast('Hoje já está marcado.');ret
 function undo(){if(!UNDO)return;S=fix(JSON.parse(UNDO));UNDO=null;save();toast('Desfeito.')}
 
 /* ---------- Capas ---------- */
-const HAS=id=>own(BASE,id)&&!NOCOVER.has(id);
+const HAS=id=>own(BASE,id)&&!NOCOVER.has(id)&&!BASE[id].lib;
 function csrc(id){if(own(S.cov,id)&&LC[id]&&LC[id].v===S.cov[id])return LC[id].d;return HAS(id)?'covers/'+id+(BR.has(id)?'-br':'')+'.jpg':''}
 const fb=b=>`<span class="fb w${b.w}"><b>${esc(b.t)}</b><small>${esc(b.a||' ')}</small></span>`;
 function cover(id,cls){const s=csrc(id);return `<span class="cv ${cls}" data-cid="${esc(id)}">${s?`<img src="${esc(s)}" alt="" loading="lazy" decoding="async">`:fb(B[id])}</span>`}
@@ -361,19 +516,19 @@ function rate4(id){/* páginas por dia neste livro */
 }
 
 /* ---------- Desenho ---------- */
-const chips=b=>`<span class="chip w${b.w}">${W[b.w]}</span><span class="chip">${esc(b.fio)}</span><span class="chip">${esc(BL[blockOf(b.id)])}</span>`;
-function render(){renderSky();renderNow();renderToday();renderNext();renderList();renderGone();renderDone();renderDiary();draw()}
+const chips=b=>`<span class="chip w${b.w}">${W[b.w]}</span>${b.fio?`<span class="chip">${esc(b.fio)}</span>`:''}${S.order.includes(b.id)?`<span class="chip">${esc(BLN()[blockOf(b.id)]||'')}</span>`:''}`;
+function render(){renderSky();renderNow();renderToday();renderNext();renderList();renderLib();renderDone();renderDiary();draw()}
 const STOPS=[[0,'#14213d','#3b3a6b','#f4a582'],[.35,'#155a6b','#2b7f8a','#ffe3a3'],[.6,'#0f4c5c','#1d6b78','#fff1c9'],[.85,'#3b2350','#7a3f5e','#f6a26b'],[1,'#120d2b','#2e2450','#d9c7ff']];
 const mix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const x=p(a),y=p(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')};
 function renderSky(){
-  const lid=S.done.filter(x=>!B[x.id].pre).length,total=lid+S.order.length,pr=total?lid/total:0;
+  const lid=S.done.filter(inTrailDone).length,total=lid+S.order.length,pr=total?lid/total:0;
   let i=0;while(i<STOPS.length-2&&pr>STOPS[i+1][0])i++;
   const a=STOPS[i],z=STOPS[i+1],t=(pr-a[0])/(z[0]-a[0]||1),sk=$('#sky');
   sk.style.setProperty('--s1',mix(a[1],z[1],t));sk.style.setProperty('--s2',mix(a[2],z[2],t));sk.style.setProperty('--glow',mix(a[3],z[3],t));
   sk.style.setProperty('--sx',(6+88*pr)+'%');sk.style.setProperty('--sy',(86-34*Math.sin(Math.PI*pr))+'%');
   const rated=S.done.filter(x=>x.r),avg=rated.length?(rated.reduce((s,x)=>s+x.r,0)/rated.length).toFixed(1).replace('.',','):'-';
   $('#pbar').style.width=(pr*100)+'%';
-  $('#sub').textContent=S.order[0]?'Lendo agora: '+B[S.order[0]].t+'.':'Trilha concluída.';
+  $('#sub').textContent=S.order[0]?(own(S.re,S.order[0])?'Relendo agora: ':'Lendo agora: ')+B[S.order[0]].t+'.':S.done.length?'Trilha concluída.':'Sua trilha, livro a livro.';
   $('#stats').innerHTML=`<span><b>${lid}</b>lidos da trilha</span><span><b>${S.order.length}</b>faltam</span><span><b>${avg}</b>média de estrelas</span>`;
 }
 function pagesBox(id){
@@ -385,7 +540,7 @@ function pagesBox(id){
 }
 function renderNow(){
   const cur=S.order[0];
-  if(!cur){$('#now').innerHTML='<p class="eyebrow">Fim da trilha</p><h2 class="big">Você leu tudo.</h2><p class="why">Adicione mais livros, ou me conta o que achou, que a gente monta a próxima.</p><div class="acts"><button class="pri" data-act="add">Adicionar livro</button></div>';return}
+  if(!cur){const fim=S.done.some(inTrailDone);$('#now').innerHTML=`<p class="eyebrow">${fim?'Fim da trilha':'Trilha vazia'}</p><h2 class="big">${fim?'Você leu tudo.':'Nada pra ler ainda.'}</h2><p class="why">${fim?'Escolha os próximos na biblioteca ou monte uma trilha nova.':'Monte uma trilha com os livros que você quer ler, ou adicione um livro.'}</p><div class="acts"><button class="pri" data-act="reset">Montar trilha</button><button class="sec" data-act="add">Adicionar livro</button></div>`;return}
   const b=B[cur],started=S.st[cur]?'Lendo desde '+fmt(S.st[cur]):'Lendo agora';
   $('#now').innerHTML=`<div class="nowg"><button class="cvb" data-act="book" data-id="${cur}" aria-label="Detalhes de ${esc(b.t)}">${cover(cur,'cv-l')}</button><div><p class="eyebrow">${esc(started)}</p><h2 class="big">${esc(b.t)}</h2><p class="by">${esc(b.a)}</p></div></div><div class="chips">${chips(b)}</div>${pagesBox(cur)}<div class="acts"><button class="pri" data-act="finish" data-id="${cur}">Concluí este livro</button>${S.order.length>1?`<button class="sec" data-act="pause" data-id="${cur}">Pausar</button>`:''}</div>`;
 }
@@ -416,12 +571,8 @@ function renderList(){
   }
   const groups=[];S.order.forEach((id,i)=>{const bl=blockOf(id),g=groups[groups.length-1];if(g&&g.b===bl)g.items.push([id,i]);else groups.push({b:bl,items:[[id,i]]})});
   if(!OPENINIT&&groups.length){OPENB.add(groups[0].b+':0');OPENINIT=true}
-  $('#list').innerHTML=groups.map((g,k)=>{const key=g.b+':'+k,cur=g.items.some(([,i])=>i===0),dn=S.done.filter(x=>blockOf(x.id)===g.b&&!B[x.id].pre).length;
-    return `<details class="blk${cur?' cur':''}" data-k="${key}"${OPENB.has(key)?' open':''}><summary><span class="stack">${g.items.slice(0,3).map(([id])=>cover(id,'cv-xs')).join('')}</span><span class="bt"><b>${esc(BL[g.b])}</b><small>${plural(g.items.length,'livro','livros')}${dn?' · '+dn+' lidos':''}${cur?' · você está aqui':''}</small></span><span class="chev" aria-hidden="true"></span></summary><ol class="list">${g.items.map(([id,i])=>rowHtml(id,i)).join('')}</ol></details>`}).join('')||'<p class="mute">A trilha está vazia.</p>';
-}
-function renderGone(){
-  const g=S.gone;$('#gonebox').hidden=!g.length;$('#gonen').textContent=g.length;
-  $('#gl').innerHTML=g.map(id=>`<li class="it"><button class="row" data-act="book" data-id="${id}">${cover(id,'cv-s')}<span class="tt"><b>${esc(B[id].t)}</b>${wsmall(id)}</span></button></li>`).join('');
+  $('#list').innerHTML=groups.map((g,k)=>{const key=g.b+':'+k,cur=g.items.some(([,i])=>i===0),dn=S.done.filter(x=>inTrailDone(x)&&blockOf(x.id)===g.b).length;
+    return `<details class="blk${cur?' cur':''}" data-k="${key}"${OPENB.has(key)?' open':''}><summary><span class="stack">${g.items.slice(0,3).map(([id])=>cover(id,'cv-xs')).join('')}</span><span class="bt"><b>${esc(BLN()[g.b]||'')}</b><small>${plural(g.items.length,'livro','livros')}${dn?' · '+dn+' lidos':''}${cur?' · você está aqui':''}</small></span><span class="chev" aria-hidden="true"></span></summary><ol class="list">${g.items.map(([id,i])=>rowHtml(id,i)).join('')}</ol></details>`}).join('')||'<div class="empty"><p>A trilha está vazia.</p><button class="pri" data-act="reset">Montar trilha</button></div>';
 }
 function shelfList(){
   const L=S.done.slice().reverse();
@@ -465,7 +616,7 @@ function renderDiary(){
   $('#hmcap').textContent=days?plural(days,'dia lido','dias lidos')+' no total':'Marque um dia ou atualize as páginas';
   /* retrato do leitor */
   const D=S.done.map(x=>B[x.id]),cnt=(f)=>{const m={};D.forEach(b=>{const k=f(b);m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
-  const fios=cnt(b=>b.fio).slice(0,6),max=fios.length?fios[0][1]:1,authors=cnt(b=>b.a).filter(([a,n])=>a&&n>1).slice(0,4);
+  const fios=cnt(b=>b.fio).filter(([f])=>f).slice(0,6),max=fios.length?fios[0][1]:1,authors=cnt(b=>b.a).filter(([a,n])=>a&&n>1).slice(0,4);
   const five=S.done.filter(x=>x.r===5).map(x=>x.id),pages=Object.values(S.log).reduce((a,v)=>a+v,0);
   $('#retro').innerHTML=`<h2 style="font-size:22px">Seu jeito de ler</h2><p class="mute">${plural(S.done.length,'livro','livros')} na estante${pages?' · '+plural(pages,'página registrada','páginas registradas'):''}.</p><div class="bars">${fios.map(([f,n])=>`<div class="bar"><span>${esc(f)}</span><u style="width:${Math.max(6,n/max*100)}%"></u><em>${n}</em></div>`).join('')}</div>${authors.length?`<p class="meta" style="margin-top:14px">Autores que você mais leu: ${authors.map(([a,n])=>`<b>${esc(a)}</b> (${n})`).join(', ')}</p>`:''}${five.length?`<p class="eyebrow" style="margin-top:16px">Suas cinco estrelas</p><div class="strip">${five.map(id=>`<button class="bk" data-act="book" data-id="${id}">${cover(id,'cv-f')}<b>${esc(B[id].t)}</b></button>`).join('')}</div>`:''}`;
   const N=Object.keys(S.notes).filter(id=>own(B,id));
@@ -493,67 +644,128 @@ function draw(){
 let MW=0;const ro=new ResizeObserver(()=>{draw();const w=$('main').clientWidth;if(w!==MW){MW=w;if(UI.view==='lombadas'&&UI.tab==='estante')renderDone()}});ro.observe(fig);ro.observe($('main'));
 
 /* ---------- Abas ---------- */
-const TABS=['agora','trilha','estante','diario'];
+const TABS=['agora','trilha','biblioteca','estante','diario'];
 function setTab(t,scroll){
   if(!TABS.includes(t))t='agora';UI.tab=t;storeUI();
   TABS.forEach(k=>{$('#t-'+k).hidden=k!==t});
   $$('.tabs button').forEach(b=>{if(b.dataset.t===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   $('#sky').classList.toggle('compact',t!=='agora');
-  $('#h1').textContent=t==='agora'?'De As Ondas em diante':{trilha:'A trilha',estante:'Já lidos',diario:'Diário de bordo'}[t];
+  $('#h1').textContent=t==='agora'?(doneIds().includes('ondas')||S.order[0]==='ondas'?'De As Ondas em diante':'Sua trilha de leitura'):{trilha:'A trilha',biblioteca:'Biblioteca',estante:'Já lidos',diario:'Diário de bordo'}[t];
+  $('#fab').hidden=t==='agora'||t==='diario';
   try{history.replaceState(null,'','#'+t)}catch(e){}
   if(scroll!==false)window.scrollTo({top:0});
-  if(t==='agora')draw();if(t==='estante')renderDone();
+  if(t==='agora')draw();if(t==='estante')renderDone();if(t==='biblioteca')renderLib();
 }
 
 /* ---------- Janelas ---------- */
 let M=null,tt=null,CVT=null,NT=null;
-function modal(h,ctx){M=ctx||null;$('#mbody').innerHTML=h;$('#m').hidden=false;const f=$('#mbody').querySelector('input:not([type=radio]):not([type=file]),button');if(f)f.focus({preventScroll:true})}
+function modal(h,ctx){M=ctx||null;$('#mbody').classList.toggle('tall',!!(ctx&&ctx.tall));$('#mbody').innerHTML=h;$('#m').hidden=false;const f=ctx&&ctx.type==='onb'?null:$('#mbody').querySelector('input:not([type=radio]):not([type=file]),button');if(f)f.focus({preventScroll:true})}
 function closeM(){const wasNote=M&&M.type==='book';$('#m').hidden=true;M=null;if(wasNote)render()}
 function refresh(){if(M&&M.type==='book'){if(own(B,M.id))openBook(M.id);else closeM()}}
 function toast(msg,canUndo,act){const t=$('#toast');t.innerHTML=`<span>${esc(msg)}</span>${act?`<button data-act="${esc(act.act)}" data-id="${esc(act.id)}">${esc(act.label)}</button>`:''}${canUndo?'<button data-act="undo">Desfazer</button>':''}`;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{t.hidden=true},6500)}
 function openRate(id){
-  modal(`<h3>Concluiu ${esc(B[id].t)}?</h3><p class="mute">Dê uma nota, se quiser. Dá pra mudar depois na estante.</p><div class="stars bigs" id="rs">${[1,2,3,4,5].map(k=>`<button data-act="pick-star" data-r="${k}" aria-label="${k} estrela${k>1?'s':''}">★</button>`).join('')}</div><label class="fl" style="margin-top:12px"><span>O que ficou? <span class="opt">(opcional, vai pras anotações)</span></span><textarea id="rv" rows="3" maxlength="2000" placeholder="Uma frase, um trecho, uma sensação"></textarea></label><div class="acts"><button class="pri" data-act="ok">Concluir</button><button class="ghost" data-act="close">Cancelar</button></div>`,{type:'rate',id,r:0});
+  modal(`<h3>${S.order.includes(id)?'Concluiu':'Já leu'} ${esc(B[id].t)}?</h3><p class="mute">Dê uma nota, se quiser. Dá pra mudar depois na estante.</p><div class="stars bigs" id="rs">${[1,2,3,4,5].map(k=>`<button data-act="pick-star" data-r="${k}" aria-label="${k} estrela${k>1?'s':''}">★</button>`).join('')}</div><label class="fl" style="margin-top:12px"><span>O que ficou? <span class="opt">(opcional, vai pras anotações)</span></span><textarea id="rv" rows="3" maxlength="2000" placeholder="Uma frase, um trecho, uma sensação"></textarea></label><div class="acts"><button class="pri" data-act="ok">Concluir</button><button class="ghost" data-act="close">Cancelar</button></div>`,{type:'rate',id,r:0});
 }
 function openPage(id){
   const p=S.pg[id]||{c:0,t:0};
   modal(`<h3>Em que página você está?</h3><p class="mute">${esc(B[id].t)}</p><form id="pgform" class="form" data-id="${id}"><div style="display:flex;gap:10px"><label class="fl" style="flex:1"><span>Página atual</span><input name="c" type="number" inputmode="numeric" min="0" max="20000" value="${p.c||''}"></label><label class="fl" style="flex:1"><span>Total da edição</span><input name="t" type="number" inputmode="numeric" min="1" max="20000" value="${p.t||''}"></label></div><p class="hint" style="margin:-8px 0 14px">O que você avançar entra no diário de hoje.</p><div class="acts"><button class="pri" type="submit">Salvar</button><button type="button" class="ghost" data-act="close">Cancelar</button></div></form>`,{type:'page',id});
 }
+function starRow(id,r,cls){return `<span class="stars ${cls||''}">${[1,2,3,4,5].map(k=>`<button data-act="rate" data-id="${id}" data-r="${k}" class="${k<=r?'on':''}" aria-label="${k} estrela${k>1?'s':''}" aria-pressed="${k<=r}">★</button>`).join('')}</span>`}
+/* ---------- Biblioteca ---------- */
+const LF=[['todos','Todos'],['trilha','Na trilha'],['lidos','Lidos'],['quero','Fora da trilha'],['nao','Não vou ler']];
+const lfOf=s=>s==='lido'?'lidos':s==='nao'?'nao':s==='lib'?'quero':'trilha';
+function renderLib(){
+  const q=norm($('#lq').value),f=LF.some(x=>x[0]===UI.lf)?UI.lf:'todos',all=Object.keys(B),st={};
+  all.forEach(id=>{st[id]=status(id)});
+  const cnt={todos:all.length,trilha:0,quero:0,lidos:0,nao:0};all.forEach(id=>cnt[lfOf(st[id])]++);
+  $('#lfc').innerHTML=LF.map(([k,l])=>`<button class="fchip" data-act="lf" data-v="${k}" aria-pressed="${k===f}">${l} <span>${cnt[k]}</span></button>`).join('');
+  const L=all.filter(id=>(f==='todos'||lfOf(st[id])===f)&&(!q||norm(B[id].t+' '+B[id].a).includes(q))).sort((a,b)=>B[a].t.localeCompare(B[b].t,'pt'));
+  $('#libn').textContent=plural(all.length,'livro','livros')+' na biblioteca';
+  $('#lib').innerHTML=L.length?`<ol class="list flat">${L.map(id=>`<li class="it"><button class="row" data-act="book" data-id="${id}">${cover(id,'cv-s')}<span class="tt"><b>${esc(B[id].t)}</b>${wsmall(id)}</span>${st[id]==='lib'?'':`<span class="tag st-${st[id]}">${STL[st[id]]}</span>`}</button></li>`).join('')}</ol>`:`<div class="empty"><p>Nada aqui${q?' com essa busca':''}.</p><button class="sec sm" data-act="add">+ Adicionar livro</button></div>`;
+}
+
+/* ---------- Ficha do livro ---------- */
 function openBook(id){
   if(!own(B,id))return;
-  const b=B[id],i=S.order.indexOf(id),d=S.done.find(x=>x.id===id),gone=S.gone.includes(id),p=S.pg[id];
-  const st=i===0?'Lendo agora':i===1?'Próximo':i>1?`Número ${i+1} na trilha${isPaused(id)?' · já começou':''}`:d?(b.pre?'Lido antes da trilha':'Lido'+(d.at?' em '+fmt(d.at):'')):'Fora da trilha';
-  const meta=[];if(S.st[id])meta.push('Começou em '+fmt(S.st[id]));if(d&&d.at&&S.st[id])meta.push('leu em '+plural(dayN(d.at)-dayN(S.st[id])+1,'dia','dias'));if(p&&p.t)meta.push(d?p.t+' páginas':'pág. '+p.c+' de '+p.t);
-  let acts='';
-  if(i===0)acts=`<button class="pri" data-act="finish" data-id="${id}">Concluí este livro</button><button class="sec" data-act="pg-set" data-id="${id}">Atualizar página</button>`;
-  else if(i>0)acts=`<button class="pri" data-act="read-now" data-id="${id}">Ler agora</button>${i>1?`<button class="sec" data-act="choose" data-id="${id}">Ler a seguir</button>`:''}<button class="sec" data-act="mark" data-id="${id}">Já li</button>`;
-  else if(d)acts=`<button class="sec" data-act="unread" data-id="${id}">${b.pre?'Reler (pôr na trilha)':'Voltar pra trilha'}</button>`;
-  else if(gone)acts=`<button class="pri" data-act="back" data-id="${id}">Devolver pra trilha</button>`;
+  const b=B[id],s=status(id),i=S.order.indexOf(id),d=S.done.find(x=>x.id===id),p=S.pg[id],re=S.re[id];
+  const st={lendo:'Lendo agora',relendo:i===0?'Relendo agora':'Vai reler · número '+(i+1)+' na trilha',pausado:'Número '+(i+1)+' na trilha · já começou',trilha:i===1?'Próximo':'Número '+(i+1)+' na trilha',lido:d&&d.at?'Lido em '+fmt(d.at):'Lido',nao:'Não vou ler',lib:'Na biblioteca'}[s];
+  const meta=[];if(S.st[id])meta.push('Começou em '+fmt(S.st[id]));if(d&&d.at&&S.st[id])meta.push('leu em '+plural(dayN(d.at)-dayN(S.st[id])+1,'dia','dias'));if(p&&p.t)meta.push(d?p.t+' páginas':'pág. '+p.c+' de '+p.t);if(re&&re.r)meta.push('Na primeira leitura: '+'★'.repeat(re.r));
+  let acts='',extra='';
+  if(i===0){acts=`<button class="pri" data-act="finish" data-id="${id}">Concluí este livro</button><button class="sec" data-act="pg-set" data-id="${id}">Atualizar página</button>`;extra=`<button class="lnk" data-act="tolib" data-id="${id}">Tirar da trilha</button>`}
+  else if(i>0){acts=`<button class="pri" data-act="read-now" data-id="${id}">Ler agora</button>${i>1?`<button class="sec" data-act="choose" data-id="${id}">Ler a seguir</button>`:''}<button class="sec" data-act="mark" data-id="${id}">Já li</button>`;extra=`<button class="lnk" data-act="tolib" data-id="${id}">Tirar da trilha</button><button class="lnk" data-act="nao" data-id="${id}">Não vou ler</button>`}
+  else if(s==='lido'){acts=`<button class="sec" data-act="trail" data-w="next" data-id="${id}">Reler</button>`;extra=`<button class="lnk" data-act="tolib" data-id="${id}">Não li (tirar da estante)</button>`}
+  else if(s==='lib'){acts=`<button class="pri" data-act="trail" data-w="fit" data-id="${id}">Pôr na trilha</button><button class="sec" data-act="trail" data-w="next" data-id="${id}">Ler a seguir</button><button class="sec" data-act="trail" data-w="now" data-id="${id}">Ler agora</button><button class="sec" data-act="mark" data-id="${id}">Já li</button>`;extra=`<button class="lnk" data-act="nao" data-id="${id}">Não vou ler</button>`}
+  else if(s==='nao'){acts=`<button class="sec" data-act="tolib" data-id="${id}">Voltar a querer ler</button><button class="sec" data-act="trail" data-w="fit" data-id="${id}">Pôr na trilha</button>`}
   const mine=own(S.cov,id);
-  const links=`<button class="lnk" data-act="pickcover" data-id="${id}">${csrc(id)?'Trocar capa':'Pôr uma capa'}</button>${mine?`<button class="lnk" data-act="uncover" data-id="${id}">${HAS(id)?'Voltar à capa original':'Tirar a capa'}</button>`:''}<button class="lnk" data-act="edit" data-id="${id}">Editar</button>${i>=0||d?`<button class="lnk" data-act="drop" data-id="${id}">${i>=0?'Tirar da trilha':'Tirar da estante'}</button>`:''}${gone&&b.c?`<button class="lnk" data-act="purge" data-id="${id}">Apagar de vez</button>`:''}<button class="lnk" data-act="close">Fechar</button>`;
-  modal(`<div class="bsh">${cover(id,'cv-l')}<div><p class="eyebrow">${esc(st)}</p><h3>${esc(b.t)}</h3><p class="by">${esc(b.a)}</p></div></div><div class="chips">${chips(b)}</div>${meta.length?`<p class="meta">${esc(meta.join(' · '))}</p>`:''}${b.why?(b.pre?`<p class="eyebrow" style="margin-top:16px">O que você escreveu na planilha</p><p class="why" style="margin-top:0">${esc(b.why)}</p>`:`<p class="why">${esc(b.why)}</p>`):''}${d?`<p class="eyebrow" style="margin-top:16px">Sua nota</p>${starRow(id,d.r,'bigs')}`:''}${acts?`<div class="acts">${acts}</div>`:''}<label class="fl" style="margin-top:18px"><span>Suas anotações <span class="saved" id="nst"></span></span><textarea id="note" data-id="${id}" rows="4" maxlength="8000" placeholder="Trechos, ideias, o que ficou...">${esc(S.notes[id]||'')}</textarea></label><div class="links">${links}</div>`,{type:'book',id});
+  const links=`<button class="lnk" data-act="pickcover" data-id="${id}">${csrc(id)?'Trocar capa':'Pôr uma capa'}</button>${mine?`<button class="lnk" data-act="uncover" data-id="${id}">${HAS(id)?'Voltar à capa original':'Tirar a capa'}</button>`:''}<button class="lnk" data-act="edit" data-id="${id}">Editar</button>${extra}${b.c&&(s==='lib'||s==='nao')?`<button class="lnk" data-act="purge" data-id="${id}">Apagar de vez</button>`:''}<button class="lnk" data-act="close">Fechar</button>`;
+  modal(`<div class="bsh">${cover(id,'cv-l')}<div><p class="eyebrow"><span class="tag st-${s}">${STL[s]}</span> ${esc(st)}</p><h3>${esc(b.t)}</h3><p class="by">${esc(b.a)}</p></div></div><div class="chips">${chips(b)}</div>${meta.length?`<p class="meta">${esc(meta.join(' · '))}</p>`:''}${b.why?`<p class="why">${esc(b.why)}</p>`:''}${d?`<p class="eyebrow" style="margin-top:16px">Sua nota</p>${starRow(id,d.r,'bigs')}`:''}${acts?`<div class="acts">${acts}</div>`:''}<label class="fl" style="margin-top:18px"><span>Suas anotações <span class="saved" id="nst"></span></span><textarea id="note" data-id="${id}" rows="4" maxlength="8000" placeholder="Trechos, ideias, o que ficou...">${esc(S.notes[id]||'')}</textarea></label><div class="links">${links}</div>`,{type:'book',id});
 }
-function starRow(id,r,cls){return `<span class="stars ${cls||''}">${[1,2,3,4,5].map(k=>`<button data-act="rate" data-id="${id}" data-r="${k}" class="${k<=r?'on':''}" aria-label="${k} estrela${k>1?'s':''}" aria-pressed="${k<=r}">★</button>`).join('')}</span>`}
-const blOpts=sel=>BL.map((n,k)=>k||sel===0?`<option value="${k}"${k===sel?' selected':''}>${esc(n)}</option>`:'').join('');
+
+/* ---------- Adicionar e editar livro ---------- */
+const blOpts=sel=>BLN().map((n,k)=>k||sel===0||S.bl.length?`<option value="${k}"${k===sel?' selected':''}>${esc(n)}</option>`:'').join('');
 function openForm(id,pre){
-  const b=id?B[id]:null,cb=S.order.length?blockOf(S.order[0]):1,bl=id?blockOf(id):Math.max(1,cb),w=b?b.w:2;
-  const fios=FIOS.slice();if(b&&!fios.includes(b.fio))fios.push(b.fio);
-  const cur=S.order[0]?B[S.order[0]].t:'';
+  const b=id?B[id]:null,cb=S.order.length?blockOf(S.order[0]):(S.bl.length?0:1),bl=id?blockOf(id):cb,w=b?b.w:2;
+  const fios=FIOS.slice();if(b&&b.fio&&!fios.includes(b.fio))fios.push(b.fio);
+  const cur=S.order[0]?B[S.order[0]].t:'',ini=pre==='next'?'quero':pre||'quero';
+  const stOpt=[['quero','Quero ler'],['lendo','Lendo agora'],['lido','Já li'],['guardar','Só guardar']];
   modal(`<h3>${b?'Editar livro':'Adicionar um livro'}</h3>
 <form id="bf" class="form" novalidate autocomplete="off">
-<label class="fl"><span>Título</span><input name="t" maxlength="160" value="${b?esc(b.t):''}"></label>
-<label class="fl"><span>Autor</span><input name="a" maxlength="120" value="${b?esc(b.a):''}"></label>
-<fieldset class="fl"><legend>Peso</legend><div class="seg">${[1,2,3].map(k=>`<label><input type="radio" name="w" value="${k}"${k===w?' checked':''}><span>${W[k]}</span></label>`).join('')}</div><p class="hint">Leve: curto ou fácil. Médio: pede atenção. Denso: longo ou de prosa difícil. É o peso que decide onde ele entra na maré.</p></fieldset>
-<label class="fl"><span>Tema</span><select name="fio">${fios.map(f=>`<option${b&&b.fio===f?' selected':''}>${esc(f)}</option>`).join('')}</select></label>
-<label class="fl"><span>Por que ler <span class="opt">(opcional)</span></span><textarea name="why" rows="2" maxlength="240">${b?esc(b.why):''}</textarea></label>
-${b?`<label class="fl"><span>Bloco</span><select name="bl">${blOpts(bl)}</select></label>`:`<fieldset class="fl"><legend>Onde ele entra</legend>
+<div class="fgrid"><div>
+<label class="fl"><span>Título</span><input name="t" maxlength="160" value="${b?esc(b.t):''}" enterkeyhint="next"></label>
+<label class="fl"><span>Autor</span><input name="a" maxlength="120" value="${b?esc(b.a):''}" enterkeyhint="done"></label>
+</div><div class="fprev" id="fprev" aria-hidden="true">${id?cover(id,'cv-f'):`<span class="cv cv-f">${fb({t:'Título',a:'Autor',w})}</span>`}</div></div>
+${b?'':`<fieldset class="fl"><legend>Status</legend><div class="seg seg4">${stOpt.map(([v,l])=>`<label><input type="radio" name="st" value="${v}"${v===ini?' checked':''}><span>${l}</span></label>`).join('')}</div></fieldset>
+<fieldset class="fl" id="fpos"${ini==='quero'?'':' hidden'}><legend>Onde ele entra</legend>
 <label class="rad"><input type="radio" name="pos" value="fit"${pre!=='next'?' checked':''}><span>Encaixar pelo peso, no bloco:<select name="bl" aria-label="Bloco">${blOpts(bl)}</select></span></label>
-<label class="rad"><input type="radio" name="pos" value="next"${pre==='next'?' checked':''}><span>${cur?'Ler a seguir, logo depois de '+esc(cur):'Ler agora'}</span></label>
+<label class="rad"><input type="radio" name="pos" value="next"${pre==='next'?' checked':''}><span>${cur?'Ler a seguir, logo depois de '+esc(cur):'Ler a seguir'}</span></label>
 <label class="rad"><input type="radio" name="pos" value="end"><span>No fim da trilha</span></label></fieldset>
-<label class="fl"><span>Capa <span class="opt">(opcional)</span></span><input type="file" name="cv" accept="image/*"></label>
-<p class="hint" style="margin:-10px 0 16px">Salve a imagem da capa no celular (do Google Imagens, da Amazon, do Skoob ou uma foto do seu exemplar) e escolha aqui. Dá pra pôr depois também.</p>`}
+<div class="fl" id="frate"${ini==='lido'?'':' hidden'}><span>Sua nota <span class="opt">(opcional)</span></span><div class="stars bigs" id="frs">${[1,2,3,4,5].map(k=>`<button type="button" data-act="form-star" data-r="${k}" aria-label="${k} estrela${k>1?'s':''}">★</button>`).join('')}</div></div>
+<div class="fl"><span>Capa <span class="opt">(opcional)</span></span><div class="cvpick"><label class="sec sm filebtn">Escolher imagem<input type="file" name="cv" accept="image/*"></label><span class="hint" id="fcvn" style="margin:0">Sem imagem, o app desenha uma capa com o título.</span></div></div>`}
+<details class="more"${b?' open':''}><summary>Peso, tema e por que ler <span class="opt">(opcional)</span></summary>
+<fieldset class="fl" style="margin-top:10px"><legend>Peso</legend><div class="seg">${[1,2,3].map(k=>`<label><input type="radio" name="w" value="${k}"${k===w?' checked':''}><span>${W[k]}</span></label>`).join('')}</div><p class="hint">Leve: curto ou fácil. Médio: pede atenção. Denso: longo ou de prosa difícil. É o peso que decide onde ele entra na maré.</p></fieldset>
+<label class="fl"><span>Tema</span><select name="fio"><option value=""${b&&!b.fio?' selected':''}>Sem tema</option>${fios.map(f=>`<option${b&&b.fio===f?' selected':''}>${esc(f)}</option>`).join('')}</select></label>
+<label class="fl"><span>Por que ler</span><textarea name="why" rows="2" maxlength="240">${b?esc(b.why):''}</textarea></label>
+${b&&S.order.includes(id)?`<label class="fl"><span>Bloco</span><select name="bl">${blOpts(bl)}</select></label>`:''}
+</details>
 <p class="err" id="ferr" role="alert"></p>
 <div class="acts"><button class="pri" type="submit">${b?'Salvar':'Adicionar'}</button><button type="button" class="ghost" data-act="close">Cancelar</button></div>
-</form>`,{type:'form',id:id||null});
+</form>`,{type:'form',id:id||null,r:0});
+}
+let FPURL=null;
+function formPreview(){
+  const f=$('#bf'),p=$('#fprev');if(!f||!p||(M&&M.id))return;
+  const g=n=>f.elements.namedItem(n),wv=f.querySelector('[name=w]:checked'),fl=g('cv'),file=fl&&fl.files&&fl.files[0];
+  if(file){if(FPURL)URL.revokeObjectURL(FPURL);FPURL=URL.createObjectURL(file);p.innerHTML=`<span class="cv cv-f"><img src="${esc(FPURL)}" alt=""></span>`;$('#fcvn').textContent=file.name;return}
+  p.innerHTML=`<span class="cv cv-f">${fb({t:g('t').value.trim()||'Título',a:g('a').value.trim()||'Autor',w:int(wv&&wv.value,1,3,2)})}</span>`;
+}
+function addBook(c,st,pos,bl,file,r){
+  keep();
+  const id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  c.b=bl;S.custom[id]=c;build(S.custom,S.ed);
+  let msg='';
+  if(st==='quero'){
+    if(pos==='next'&&S.order.length){S.order.splice(1,0,id);setBlock(id,blockOf(S.order[0]));rebalance(2)}
+    else if(pos==='end'||!S.order.length){setBlock(id,lastBlock());S.order.push(id)}
+    else{placeIn(id,bl);rebalance(2)}
+    const i=S.order.indexOf(id);msg=c.t+(i===0?' é o livro atual.':i===1?' é o próximo.':' entrou na trilha, na posição '+(i+1)+'.');
+  }else if(st==='lendo'){const cur=S.order[0];S.order.unshift(id);if(cur&&!own(S.re,cur))S.paused[cur]=true;if(S.order[1])setBlock(id,blockOf(S.order[1]));msg='Agora você está lendo '+c.t+'.'}
+  else if(st==='lido'){S.done.push({id,r:r||0,at:''});msg=c.t+' foi pra estante.'}
+  else msg=c.t+' foi guardado na biblioteca.';
+  save();toast(msg,true);
+  if(file)setCover(id,file);
+}
+function submitBook(f){
+  const g=n=>f.elements.namedItem(n),t=g('t').value.trim().slice(0,160),a=g('a').value.trim().slice(0,120),err=$('#ferr');
+  if(!t){err.textContent='Escreva o título.';g('t').focus();return}
+  const id=M&&M.id;
+  if(!id&&!a){err.textContent='Escreva o autor.';g('a').focus();return}
+  if(!id){const dup=Object.keys(B).find(k=>norm(B[k].t)===norm(t));if(dup){err.textContent=`${B[dup].t} já está na biblioteca (${STL[status(dup)].toLowerCase()}).`;return}}
+  const wv=f.querySelector('[name=w]:checked');
+  const c={t,a,w:int(wv&&wv.value,1,3,2),fio:g('fio').value.slice(0,40),why:g('why').value.trim().slice(0,240)};
+  const ble=g('bl'),bl=int(ble&&ble.value,0,BLN().length-1,id?blockOf(id):1);
+  if(id){closeM();editBook(id,c,bl);return}
+  const sv=f.querySelector('[name=st]:checked'),pv=f.querySelector('[name=pos]:checked'),fl=g('cv'),file=fl&&fl.files&&fl.files[0],r=M?M.r:0;
+  closeM();addBook(c,sv?sv.value:'quero',pv?pv.value:'fit',bl,file,r);
 }
 function allList(q){
   q=norm(q||'');
@@ -579,9 +791,13 @@ document.addEventListener('click',e=>{
     case 'choose':case 'pick':closeM();choose(id);break;
     case 'read-now':closeM();readNow(id);setTab('agora');break;
     case 'rate':rate(id,+el.dataset.r);break;
-    case 'unread':closeM();unread(id);break;
-    case 'back':closeM();back(id);break;
-    case 'drop':closeM();drop(id);break;
+    case 'trail':closeM();toTrail(id,el.dataset.w);if(el.dataset.w==='now')setTab('agora');break;
+    case 'tolib':closeM();toLib(id);break;
+    case 'nao':closeM();notRead(id);break;
+    case 'lf':UI.lf=el.dataset.v;storeUI();renderLib();break;
+    case 'marcar-lidos':openOnb('lidos',{only:true});break;
+    case 'onb-mode':case 'onb-t':case 'onb-go':onbAct(a,el);break;
+    case 'form-star':if(M){M.r=M.r===+el.dataset.r?0:+el.dataset.r;$$('#frs button').forEach((b,k)=>b.classList.toggle('on',k<M.r))}break;
     case 'purge':closeM();purge(id);break;
     case 'edit':openForm(id);break;
     case 'add':openForm(null);break;
@@ -609,8 +825,8 @@ document.addEventListener('click',e=>{
     case 'padrao':closeM();S.touched=true;quiet();toast('Trilha padrão salva na sua conta.');break;
     case 'close':closeM();break;
     case 'pick-star':if(M){M.r=+el.dataset.r;$$('#rs button').forEach((b,k)=>b.classList.toggle('on',k<M.r))}break;
-    case 'ok':if(M){const c=M,rv=$('#rv')?$('#rv').value:'';closeM();if(c.type==='rate')finish(c.id,c.r,rv);else if(c.type==='reset'){keep();S=fix({...START(),custom:S.custom,ed:S.ed,cov:S.cov,log:S.log,notes:S.notes});save();toast('Trilha recomeçada.',true)}else okExtra(c)}break;
-    case 'reset':modal(`<h3>Recomeçar a trilha?</h3><p class="mute">Isso volta a trilha pra ordem original e apaga as notas e as páginas. Os livros que você adicionou, as capas, o diário e as anotações ficam. Dá pra desfazer logo depois.</p><div class="acts"><button class="pri" data-act="ok">Recomeçar</button><button class="ghost" data-act="close">Cancelar</button></div>`,{type:'reset'});break;
+    case 'ok':if(M){const c=M,rv=$('#rv')?$('#rv').value:'';closeM();if(c.type==='rate')finish(c.id,c.r,rv);else okExtra(c)}break;
+    case 'reset':closeM();openOnb('inicio',{reset:S.setup});break;
   }
 });
 document.addEventListener('submit',e=>{
@@ -618,24 +834,22 @@ document.addEventListener('submit',e=>{
   if(['lg','mf','fg','np','mfaconf'].includes(f.id)){e.preventDefault();authSubmit(f);return}
   if(f.id==='pgtot'){e.preventDefault();const t=int(f.elements.namedItem('t').value,1,20000,0);if(t)setPage(f.dataset.id,undefined,t);return}
   if(f.id==='pgform'){e.preventDefault();const id=f.dataset.id,c=int(f.elements.namedItem('c').value,0,20000,0),t=int(f.elements.namedItem('t').value,1,20000,0);closeM();setPage(id,c,t||undefined);return}
-  if(f.id!=='bf')return;e.preventDefault();
-  const g=n=>f.elements.namedItem(n),t=g('t').value.trim().slice(0,160),err=$('#ferr');
-  if(!t){err.textContent='Escreva o título.';g('t').focus();return}
-  const id=M&&M.id;
-  if(!id){const dup=Object.keys(B).find(k=>norm(B[k].t)===norm(t));if(dup){err.textContent=`${B[dup].t} já está ${S.gone.includes(dup)?'na lista de fora da trilha':S.done.some(x=>x.id===dup)?'na sua estante':'na trilha'}.`;return}}
-  const wv=f.querySelector('[name=w]:checked');
-  const c={t,a:g('a').value.trim().slice(0,120),w:int(wv&&wv.value,1,3,2),fio:g('fio').value.slice(0,40),why:g('why').value.trim().slice(0,240)};
-  const bl=int(g('bl').value,0,BL.length-1,1);
-  if(id){closeM();editBook(id,c,bl)}
-  else{const pv=f.querySelector('[name=pos]:checked'),fl=g('cv'),file=fl&&fl.files&&fl.files[0];closeM();addBook(c,pv?pv.value:'fit',bl,file)}
+  if(f.id==='onbadd'){e.preventDefault();const t=f.elements.namedItem('t').value.trim().slice(0,160),a=f.elements.namedItem('a').value.trim().slice(0,120);if(!t||!ONB)return;let id=Object.keys(B).find(k=>norm(B[k].t)===norm(t));if(!id){id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);S.custom[id]={t,a,w:2,fio:'',b:1,why:''};build(S.custom,S.ed);quiet()}ONB.quero.add(id);ONB.q='';onbRender();return}
+  if(f.id!=='bf')return;e.preventDefault();submitBook(f);
 });
 document.addEventListener('change',e=>{
   if(e.target.id==='cvin'){const file=e.target.files&&e.target.files[0];if(file&&CVT&&own(B,CVT))setCover(CVT,file)}
   else if(e.target.id==='sort'){UI.sort=e.target.value;storeUI();renderDone()}
+  else if(e.target.name==='st'&&e.target.closest('#bf')){$('#fpos').hidden=e.target.value!=='quero';$('#frate').hidden=e.target.value!=='lido'}
+  else if(e.target.closest&&e.target.closest('#bf')&&(e.target.name==='cv'||e.target.name==='w'))formPreview();
+  else if(e.target.name==='pace'&&ONB){ONB.pace=+e.target.value;const p=$('#oprev');if(p)p.textContent=onbPrev()}
   else if(e.target.id==='bkin'){const file=e.target.files&&e.target.files[0];if(file)importar(file)}
 });
 document.addEventListener('input',e=>{
   if(e.target.id==='q')renderList();
+  else if(e.target.id==='lq')renderLib();
+  else if(e.target.id==='oq'&&ONB){ONB.q=e.target.value;onbRender()}
+  else if(e.target.closest&&e.target.closest('#bf')&&(e.target.name==='t'||e.target.name==='a'))formPreview();
   else if(e.target.id==='mq')$('#all').innerHTML=allList(e.target.value);
   else if(e.target.id==='note'){const id=e.target.dataset.id,v=e.target.value;clearTimeout(NT);$('#nst').textContent='';NT=setTimeout(()=>{if(!own(B,id))return;if(v.trim())S.notes[id]=v.slice(0,8000);else delete S.notes[id];quiet();const n=$('#nst');if(n)n.textContent='salvo'},500)}
 });
@@ -846,7 +1060,7 @@ function wipeLocal(){
 async function sair(apagar){await Nuvem.logout();if(apagar)wipeLocal()}
 function welcome(){
   if(!$('#gate').hidden)return;
-  modal(`<h3>Sua conta está vazia</h3><p class="mute">É a primeira vez que você entra. Se tiver um backup (como o <b>trilha-backup-inicial.json</b>, na pasta dados-pessoais do projeto), importe agora: ele traz suas notas e o que você escreveu na planilha.</p><div class="acts"><button class="pri" data-act="importar">Importar backup</button><button class="sec" data-act="padrao">Começar com a trilha padrão</button></div>`,{type:'welcome'});
+  openOnb('inicio');
 }
 
 /* ---------- Conta e backup ---------- */
@@ -916,7 +1130,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('online',()=>schedule(300));
 setInterval(()=>{if(document.visibilityState==='visible')syncNow()},120000);
 if(Nuvem.problem)setSync(Nuvem.problem);
-else if(!Nuvem.configured)setSync('Salvo só neste aparelho (sincronização desligada)');
+else if(!Nuvem.configured){setSync('Salvo só neste aparelho (sincronização desligada)');if(!S.setup)openOnb('inicio')}
 else if(Nuvem.recoveryPending())showGate('nova');
 else if(Nuvem.linkError())showGate('login','Esse link expirou ou já foi usado. Peça outro em "Esqueci a senha".');
 else if(Nuvem.logged()){checkOwner();setSync('Salvo neste aparelho');syncNow()}
