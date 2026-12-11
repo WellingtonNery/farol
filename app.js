@@ -376,7 +376,7 @@ function onbRender(){
 <p class="hint" style="margin-top:14px">Antes, vou te perguntar quais livros você já leu. Dá pra mudar tudo depois.</p>
 <div class="links">${!o.reset&&cloud?'<button class="lnk" data-act="importar">Tenho um backup</button>':''}${o.reset?'<button class="lnk" data-act="close">Cancelar</button>':''}</div>`;
   }else if(o.step==='lidos'){
-    h=onbPick(o.lidos,catalogIds(),'Quais desses você já leu?','Toque nas capas',o.mode==='montar'?'quero':'fim',o.mode==='review'?'':'inicio',o.dates).replace('<ol class="pickg"','<p class="hint" style="margin:6px 0 0">'+(o.mode==='review'?'Toque nas capas dos que você leu e, se lembrar, em “+ mês e ano”. Tudo fica salvo na hora.':'Se lembrar quando terminou, toque em “+ mês e ano” embaixo da capa marcada. Isso entra na retrospectiva.')+'</p><ol class="pickg"');
+    h=onbPick(o.lidos,onbLidosIds(o),'Quais desses você já leu?','Toque nas capas',o.mode==='montar'?'quero':'fim',o.mode==='review'?'':'inicio',o.dates).replace('<ol class="pickg"',onbFilters(o)+'<p class="hint" style="margin:6px 0 0">'+(o.mode==='review'?'Toque na capa de um livro que você leu: ele vai pra estante e já pergunta o mês. Tudo fica salvo na hora.':'Toque na capa de um livro que você leu e diga o mês em que terminou. Não lembra? É só pular.')+'</p><ol class="pickg"');
   }else if(o.step==='quero'){
     const ids=catalogIds().filter(id=>!o.lidos.has(id));
     h=onbPick(o.quero,ids,'O que você quer ler?','Escolha à vontade','ritmo','lidos').replace('<ol class="pickg"',`<p class="hint" style="margin:6px 0 0">Não achou? Escreva aqui:</p><form class="onbadd" id="onbadd"><input class="num" name="t" maxlength="160" placeholder="Título" aria-label="Título do livro" enterkeyhint="next"><input class="num" name="a" maxlength="120" placeholder="Autor" aria-label="Autor" enterkeyhint="done"><button class="sec sm" style="background:var(--card)">Pôr</button></form><ol class="pickg"`);
@@ -415,10 +415,12 @@ function onbAct(a,el){
   if(a==='onb-mode'){o.mode=el.dataset.v;o.step='lidos';o.q='';onbDraft();onbRender();return}
   if(a==='onb-fresh'){onbDraftDrop();openOnb('inicio',{reset:o.reset,fresh:true});return}
   if(a==='onb-t'){
-    const id=el.dataset.id,set=o.step==='lidos'?o.lidos:o.quero;
-    if(set.has(id))set.delete(id);else set.add(id);
-    el.setAttribute('aria-pressed',String(set.has(id)));if(o.step==='lidos'){const li=el.parentNode,ch=li.querySelector('.dchip');if(ch)ch.remove();if(set.has(id))li.insertAdjacentHTML('beforeend',onbChip(id))}if(o.step==='lidos'&&o.mode==='review')reviewApply(id,set.has(id));else onbDraft();const c=$('#ocnt');if(c)c.textContent=set.size+' marcados';return;
+    const id=el.dataset.id;
+    if(o.step==='lidos'){if(!o.lidos.has(id))onbMark(id,true,el);const ch=el.parentNode.querySelector('.dchip');if(ch)mpOpen(ch,{grid:true});return}
+    const set=o.quero;if(set.has(id))set.delete(id);else set.add(id);
+    el.setAttribute('aria-pressed',String(set.has(id)));onbDraft();const c=$('#ocnt');if(c)c.textContent=set.size+' marcados';return;
   }
+  if(a==='onb-f'){o.f=el.dataset.v;onbRender();$('#mbody').scrollTop=0;return}
   if(a==='onb-go'){const s=el.dataset.s;if(s==='fim'){onbFinish();return}o.step=s;o.q='';onbDraft();onbRender();$('#mbody').scrollTop=0}
 }
 
@@ -607,15 +609,15 @@ function setDoneAt(id,v,quiet){
 }
 /* seletor de mês e ano (painel por cima de tudo, inclusive da janela aberta) */
 let MP=null;
-function mpOpen(chip){
-  const v=chip.dataset.v||'',ty=+today().slice(0,4);
-  MP={chip,v,y:v?+v.slice(0,4):ty};
+function mpOpen(chip,opt){
+  opt=opt||{};const v=chip.dataset.v||'',ty=+today().slice(0,4);
+  MP={chip,v,grid:!!opt.grid,y:v?+v.slice(0,4):(LASTY||ty)};
   let p=$('#mp');
   if(!p){p=document.createElement('div');p.id='mp';p.className='mp';document.body.appendChild(p)}
   const ys=[];for(let y=ty;y>=1900;y--)ys.push(`<option value="${y}">${y}</option>`);
-  p.innerHTML=`<div class="mpbg" data-act="mp-x"></div><div class="mpc" role="dialog" aria-modal="true" aria-labelledby="mph"><p class="eyebrow">Quando você terminou?</p><h3 id="mph">${esc(chip.dataset.t||'Este livro')}</h3><div class="mpy"><button type="button" class="mpa" data-act="mp-y" data-d="-1" aria-label="Ano anterior">‹</button><select id="mpys" aria-label="Ano">${ys.join('')}</select><button type="button" class="mpa" data-act="mp-y" data-d="1" aria-label="Próximo ano">›</button></div><div class="mpg">${MESC.map((m,k)=>`<button type="button" data-act="mp-m" data-m="${k+1}">${m}</button>`).join('')}</div><div class="acts"><button type="button" class="ghost" data-act="mp-clear"${v?'':' hidden'}>Tirar a data</button><button type="button" class="ghost" data-act="mp-x">Cancelar</button></div></div>`;
+  p.innerHTML=`<div class="mpbg" data-act="mp-x"></div><div class="mpc" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="mph"><p class="eyebrow">Quando você terminou?</p><h3 id="mph">${esc(chip.dataset.t||'Este livro')}</h3><div class="mpy"><button type="button" class="mpa" data-act="mp-y" data-d="-1" aria-label="Ano anterior">‹</button><select id="mpys" aria-label="Ano">${ys.join('')}</select><button type="button" class="mpa" data-act="mp-y" data-d="1" aria-label="Próximo ano">›</button></div><div class="mpg">${MESC.map((m,k)=>`<button type="button" data-act="mp-m" data-m="${k+1}">${m}</button>`).join('')}</div><div class="acts">${MP.grid?`<button type="button" class="ghost" data-act="mp-x">${v?'Manter':'Não lembro'}</button>${v?'<button type="button" class="ghost" data-act="mp-clear">Tirar a data</button>':''}<button type="button" class="lnk mpun" data-act="mp-unmark">Não li, desmarcar</button>`:`<button type="button" class="ghost" data-act="mp-clear"${v?'':' hidden'}>Tirar a data</button><button type="button" class="ghost" data-act="mp-x">Cancelar</button>`}</div></div>`;
   p.hidden=false;mpSync();
-  const f=p.querySelector('.mpg [aria-pressed=true]')||$('#mpys');f.focus({preventScroll:true});
+  const f=p.querySelector('.mpg [aria-pressed=true]')||p.querySelector('.mpc');f.focus({preventScroll:true});
 }
 function mpSync(){
   if(!MP)return;
@@ -634,6 +636,7 @@ function mpSet(v){
   const c=MP.chip,old=MP.v;
   if(v&&old&&old.slice(0,7)===v)v=old; /* mesmo mês: mantém o dia, se tinha */
   if(v&&!okAt(v))return;
+  if(v)LASTY=+v.slice(0,4);
   c.dataset.v=v;c.classList.toggle('on',!!v);c.textContent=v?fmtAt(v):c.dataset.ph;
   c.setAttribute('aria-label','Quando terminou'+(c.dataset.t?' '+c.dataset.t:'')+': '+(v?fmtAtL(v):'sem data'));
   const k=c.dataset.k,id=c.dataset.b;
@@ -649,6 +652,7 @@ function mpAct(a,el){
   else if(a==='mp-y'&&MP){MP.y+=+el.dataset.d;mpSync()}
   else if(a==='mp-m'&&!el.disabled)mpSet(el.dataset.v);
   else if(a==='mp-clear')mpSet('');
+  else if(a==='mp-unmark'&&MP&&ONB){const id=MP.chip.dataset.b,btn=$(`#og [data-act=onb-t][data-id="${id}"]`);MP.chip=null;mpClose();if(own(B,id))onbMark(id,false,btn);if(btn)btn.focus({preventScroll:true})}
 }
 
 /* ---------- v11: nada do "o que já li" se perde ----------
@@ -684,6 +688,31 @@ function onbDraftGet(){
 const onbDraftDrop=()=>{try{localStorage.removeItem(DKEY)}catch(e){}};
 /* janela da montagem não fecha por toque fora nem Esc: só pelos botões */
 const onbLocked=()=>!!(M&&M.type==='onb'&&ONB&&ONB.mode!=='review'&&!(ONB.step==='inicio'&&ONB.reset));
+
+/* ---------- v12: marcar um livro lido já pergunta o mês ----------
+   Na grade do "já leu", tocar numa capa marca o livro e abre o seletor na hora. Tocar num livro já marcado
+   abre o seletor de novo (pra mudar o mês); desmarcar fica dentro do seletor, pra não tirar da estante por engano. */
+let LASTY=0;
+function onbMark(id,on,btn){
+  const o=ONB;if(!o)return;
+  btn=btn||$(`#og [data-act=onb-t][data-id="${id}"]`);
+  if(on)o.lidos.add(id);else o.lidos.delete(id);
+  if(btn){btn.setAttribute('aria-pressed',String(on));const li=btn.parentNode,ch=li.querySelector('.dchip');if(ch)ch.remove();if(on)li.insertAdjacentHTML('beforeend',onbChip(id))}
+  if(o.mode==='review')reviewApply(id,on);else onbDraft();
+  const c=$('#ocnt');if(c)c.textContent=o.lidos.size+' marcados';
+}
+function onbLidosIds(o){
+  let ids=catalogIds();
+  if(o.lidos.size)ids=ids.filter(id=>o.lidos.has(id)).concat(ids.filter(id=>!o.lidos.has(id)));
+  if(!o.q&&o.mode==='review'&&o.f==='marcados')ids=ids.filter(id=>o.lidos.has(id));
+  else if(!o.q&&o.mode==='review'&&o.f==='semdata')ids=ids.filter(id=>o.lidos.has(id)&&!o.dates.get(id));
+  return ids;
+}
+function onbFilters(o){
+  if(o.mode!=='review'||o.q||!o.lidos.size)return '';
+  const nd=[...o.lidos].filter(id=>!o.dates.get(id)).length,f=o.f||'todos';
+  return `<div class="fchips ofc" role="group" aria-label="Mostrar">${[['todos','Todos',''],['marcados','Já li',o.lidos.size],['semdata','Sem data',nd]].map(([k,l,n])=>`<button class="fchip" data-act="onb-f" data-v="${k}" aria-pressed="${k===f}">${l}${n!==''?` <span>${n}</span>`:''}</button>`).join('')}</div>`;
+}
 
 /* anos com algo pra mostrar na retrospectiva */
 function retroYears(){
@@ -862,12 +891,13 @@ function renderList(){
 function shelfList(){
   const L=S.done.slice().reverse();
   if(UI.sort==='nota')L.sort((a,b)=>b.r-a.r);
+  else if(UI.sort!=='tit')L.sort((a,b)=>(b.at||'').localeCompare(a.at||''));
   else if(UI.sort==='tit')L.sort((a,b)=>B[a.id].t.localeCompare(B[b.id].t,'pt'));
   return L;
 }
 const hsh=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
 function renderDone(){
-  $('#donen').textContent=plural(S.done.length,'livro lido','livros lidos')+(S.done.filter(x=>x.r).length?' · '+S.done.filter(x=>x.r).length+' com nota':'');
+  {const nd=S.done.filter(x=>!x.at).length;$('#donen').innerHTML=esc(plural(S.done.length,'livro lido','livros lidos')+(S.done.filter(x=>x.r).length?' · '+S.done.filter(x=>x.r).length+' com nota':''))+(nd?' · <button class="lnk" data-act="datar">'+nd+' sem data</button>':'')}
   $$('.segc button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===UI.view)));
   $('#sort').value=UI.sort;
   const L=shelfList(),el=$('#done');
@@ -1084,8 +1114,9 @@ document.addEventListener('click',e=>{
     case 'nao':closeM();notRead(id);break;
     case 'lf':UI.lf=el.dataset.v;storeUI();renderLib();break;
     case 'marcar-lidos':openOnb('lidos',{only:true});break;
-    case 'onb-mode':case 'onb-t':case 'onb-go':case 'onb-fresh':onbAct(a,el);break;
-    case 'mp-open':case 'mp-x':case 'mp-y':case 'mp-m':case 'mp-clear':mpAct(a,el);break;
+    case 'onb-mode':case 'onb-t':case 'onb-go':case 'onb-fresh':case 'onb-f':onbAct(a,el);break;
+    case 'mp-open':case 'mp-x':case 'mp-y':case 'mp-m':case 'mp-clear':case 'mp-unmark':mpAct(a,el);break;
+    case 'datar':openOnb('lidos',{only:true,f:'semdata'});break;
     case 'form-star':if(M){M.r=M.r===+el.dataset.r?0:+el.dataset.r;$$('#frs button').forEach((b,k)=>b.classList.toggle('on',k<M.r))}break;
     case 'purge':closeM();purge(id);break;
     case 'edit':openForm(id);break;
