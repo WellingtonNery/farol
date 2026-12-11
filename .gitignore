@@ -1,0 +1,4 @@
+# Backups e dados pessoais nunca entram no repositório
+trilha-backup-*.json
+dados-pessoais/
+*.local.js

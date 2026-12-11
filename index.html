@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f4c5c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Trilha">
+<title>Trilha de leitura</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=swap" rel="stylesheet">
+<style id="anticj">body{display:none!important}</style>
+<script src="config.js"></script>
+<script src="nuvem.js"></script>
+<style>
+/* VOICE: calmo e literário, um caderno de bordo de leitor
+   IDEA: As Ondas: a trilha é um dia inteiro sobre o mar; o sol atravessa o céu conforme você lê, e os livros densos são ondas altas
+   PICTURE: o céu com o sol, as capas e a estante de lombadas
+   COLOUR and TYPE: mar profundo dominante, espuma de apoio, coral de farol como acento; Newsreader nos títulos, Figtree no resto
+   LAYOUT: app de uma coluna (até 760px) com quatro abas fixas embaixo: Agora, Trilha, Estante, Diário */
+:root{color-scheme:light dark;--bg:light-dark(#f3f7f6,#0a181c);--card:light-dark(#fff,#10242a);--ink:light-dark(#13252a,#e6efed);--mute:light-dark(#566a6d,#9fb3b4);--line:light-dark(#dce6e4,#24393f);--soft:light-dark(#edf3f2,#18323a);--sea:light-dark(#0f4c5c,#0b3440);--sea2:light-dark(#2b8a93,#5cc0c4);--link:light-dark(#17636c,#86d6d9);--coral:light-dark(#cf4a2a,#ff7d5c);--onc:light-dark(#fff,#1d0b05);--w1:light-dark(#8fd3c1,#5fbfa8);--w2:light-dark(#3d9aa6,#3fa3b2);--w3:light-dark(#0f4c5c,#b4e1e7);--on3:light-dark(#fff,#0a181c);--h0:light-dark(#e3ecea,#17303a);--h1:light-dark(#bfe3da,#1f5560);--h2:light-dark(#7cc4bd,#2f7f8a);--h3:light-dark(#2b8a93,#4fb3bb);--h4:light-dark(#0f4c5c,#a8e4e6);--nav:light-dark(rgba(255,255,255,.86),rgba(12,30,35,.86))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Entrada e conta */
+.gate{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;overflow:auto;background:radial-gradient(circle at 76% 18%,rgba(255,227,163,.45) 0,transparent 30%),linear-gradient(180deg,#14213d,#155a6b 58%,#2b7f8a)}
+.gcard{background:var(--card);color:var(--ink);width:min(420px,100%);border-radius:22px;padding:26px 22px 20px;box-shadow:0 24px 70px rgba(0,0,0,.35)}
+.gcard h2{font-size:34px}
+.gsun{width:34px;height:34px;border-radius:50%;background:#ffe3a3;box-shadow:0 0 0 6px rgba(255,227,163,.25),0 0 34px 10px rgba(255,227,163,.55);margin:2px 0 18px}
+.ginfo{color:var(--mute);margin:8px 0 0}.ginfo:empty{display:none}
+.pw{display:flex;gap:4px;align-items:center}.pw input{flex:1}.pw .ghost{flex:none;font-weight:600}
+.chk{display:flex;gap:10px;align-items:center;font-size:15px;min-height:44px;margin:-6px 0 6px;cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--coral);flex:none}
+.gfoot{margin-top:16px;text-align:center}
+.sh{font:600 19px Newsreader,Georgia,serif;margin:24px 0 0}
+.qr{display:block;width:200px;height:200px;margin:16px auto 6px;background:#fff;border-radius:12px;padding:8px}
+.key{margin:6px 0 4px;font-size:14px;color:var(--mute);text-align:center}.key code{font-size:13px;word-break:break-all;background:var(--soft);color:var(--ink);padding:2px 6px;border-radius:6px}
+.steps{margin:10px 0 0;padding-left:20px;color:var(--mute)}.steps li{margin:4px 0}
+.toast{z-index:50}
+button:disabled{opacity:.55;cursor:progress}
+</style>
+</head>
+<body>
+
+<style>
+/* O céu: as cores e o sol mudam com o quanto da trilha você já leu */
+.sky{--s1:#0f4c5c;--s2:#1d6b78;--glow:#ffe9b0;--sx:50%;--sy:60%;position:relative;color:#f2f8f7;padding:20px 0 70px;background:radial-gradient(circle at var(--sx) var(--sy),color-mix(in srgb,var(--glow) 55%,transparent) 0,transparent 34%),linear-gradient(180deg,var(--s1),var(--s2));transition:padding .3s}
+.sunbox{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.sun{position:absolute;left:var(--sx);top:var(--sy);width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--glow);box-shadow:0 0 0 6px color-mix(in srgb,var(--glow) 25%,transparent),0 0 40px 12px color-mix(in srgb,var(--glow) 45%,transparent);pointer-events:none}
+.sky .wrap{position:relative}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:40px}
+.brand{font-weight:600;font-size:14px;opacity:.9}
+.inst{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#f2f8f7;border-radius:99px;min-height:40px;padding:0 14px;font-weight:600;font-size:14px}.inst:hover{background:rgba(255,255,255,.22)}
+.sky h1{font-size:clamp(32px,7vw,48px);margin:16px 0 6px}
+.sub{margin:0 0 16px;opacity:.9;max-width:60ch}
+.prog{height:8px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:#ffd2c2;border-radius:99px;transition:width .6s}
+.stats{display:flex;flex-wrap:wrap;gap:20px;margin-top:12px;font-size:14px}
+.stats b{display:block;font:600 24px Newsreader,Georgia,serif}
+.waves{position:absolute;left:0;right:0;bottom:0;width:100%;height:56px;display:block}
+.sky.compact{padding-bottom:58px}.sky.compact .sub,.sky.compact .stats,.sky.compact .prog{display:none}.sky.compact h1{font-size:28px;margin:8px 0 0}
+</style>
+<header class="sky" id="sky">
+  <div class="sunbox" aria-hidden="true"><div class="sun"></div></div>
+  <div class="wrap">
+    <div class="top"><span class="brand">Trilha de leitura</span><span style="display:flex;gap:8px;align-items:center"><button class="inst" id="inst" data-act="install" hidden></button><button class="inst" data-act="conta">Conta</button></span></div>
+    <h1 id="h1">De As Ondas em diante</h1>
+    <p class="sub" id="sub">Sua trilha, livro a livro.</p>
+    <div class="prog" aria-hidden="true"><i id="pbar"></i></div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <svg class="waves" viewBox="0 0 1200 56" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 30 C150 10 300 50 450 30 S750 10 900 30 S1100 46 1200 28 V56 H0Z" fill="rgba(255,255,255,.1)"/>
+    <path d="M0 40 C200 22 350 56 600 38 S1000 24 1200 42 V56 H0Z" fill="var(--bg)"/>
+  </svg>
+</header>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin:16px 0;box-shadow:0 1px 2px rgba(10,40,48,.06)}
+.now{margin-top:-38px;position:relative;border-top:4px solid var(--coral)}
+.eyebrow{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--mute)}
+.big{font-size:clamp(26px,6vw,38px)}
+.by{margin:4px 0 0;color:var(--mute)}
+.why{margin:14px 0 0;max-width:62ch}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{font-size:13px;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--ink)}
+.chip.w1{background:var(--w1);color:#0b2a26}.chip.w2{background:var(--w2);color:#fff}.chip.w3{background:var(--w3);color:var(--on3)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.pri,.sec{min-height:46px;padding:0 20px;border-radius:99px;font-weight:600}
+.pri{background:var(--coral);color:var(--onc);border:0}
+.sec{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.sm{min-height:44px;padding:0 16px;font-size:14px}
+.ghost{background:none;border:0;color:var(--mute);text-decoration:underline;min-height:44px;padding:0 8px}
+.nowg,.nxg{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:end}
+.nxg{align-items:center;gap:14px}.nextc h3{font-size:24px}
+.cvb{background:none;border:0;padding:0;display:block;border-radius:6px}
+/* páginas */
+.pg{margin-top:16px;padding:14px;border-radius:14px;background:var(--soft)}
+.pgbar{height:10px;border-radius:99px;background:var(--card);overflow:hidden}
+.pgbar i{display:block;height:100%;background:linear-gradient(90deg,var(--sea2),var(--coral));border-radius:99px;transition:width .5s}
+.pgrow{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:14px}
+.pgrow b{font-size:16px}.eta{color:var(--mute)}
+.pgacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pgacts .sec{background:var(--card)}
+.inl{display:flex;gap:8px;margin-top:8px}.inl input{flex:1}
+.num{font:16px Figtree,sans-serif;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+/* faixa de hoje */
+.today{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.today .t{display:flex;gap:14px;align-items:center}
+.flame{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font:600 18px Newsreader,serif;color:var(--coral);flex:none}
+.today small{display:block;color:var(--mute);font-size:13px}
+/* capas */
+.cv{position:relative;display:block;flex:none;aspect-ratio:2/3;border-radius:3px 6px 6px 3px;overflow:hidden;background:var(--line);box-shadow:0 1px 2px rgba(0,0,0,.2),0 8px 16px -8px rgba(6,30,36,.45);container-type:inline-size}
+.cv img{width:100%;height:100%;object-fit:cover;display:block}
+.cv::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(255,255,255,.14) 3%,rgba(0,0,0,0) 8%);pointer-events:none}
+.cv-xs{width:22px}.cv-s{width:40px}.cv-m{width:74px}.cv-l{width:108px}.cv-f{width:100%}
+@media(min-width:640px){.cv-m{width:84px}.cv-l{width:140px}}
+.fb{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:14cqw 11cqw 11cqw 15cqw}
+.fb.w1{background:var(--w1);color:#0b2a26}.fb.w2{background:var(--w2);color:#fff}.fb.w3{background:var(--w3);color:var(--on3)}
+.fb b{font:600 14cqw/1.05 Newsreader,Georgia,serif;overflow:hidden;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical}
+.fb small{font-size:9cqw;line-height:1.2;opacity:.85;border-top:1px solid currentColor;padding-top:4cqw}
+</style>
+<main class="wrap">
+
+<section id="t-agora">
+  <div class="card now" id="now" aria-live="polite"></div>
+  <div class="card today" id="today"></div>
+  <div class="card nextc" id="next"></div>
+<style>
+.h2row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.h2row h2{font-size:26px}
+.legend{display:flex;gap:12px;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.fig{position:relative;height:210px;margin-top:8px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ar{fill:url(#tg)}.ln{fill:none;stroke:var(--sea2);stroke-width:2.5}
+.bm{stroke:var(--coral);stroke-dasharray:3 4}
+.pc{fill:var(--coral);stroke:var(--card);stroke-width:3}.pp{fill:var(--mute);opacity:.45}
+.pw1{fill:var(--w1)}.pw2{fill:var(--w2)}.pw3{fill:var(--w3)}
+.halo{fill:none;stroke:var(--coral);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-out infinite}
+@keyframes pulse{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(2.6)}}
+.tl{fill:var(--coral);font:600 12px Figtree,sans-serif}.tn{fill:var(--mute);font:500 12px Figtree,sans-serif}
+.cap{margin:10px 0 0;color:var(--mute);font-size:14px}
+</style>
+  <div class="card">
+    <div class="h2row"><h2>A maré</h2>
+      <div class="legend"><span><i class="dot w1"></i>leve</span><span><i class="dot w2"></i>médio</span><span><i class="dot w3"></i>denso</span></div>
+    </div>
+    <div class="fig" id="fig"><svg id="tsvg" role="img" aria-label="Gráfico do peso dos próximos livros"></svg></div>
+    <p class="cap" id="tcap"></p>
+  </div>
+</section>
+
+<style>
+.sec-h{font-size:28px;margin:26px 0 10px}
+.th{align-items:center;margin:22px 0 10px}.cnt{margin:22px 0 12px;color:var(--mute);font-weight:600;font-size:15px}.th .cnt{margin:0}
+#t-diario .kpis{margin-top:22px}
+.search{width:100%;font:16px Figtree,sans-serif;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin-bottom:6px}
+.list{list-style:none;padding:0;margin:0}
+.blk{margin:10px 0;border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}
+.blk>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:64px}
+.blk>summary::-webkit-details-marker{display:none}
+.blk>summary .bt{flex:1}.blk>summary b{display:block;font-weight:600}.blk>summary small{color:var(--mute);font-size:13px}
+.stack{display:flex}.stack .cv{margin-left:-8px;box-shadow:0 1px 3px rgba(0,0,0,.3)}.stack .cv:first-child{margin-left:0}
+.chev{width:12px;height:12px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:0 4px 4px;transition:transform .2s;flex:none}
+.blk[open]>summary .chev{transform:rotate(225deg);margin-bottom:-4px}
+.blk.cur{border-color:var(--coral)}
+.blk .list{padding:0 8px 8px}
+.it{margin:4px 0;border-radius:14px}
+.it.cur{background:color-mix(in srgb,var(--coral) 10%,transparent)}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;padding:8px 10px;min-height:58px;color:var(--ink);border-radius:14px}
+.row:hover{background:var(--soft)}
+.flat .it{border:1px solid var(--line);background:var(--card)}
+.n{width:24px;flex:none;color:var(--mute);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none}
+.dot.w1{background:var(--w1)}.dot.w2{background:var(--w2)}.dot.w3{background:var(--w3)}
+.tt{flex:1;display:flex;flex-direction:column}
+.tt b{font-weight:600;line-height:1.3}.tt small{color:var(--mute);font-size:13px;margin-top:2px}
+.tt small .dot{width:9px;height:9px;margin-right:5px}
+.tag{flex:none;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--coral);color:var(--onc)}
+.tag.nx{background:var(--sea2);color:var(--on3)}.tag.ps{background:var(--soft);color:var(--ink)}
+.gone{margin-top:14px}.gone summary{color:var(--mute)}
+.par{color:var(--mute);font-size:15px}
+</style>
+<section id="t-trilha" hidden>
+  <div class="h2row th"><p class="cnt" id="tcnt"></p><button class="sec sm" data-act="add">+ Adicionar livro</button></div>
+  <input class="search" id="q" type="search" placeholder="Buscar título ou autor" aria-label="Buscar na trilha">
+  <div id="list"></div>
+  <details class="gone" id="gonebox" hidden><summary>Fora da trilha (<span id="gonen">0</span>)</summary><ol class="list flat" id="gl"></ol></details>
+  <div class="card par">
+    <h3 style="font-size:20px;color:var(--ink)">Em paralelo, sempre</h3>
+    <p style="margin:8px 0 0">Todas as Crônicas, de Clarice Lispector, e os contos de Lovecraft, Poe e Conan Doyle. Pra ler aos pedacinhos junto com o livro principal, ou quando um livro travar.</p>
+  </div>
+</section>
+
+<style>
+.tools{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.segc{display:inline-flex;background:var(--soft);border-radius:99px;padding:4px}
+.segc button{border:0;background:none;min-height:38px;padding:0 16px;border-radius:99px;font-weight:600;font-size:14px;color:var(--mute)}
+.segc button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.sel{font:14px Figtree,sans-serif;font-weight:600;padding:9px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:40px}
+.grid{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:22px 14px}
+.bk{display:flex;flex-direction:column;gap:8px;background:none;border:0;padding:0;text-align:left;color:var(--ink);width:100%}
+.bk b{font-weight:600;font-size:13.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mini{color:var(--coral);font-size:13px;letter-spacing:1px;margin-top:-4px}.mini i{color:var(--line);font-style:normal}.mini em{color:var(--mute);font-style:normal;letter-spacing:0}
+/* lombadas */
+.shelves{padding:4px 0}
+.shelf{display:flex;align-items:flex-end;gap:3px;padding:0 10px;min-height:120px;position:relative;margin-bottom:26px}
+.shelf::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:12px;border-radius:3px;background:linear-gradient(180deg,light-dark(#b98c62,#5a4232),light-dark(#8a6244,#3d2c21));box-shadow:0 6px 10px -4px rgba(0,0,0,.35)}
+.spine{position:relative;border:0;padding:10px 0 8px;border-radius:3px 3px 1px 1px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;box-shadow:inset 2px 0 0 rgba(255,255,255,.18),inset -3px 0 0 rgba(0,0,0,.18);transition:transform .15s}
+.spine:hover,.spine:focus-visible{transform:translateY(-6px)}
+.spine span{writing-mode:vertical-rl;font:600 12px/1.1 Newsreader,Georgia,serif;max-height:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.2px}
+.spine i{font-style:normal;font-size:9px;opacity:.9}
+.spine::before{content:"";position:absolute;left:0;right:0;top:8px;height:2px;background:currentColor;opacity:.25}
+</style>
+<section id="t-estante" hidden>
+  <p class="cnt" id="donen"></p>
+  <div class="tools">
+    <div class="segc" role="group" aria-label="Como mostrar"><button data-act="view" data-v="capas" aria-pressed="true">Capas</button><button data-act="view" data-v="lombadas" aria-pressed="false">Lombadas</button></div>
+    <select class="sel" id="sort" aria-label="Ordenar"><option value="rec">Mais recentes</option><option value="nota">Maior nota</option><option value="tit">Título</option></select>
+  </div>
+  <div id="done"></div>
+</section>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:16px 0}
+@media(min-width:640px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.kpi b{display:block;font:600 30px/1 Newsreader,Georgia,serif}.kpi span{color:var(--mute);font-size:13px}
+.heat{overflow-x:auto;padding-bottom:4px}
+.hm{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,14px);gap:3px;width:max-content;margin-top:10px}
+.hm i{width:14px;height:14px;border-radius:3px;background:var(--h0)}
+.hm i.l1{background:var(--h1)}.hm i.l2{background:var(--h2)}.hm i.l3{background:var(--h3)}.hm i.l4{background:var(--h4)}.hm i.td{outline:2px solid var(--coral);outline-offset:1px}.hm i.fu{visibility:hidden}
+.mon{display:grid;grid-auto-flow:column;gap:3px;width:max-content;font-size:11px;color:var(--mute)}.mon span{width:14px;overflow:visible;white-space:nowrap}
+.hlg{display:flex;gap:4px;align-items:center;font-size:12px;color:var(--mute);margin-top:8px}.hlg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.bars{display:grid;gap:8px;margin-top:12px}
+.bar{display:grid;grid-template-columns:minmax(0,40%) 1fr auto;gap:10px;align-items:center;font-size:14px}
+.bar u{display:block;height:10px;border-radius:99px;background:var(--sea2);text-decoration:none}
+.bar em{font-style:normal;color:var(--mute);font-variant-numeric:tabular-nums}
+.strip{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 4px;margin-top:10px}
+.strip .bk{width:76px;flex:none}
+.notes{list-style:none;padding:0;margin:8px 0 0}
+.notes li{margin:8px 0}
+.notes .row{align-items:flex-start;border:1px solid var(--line);background:var(--card)}
+.notes .tt small{white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin:28px 0 20px;color:var(--mute);font-size:14px}
+</style>
+<section id="t-diario" hidden>
+  <div class="kpis" id="kpis"></div>
+  <div class="card">
+    <div class="h2row"><h2 style="font-size:22px">Dias de leitura</h2><span class="cap" id="hmcap" style="margin:0"></span></div>
+    <div class="heat" id="heat"></div>
+    <div class="hlg">menos <i style="background:var(--h0)"></i><i style="background:var(--h1)"></i><i style="background:var(--h2)"></i><i style="background:var(--h3)"></i><i style="background:var(--h4)"></i> mais páginas</div>
+  </div>
+  <div class="card" id="retro"></div>
+  <div class="card"><h2 style="font-size:22px">Anotações</h2><ul class="notes" id="notes"></ul></div>
+</section>
+
+<footer><span id="sync">Salvo neste aparelho</span><button class="ghost" data-act="conta">Conta e backup</button></footer>
+</main>
+
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--nav);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs .in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+.tabs button{background:none;border:0;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--mute);position:relative}
+.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-current=page]{color:var(--coral)}
+.tabs button[aria-current=page]::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--coral)}
+.modal{position:fixed;inset:0;background:rgba(4,20,24,.5);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{background:var(--card);color:var(--ink);width:min(580px,100%);max-height:90vh;overflow:auto;border-radius:22px 22px 0 0;padding:22px;padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+.sheet h3{font-size:26px}
+.mute{color:var(--mute);margin:8px 0 0}
+.recs{list-style:none;padding:0;margin:14px 0 0}
+.rec{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:1px solid var(--line);border-radius:14px;padding:10px 14px 10px 10px;margin:6px 0;color:var(--ink);min-height:56px}
+.why2{color:var(--link);font-size:13px;margin-top:2px}
+details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.bsh{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:end}
+.links{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:14px;padding-top:6px;border-top:1px solid var(--line)}
+.lnk{background:none;border:0;color:var(--link);font-weight:600;font-size:15px;min-height:44px;padding:0 2px;text-decoration:underline;text-underline-offset:3px}
+.meta{color:var(--mute);font-size:14px;margin:10px 0 0}
+.stars{display:flex;gap:2px}
+.stars button{background:none;border:0;font-size:22px;line-height:1;color:var(--line);min-width:34px;min-height:40px;padding:0}
+.stars .on{color:var(--coral)}
+.stars.bigs button{font-size:40px;min-width:52px;min-height:56px}
+.form{margin-top:14px}
+.fl{display:flex;flex-direction:column;gap:6px;margin:0 0 16px;font-weight:600;font-size:14px;border:0;padding:0}
+.fl legend{padding:0;margin-bottom:8px}
+.fl input:not([type=radio]):not([type=file]),.fl select,.fl textarea,.rad select{font:16px Figtree,sans-serif;font-weight:400;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.fl textarea{resize:vertical;line-height:1.5}
+.fl input[type=file]{font:14px Figtree,sans-serif;font-weight:400}
+.seg{display:flex;gap:8px}.seg label{flex:1;position:relative}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:flex;justify-content:center;align-items:center;min-height:44px;border-radius:99px;border:1.5px solid var(--line);font-weight:600;font-size:15px}
+.seg input:checked+span{background:var(--sea);color:#fff;border-color:var(--sea)}
+.seg input:focus-visible+span{outline:3px solid var(--coral);outline-offset:2px}
+.hint{font-weight:400;color:var(--mute);font-size:13px;margin:4px 0 0}
+.opt{font-weight:400;color:var(--mute)}
+.rad{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:15px;margin:2px 0 8px;min-height:44px}
+.rad input{margin-top:3px;width:20px;height:20px;accent-color:var(--coral);flex:none}
+.rad span{flex:1;display:flex;flex-direction:column;gap:6px}
+.ask{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:-4px 0 16px}
+.err{color:var(--coral);font-weight:600;margin:0 0 8px}.err:empty{display:none}
+.saved{font-size:12px;color:var(--mute);font-weight:400}
+.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast button{background:none;border:0;color:var(--bg);font-weight:700;text-decoration:underline;min-height:40px;flex:none}
+@media(min-width:640px){.modal{align-items:center}.sheet{border-radius:22px}}
+</style>
+<nav class="tabs" aria-label="Seções"><div class="in">
+  <button data-act="tab" data-t="agora"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="4"/><path d="M12 3v2M4.6 6.6l1.4 1.4M19.4 6.6 18 8M2 21h20M5 17h14"/></svg>Agora</button>
+  <button data-act="tab" data-t="trilha"><svg viewBox="0 0 24 24"><path d="M5 20c2-6 12-4 14-10M6 4h.01M6 4a2 2 0 1 0 0 .01M18 20a2 2 0 1 0 0-.01"/><path d="M3 12c3-1 4 1 7 0"/></svg>Trilha</button>
+  <button data-act="tab" data-t="estante"><svg viewBox="0 0 24 24"><path d="M4 4h3v16H4zM9 6h3v14H9zM14.5 5.5l3-.8 3.6 14.5-3 .8z"/><path d="M2 21h20"/></svg>Estante</button>
+  <button data-act="tab" data-t="diario"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M8 14h2M12 14h2M8 17h2"/></svg>Diário</button>
+</div></nav>
+<div class="modal" id="m" hidden><div class="sheet" role="dialog" aria-modal="true" id="mbody"></div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<input type="file" id="cvin" accept="image/*" hidden>
+<input type="file" id="bkin" accept="application/json,.json" hidden>
+<div class="gate" id="gate" hidden>
+  <div class="gcard" role="dialog" aria-modal="true" aria-labelledby="gt">
+    <div class="gsun" aria-hidden="true"></div>
+    <p class="eyebrow">Trilha de leitura</p>
+    <h2 id="gt">Entrar</h2>
+    <p class="ginfo" id="ginfo" role="status"></p>
+    <form id="lg" class="form" novalidate>
+      <label class="fl"><span>E-mail</span><input name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="254"></label>
+      <label class="fl"><span>Senha</span><span class="pw"><input name="senha" type="password" autocomplete="current-password" maxlength="200"><button type="button" class="ghost" data-act="ver-senha" aria-pressed="false">Mostrar</button></span></label>
+      <label class="chk"><input type="checkbox" name="lembrar" checked><span>Manter conectado neste aparelho</span></label>
+      <p class="err" id="lerr" role="alert"></p>
+      <div class="acts"><button class="pri" type="submit">Entrar</button><button type="button" class="ghost" data-act="esqueci">Esqueci a senha</button></div>
+    </form>
+    <form id="fg" class="form" novalidate hidden>
+      <label class="fl"><span>E-mail da conta</span><input name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="254"></label>
+      <p class="err" id="fgerr" role="alert"></p>
+      <div class="acts"><button class="pri" type="submit">Mandar o link</button><button type="button" class="ghost" data-act="fg-voltar">Voltar</button></div>
+    </form>
+    <form id="np" class="form" novalidate hidden>
+      <label class="fl"><span>Senha nova</span><input name="senha" type="password" autocomplete="new-password" maxlength="200"></label>
+      <label class="fl"><span>Repita a senha nova</span><input name="senha2" type="password" autocomplete="new-password" maxlength="200"></label>
+      <label class="fl codebox" hidden><span>Código do autenticador</span><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+      <p class="err" id="nperr" role="alert"></p>
+      <div class="acts"><button class="pri" type="submit">Salvar senha nova</button></div>
+    </form>
+    <form id="mf" class="form" novalidate hidden>
+      <label class="fl"><span>Código</span><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+      <p class="err" id="merr" role="alert"></p>
+      <div class="acts"><button class="pri" type="submit">Verificar</button><button type="button" class="ghost" data-act="mf-voltar">Voltar</button></div>
+    </form>
+    <p class="hint gfoot">App pessoal. Não existe cadastro público.</p>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
