@@ -19,10 +19,10 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Cinzel:wght@700&family=Creepster&family=Dancing+Script:wght@700&family=Orbitron:wght@700&family=Playfair+Display:wght@700&family=Special+Elite&display=swap" rel="stylesheet">
 <style id="anticj">body{display:none!important}</style>
-<script src="config.js"></script>
-<script src="nuvem.js"></script>
+<script src="config.js?v=16"></script>
+<script src="nuvem.js?v=16"></script>
 <style>
 /* VOICE: calmo e literário, um caderno de bordo de leitor
    IDEA: As Ondas: a trilha é um dia inteiro sobre o mar; o sol atravessa o céu conforme você lê, e os livros densos são ondas altas
@@ -107,6 +107,29 @@ body:has(#fab:not([hidden])) .toast{bottom:calc(146px + env(safe-area-inset-bott
 .fb::before{content:"";position:absolute;inset:6cqw;border:1px solid currentColor;opacity:.22;border-radius:2px;pointer-events:none}
 /* com uma janela aberta, o aviso sobe pro topo pra não cobrir o formulário */
 body:has(#m:not([hidden])) .toast{bottom:auto;top:calc(12px + env(safe-area-inset-top,0px))}
+/* v15: capas por gênero */
+.cv .fb.gv{background:#222;color:var(--ink);overflow:hidden}
+.cv .fb.gv .art{position:absolute;inset:0;width:100%;height:100%;z-index:0;display:block}
+.cv .fb.gv b,.cv .fb.gv small{position:relative;z-index:1;color:var(--ink)}
+.cv .fb.gv.pb{justify-content:flex-end;gap:4cqw}
+.cv .fb.gv.pc{justify-content:center;align-items:center;text-align:center;gap:6cqw;padding:12cqw}
+.cv .fb.gv.pc small{border-top:0;padding-top:0}
+.cv .fb.gv.f-creep b{font:400 15cqw/1 Creepster,Newsreader,serif;letter-spacing:.02em}
+.cv .fb.gv.f-cinzel b{font:700 11.5cqw/1.12 Cinzel,Newsreader,serif}
+.cv .fb.gv.f-orb b{font:700 10cqw/1.18 Orbitron,Figtree,sans-serif}
+.cv .fb.gv.f-type b{font:400 12cqw/1.1 'Special Elite',monospace}
+.cv .fb.gv.f-script b{font:700 15cqw/1.05 'Dancing Script',Newsreader,cursive}
+.cv .fb.gv.f-play b{font:700 13cqw/1.08 'Playfair Display',Newsreader,serif}
+.cv .fb.gv.f-serif b{font:600 14cqw/1.05 Newsreader,serif}
+.cv .fb.gv.f-serifi b{font:italic 500 14cqw/1.05 Newsreader,serif}
+.cv .fb.gv.f-sans b{font:800 10.5cqw/1.05 Figtree,sans-serif;text-transform:uppercase}
+.cv .fb.gv.f-sans.lw b{font-size:7.8cqw}
+/* v16: grão de papel por cima das capas desenhadas (uma textura só, sem filtro por capa) */
+.cv .fb.gv::after{content:"";position:absolute;inset:0;z-index:0;background:url(data:image/png;base64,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) 0 0/48px 48px;mix-blend-mode:soft-light;opacity:.55;pointer-events:none}
+.cv .fb.gv.sd b,.cv .fb.gv.sd small{text-shadow:0 0 1.5cqw rgba(0,0,0,.75),0 .4cqw 1cqw rgba(0,0,0,.5)}
+.cv .fb.gv.sl b,.cv .fb.gv.sl small{text-shadow:0 0 1.5cqw rgba(255,255,255,.8)}
+/* v15: retrospectiva e páginas */
+.rprev{display:block;width:100%;max-width:240px;aspect-ratio:1080/1350;margin:14px auto 0;border-radius:14px;background:var(--soft);box-shadow:0 6px 18px rgba(0,0,0,.18)}
 /* v14 */
 .keepc{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:14px;border-radius:16px;background:var(--soft)}
 .keepc div{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -533,6 +556,6 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:44px;d
   </div>
 </div>
 
-<script src="app.js"></script>
+<script src="app.js?v=16"></script>
 </body>
 </html>

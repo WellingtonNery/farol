@@ -1,11 +1,11 @@
 'use strict';
 /* Service worker: deixa o app abrir sem internet.
    Só guarda arquivos do próprio site. Pedidos ao servidor (Supabase) e às fontes nunca passam pelo cache. */
-const V='trilha-v8';
+const V='trilha-v10';
 const SHELL=['./','index.html','app.js','nuvem.js','config.js','manifest.webmanifest','icons/icon.svg','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','icons/favicon-32.png'];
 
 self.addEventListener('install',e=>{
-  e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));
+  e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate',e=>{
   e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
@@ -23,7 +23,7 @@ self.addEventListener('fetch',e=>{
   }
   /* o app: rede primeiro, pra pegar atualizações; sem internet, a última cópia */
   e.respondWith(
-    fetch(r).then(res=>{if(res.ok){const cp=res.clone();caches.open(V).then(c=>c.put(r,cp))}return res})
+    fetch(r.mode==='navigate'?new Request(r.url,{cache:'no-cache',credentials:'same-origin'}):new Request(r,{cache:'no-cache'})).then(res=>{if(res.ok){const cp=res.clone();caches.open(V).then(c=>c.put(r,cp))}return res})
       .catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||(r.mode==='navigate'?caches.match('index.html'):Response.error())))
   );
 });

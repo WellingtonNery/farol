@@ -214,6 +214,9 @@ const Nuvem=(()=>{
     try{await authed(T,{method:'POST',body:{user_id:ses.uid,estado,ts},prefer:'return=minimal'});return {ok:true}}
     catch(e){if(e.status===409&&!depth)return push(estado,ts,1);throw e}
   }
+  const HT='/rest/v1/trilha_historico';
+  async function historico(){const r=await authed(HT+'?select=id,criado_em,lidos,datas&order=criado_em.desc&limit=60');return Array.isArray(r)?r:[]}
+  async function historicoEstado(id){if(!/^\d{1,18}$/.test(String(id)))return null;const r=await authed(HT+'?select=estado,ts&id=eq.'+id+'&limit=1');return Array.isArray(r)&&r[0]&&r[0].estado&&typeof r[0].estado==='object'?r[0]:null}
   async function capas(ids){
     if(!ids.length)return [];
     const r=await authed(K+'?select=livro_id,imagem,versao&livro_id=in.('+ids.map(enc).join(',')+')');
@@ -230,7 +233,7 @@ const Nuvem=(()=>{
     email:()=>ses?ses.email:'',
     uid:()=>ses?ses.uid:'',
     aal:()=>ses?String((claims(ses.access_token)||{}).aal||''):'',
-    login,verifyLogin,needsMfa,cancelLogin,logout,
+    login,verifyLogin,needsMfa,cancelLogin,logout,historico,historicoEstado,
     forgot,recoveryNeedsCode,setNewPassword,
     recoveryPending:()=>!!recovery,
     linkError:()=>linkError,
