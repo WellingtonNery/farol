@@ -82,6 +82,24 @@ alter table public.trilha_estado force row level security;
 alter table public.trilha_capas enable row level security;
 alter table public.trilha_capas force row level security;
 
+-- Verifica se o usuário tem a verificação em duas etapas ativada.
+-- O papel "authenticated" não pode ler auth.mfa_factors no Supabase (permission denied), então a
+-- consulta fica numa função SECURITY DEFINER, com search_path vazio, que só responde sobre o próprio usuário.
+create or replace function public.trilha_tem_2_etapas()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from auth.mfa_factors f
+    where f.user_id = (select auth.uid()) and f.status = 'verified'
+  );
+$$;
+revoke all on function public.trilha_tem_2_etapas() from public, anon;
+grant execute on function public.trilha_tem_2_etapas() to authenticated;
+
 drop policy if exists "dono le" on public.trilha_estado;
 drop policy if exists "dono cria" on public.trilha_estado;
 drop policy if exists "dono altera" on public.trilha_estado;
@@ -99,20 +117,8 @@ create policy "dono apaga" on public.trilha_estado
 -- restritiva: soma-se às de cima. Com 2 etapas ativada, só sessões aal2 passam.
 create policy "exige 2 etapas se ativada" on public.trilha_estado
   as restrictive for all to authenticated
-  using (
-    array[(select auth.jwt() ->> 'aal')] <@ (
-      select case when count(f.id) > 0 then array['aal2'] else array['aal1', 'aal2'] end
-      from auth.mfa_factors f
-      where f.user_id = (select auth.uid()) and f.status = 'verified'
-    )
-  )
-  with check (
-    array[(select auth.jwt() ->> 'aal')] <@ (
-      select case when count(f.id) > 0 then array['aal2'] else array['aal1', 'aal2'] end
-      from auth.mfa_factors f
-      where f.user_id = (select auth.uid()) and f.status = 'verified'
-    )
-  );
+  using ((select auth.jwt() ->> 'aal') = 'aal2' or not (select public.trilha_tem_2_etapas()))
+  with check ((select auth.jwt() ->> 'aal') = 'aal2' or not (select public.trilha_tem_2_etapas()));
 
 drop policy if exists "dono le" on public.trilha_capas;
 drop policy if exists "dono cria" on public.trilha_capas;
@@ -130,17 +136,5 @@ create policy "dono apaga" on public.trilha_capas
   for delete to authenticated using ((select auth.uid()) = user_id);
 create policy "exige 2 etapas se ativada" on public.trilha_capas
   as restrictive for all to authenticated
-  using (
-    array[(select auth.jwt() ->> 'aal')] <@ (
-      select case when count(f.id) > 0 then array['aal2'] else array['aal1', 'aal2'] end
-      from auth.mfa_factors f
-      where f.user_id = (select auth.uid()) and f.status = 'verified'
-    )
-  )
-  with check (
-    array[(select auth.jwt() ->> 'aal')] <@ (
-      select case when count(f.id) > 0 then array['aal2'] else array['aal1', 'aal2'] end
-      from auth.mfa_factors f
-      where f.user_id = (select auth.uid()) and f.status = 'verified'
-    )
-  );
+  using ((select auth.jwt() ->> 'aal') = 'aal2' or not (select public.trilha_tem_2_etapas()))
+  with check ((select auth.jwt() ->> 'aal') = 'aal2' or not (select public.trilha_tem_2_etapas()));

@@ -553,41 +553,11 @@ function renderMeta(){
   const y=YR(),g=S.goal[y]||0,st=yearStats(y),el=$('#meta');
   const doy=dayN(today())-dayN(y+'-01-01')+1,exp=g?g*doy/365:0;
   const line=!g?'Defina quantos livros quer terminar este ano.':st.n>=g?'Meta batida! '+(st.n>g?plural(st.n-g,'livro','livros')+' além.':''):st.n>=Math.floor(exp)?'No ritmo, ou à frente dele.':'Um pouco atrás do ritmo: faltam '+plural(g-st.n,'livro','livros')+'.';
-  el.innerHTML=`<div class="h2row"><h2 style="font-size:22px">Meta de ${y}</h2><button class="lnk" data-act="goal">${g?'Mudar':'Definir meta'}</button></div>${g?`<div class="gbar" role="img" aria-label="${st.n} de ${g} livros"><i style="width:${Math.min(100,st.n/g*100)}%"></i>${exp<g?`<u style="left:${Math.min(100,exp/g*100)}%"></u>`:''}</div><p class="meta"><b style="color:var(--ink)">${st.n} de ${g} livros</b> · ${esc(line)}</p>`:`<p class="mute">${esc(line)}</p>`}${(()=>{const ys=retroYears();return ys.length?`<div class="acts"><button class="sec sm" data-act="retro">${ys.includes(y)?'Ver a retrospectiva de '+y:'Ver a retrospectiva de '+ys[0]}</button></div>`:''})()}`;
+  el.innerHTML=`<div class="h2row"><h2 style="font-size:22px">Meta de ${y}</h2><button class="lnk" data-act="goal">${g?'Mudar':'Definir meta'}</button></div>${g?`<div class="gbar" role="img" aria-label="${st.n} de ${g} livros"><i style="width:${Math.min(100,st.n/g*100)}%"></i>${exp<g?`<u style="left:${Math.min(100,exp/g*100)}%"></u>`:''}</div><p class="meta"><b style="color:var(--ink)">${st.n} de ${g} livros</b> · ${esc(line)}</p>`:`<p class="mute">${esc(line)}</p>`}${(()=>{const ys=retroYears();return ys.length?`<div class="acts"><button class="sec sm" data-act="retro">${ys.includes(y)?'Ver a retrospectiva de '+y:'Ver a retrospectiva de '+ys[0]}</button><button class="sec sm" data-act="retro-mes">Do mês</button></div>`:''})()}`;
 }
 function openGoal(){
   const y=YR(),g=S.goal[y]||'';
   modal(`<h3>Meta de ${y}</h3><p class="mute">Quantos livros você quer terminar este ano? Contam os livros com data de término neste ano. Dá pra pôr a data na ficha de cada livro lido.</p><form id="gf" class="form" novalidate><label class="fl" style="max-width:200px"><span>Livros</span><input name="g" type="number" inputmode="numeric" min="1" max="500" value="${g}"></label><div class="acts"><button class="pri" type="submit">Salvar</button>${g?'<button type="button" class="ghost" data-act="goal-off">Tirar a meta</button>':''}<button type="button" class="ghost" data-act="close">Cancelar</button></div></form>`,{type:'goal'});
-}
-function openRetro(y){
-  const ys=retroYears();y=ys.includes(y)?y:ys.includes(YR())?YR():ys[0]||YR();
-  const st=yearStats(y),c=(v,l)=>`<div class="rc"><b>${v}</b><span>${l}</span></div>`;
-  modal(`<p class="eyebrow">Retrospectiva</p><h3>Seu ano de leitura, ${st.y}</h3>${ys.length>1?`<div class="rys" role="group" aria-label="Ano">${ys.map(v=>`<button class="fchip" data-act="retro-y" data-y="${v}" aria-pressed="${v===y}">${v}</button>`).join('')}</div>`:''}<div class="rgrid">${c(st.n,st.n===1?'livro terminado':'livros terminados')}${st.pages?c(st.pages,'páginas registradas'):''}${st.days?c(st.days,st.days===1?'dia de leitura':'dias de leitura'):''}${st.best?c(st.best,st.best===1?'dia seguido, no máximo':'dias seguidos, no máximo'):''}${st.secs?c(hm(st.secs),'cronometrados'):''}${st.quotes?c(st.quotes,st.quotes===1?'trecho guardado':'trechos guardados'):''}${st.five.length?c(st.five.length,'com cinco estrelas'):''}</div>${st.top?`<p class="eyebrow" style="margin-top:18px">O melhor do ano</p><div class="rtop">${cover(st.top,'cv-m')}<div><b>${esc(B[st.top].t)}</b><p class="by">${esc(B[st.top].a)}</p><p class="mini">${'★'.repeat((S.done.find(x=>x.id===st.top)||{}).r||0)}</p></div></div>`:''}${st.author?`<p class="meta">Autor do ano: <b>${esc(st.author)}</b></p>`:''}${st.longest?`<p class="meta">Mais longo: <b>${esc(B[st.longest[0]].t)}</b>, ${st.longest[1]} páginas</p>`:''}<div class="acts"><button class="pri" data-act="retro-share">Compartilhar imagem</button><button class="ghost" data-act="close">Fechar</button></div>${st.n<S.done.length&&S.done.some(x=>!x.at)?'<p class="hint" style="margin-top:12px">Livros lidos sem data não entram aqui. Dá pra pôr a data na ficha de cada um ou em Estante, “Marcar o que já li”.</p>':''}`,{type:'retro',y});
-}
-function retroCanvas(){
-  const st=yearStats(RY()),W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
-  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#14213d');g.addColorStop(.55,'#155a6b');g.addColorStop(1,'#2b7f8a');x.fillStyle=g;x.fillRect(0,0,W,H);
-  const sg=x.createRadialGradient(820,260,10,820,260,260);sg.addColorStop(0,'rgba(255,227,163,.65)');sg.addColorStop(1,'rgba(255,227,163,0)');x.fillStyle=sg;x.fillRect(0,0,W,H);
-  x.fillStyle='#ffe3a3';x.beginPath();x.arc(820,260,64,0,Math.PI*2);x.fill();
-  const wave=(y0,col,a)=>{x.fillStyle=col;x.beginPath();x.moveTo(0,y0);for(let i=0;i<=W;i+=20)x.lineTo(i,y0+Math.sin(i/170+a)*22);x.lineTo(W,H);x.lineTo(0,H);x.closePath();x.fill()};
-  wave(1120,'rgba(255,255,255,.12)',0);wave(1180,'#f3f7f6',1.3);
-  const serif='"Newsreader", Georgia, serif',sans='"Figtree", system-ui, sans-serif';
-  x.fillStyle='rgba(242,248,247,.85)';x.font='600 34px '+sans;x.fillText('TRILHA DE LEITURA',80,140);
-  x.fillStyle='#f2f8f7';x.font='600 92px '+serif;x.fillText('Meu ano',80,300);x.fillText('de leitura, '+st.y,80,400);
-  const big=[[st.n,st.n===1?'livro':'livros'],[st.pages,'páginas'],[st.days,st.days===1?'dia lendo':'dias lendo'],[st.best,st.best===1?'dia seguido':'dias seguidos'],[st.five.length,'com 5 estrelas'],[st.quotes,st.quotes===1?'trecho':'trechos']].filter(([v],k)=>!k||v>0).slice(0,4);
-  big.forEach(([v,l],k)=>{const cx=80+(k%2)*470,cy=640+Math.floor(k/2)*250;x.fillStyle='#ffd2c2';x.font='600 120px '+serif;x.fillText(String(v),cx,cy);x.fillStyle='rgba(242,248,247,.9)';x.font='500 38px '+sans;x.fillText(l,cx,cy+56)});
-  if(big.length<=2&&st.books.length){x.fillStyle='rgba(242,248,247,.75)';x.font='600 30px '+sans;x.fillText('OS LIVROS DO ANO',80,840);x.fillStyle='#f2f8f7';x.font='500 44px '+serif;const bs=st.books.slice(0,3);bs.forEach((b,k)=>{const t=B[b.id].t;x.fillText(t.length>40?t.slice(0,39)+'…':t,80,910+k*62)});if(st.books.length>3){x.fillStyle='rgba(242,248,247,.75)';x.font='500 32px '+sans;x.fillText('e mais '+(st.books.length-3),80,1096)}}
-  x.fillStyle='#13252a';x.font='600 34px '+sans;
-  if(st.top){x.fillText('O melhor do ano',80,1250);x.font='600 46px '+serif;const t=B[st.top].t;x.fillText(t.length>38?t.slice(0,37)+'…':t,80,1306)}
-  else{x.font='600 40px '+serif;x.fillText('Um livro de cada vez.',80,1280)}
-  return cv;
-}
-async function retroShare(){
-  try{await document.fonts.ready}catch(e){}
-  const cv=retroCanvas(),blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob){toast('Não consegui gerar a imagem.');return}
-  const file=new File([blob],'retrospectiva-'+RY()+'.png',{type:'image/png'});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Meu ano de leitura'});return}catch(e){if(e&&e.name==='AbortError')return}}
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Imagem baixada.');
 }
 
 
@@ -714,6 +684,178 @@ function onbFilters(o){
   return `<div class="fchips ofc" role="group" aria-label="Mostrar">${[['todos','Todos',''],['marcados','Já li',o.lidos.size],['semdata','Sem data',nd]].map(([k,l,n])=>`<button class="fchip" data-act="onb-f" data-v="${k}" aria-pressed="${k===f}">${l}${n!==''?` <span>${n}</span>`:''}</button>`).join('')}</div>`;
 }
 
+/* ---------- v13: janelas com formulário não fecham sem querer ----------
+   Toque fora só fecha se o toque começou fora (não num campo que "andou" com a lista de sugestões)
+   e se nada foi digitado. Com algo digitado, só os botões fecham. */
+let DOWNBG=false;
+document.addEventListener('pointerdown',e=>{DOWNBG=!!(e.target&&e.target.id==='m')},true);
+document.addEventListener('input',e=>{const t=e.target;if(M&&t&&t.closest&&t.closest('#mbody form'))M.dirty=true},true);
+const formDirty=()=>!!(M&&(M.dirty||($('#rv')&&$('#rv').value.trim())));
+
+/* ---------- v13: capas desenhadas variadas ----------
+   Cada livro sem capa ganha uma capa própria, sempre a mesma pra ele (vem do título e do autor):
+   16 paletas x 10 composições x 3 estilos de letra. */
+const GPAL=[['#0f4c5c','#f3efe3','#e9a23b'],['#cf4a2a','#fff4e6','#1d3557'],['#e9c46a','#2b2118','#c8553d'],['#2a1e3f','#f1e4d0','#e07a5f'],
+  ['#2d4a3e','#efe9dc','#d4a373'],['#1d3557','#f1faee','#e63946'],['#9c3d2e','#f6e7cb','#2f4858'],['#f2e8cf','#1f2a30','#bc4749'],
+  ['#8fd3c1','#0b2a26','#f4845f'],['#5b3758','#f9e0d9','#f3b61f'],['#3d5a80','#e0fbfc','#ee6c4d'],['#6b705c','#f5f1e6','#cb997e'],
+  ['#264653','#f4f1de','#2a9d8f'],['#b5838d','#2b1d22','#ffeedd'],['#14213d','#fca311','#e5e5e5'],['#ddbea9','#3f2e26','#6b9080']];
+const GLAY=[['sol','pb'],['ondas','pb'],['listras','pt'],['pontos','pb'],['inicial','pt'],['moldura','pc'],['horizonte','pt'],['aneis','pb'],['bloco','pt'],['tipo','pc']];
+function gen(b){
+  const h=hsh(norm(b.t||'')+'|'+norm(b.a||'')),h2=hsh(String(h)+'·');
+  return {p:GPAL[h%GPAL.length],l:GLAY[h2%GLAY.length],ty:(h>>>7)%3};
+}
+const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+
+/* ---------- v13: retrospectiva do mês e botão de baixar ---------- */
+const pLabel=p=>p.length===7?MES[+p.slice(5,7)-1].toLowerCase()+' de '+p.slice(0,4):p;
+const pShort=p=>p.length===7?MESC[+p.slice(5,7)-1]+'/'+p.slice(0,4):p;
+const prevM=p=>{let y=+p.slice(0,4),m=+p.slice(5,7)-1;if(!m){m=12;y--}return y+'-'+String(m).padStart(2,'0')};
+function retroMonths(){
+  const s=new Set();
+  S.done.forEach(x=>{if(x.at)s.add(x.at.slice(0,7))});
+  Object.keys(S.log).forEach(k=>{if(S.log[k])s.add(k.slice(0,7))});
+  S.ses.forEach(x=>s.add(x.d.slice(0,7)));
+  return [...s].filter(m=>/^\d{4}-\d{2}$/.test(m)).sort().reverse();
+}
+/* números do período (ano "2026" ou mês "2026-12"), no estilo do resumo mensal dos apps de música */
+function pStats(p){
+  const st=yearStats(p);let bd=null;
+  /* livros terminados no período que não foram acompanhados no app (marcados como lidos): as páginas deles
+     não estão no diário, então entram pelo total da edição */
+  const nt=st.books.filter(x=>!S.st[x.id]);st.logPages=st.pages;
+  st.pages+=nt.reduce((a,x)=>a+((S.pg[x.id]||{}).t||0),0);
+  st.noPages=nt.filter(x=>!(S.pg[x.id]&&S.pg[x.id].t)).map(x=>x.id);
+  for(const [k,v] of Object.entries(S.log))if(k.startsWith(p)&&v>0&&(!bd||v>bd[1]))bd=[k,v];
+  const fc={},tb={};
+  st.books.forEach(x=>{const f=B[x.id].fio;if(f)fc[f]=(fc[f]||0)+2});
+  S.ses.filter(x=>x.d.startsWith(p)&&own(B,x.id)).forEach(x=>{tb[x.id]=(tb[x.id]||0)+x.s;const f=B[x.id].fio;if(f)fc[f]=(fc[f]||0)+1});
+  const tf=Object.entries(fc).sort((a,b)=>b[1]-a[1])[0],mt=Object.entries(tb).sort((a,b)=>b[1]-a[1])[0];
+  st.bestDay=bd;st.fio=tf?tf[0]:'';
+  st.feat=st.top||(mt?mt[0]:'')||(st.books.length?st.books[st.books.length-1].id:'');
+  if(p.length===7){const pv=yearStats(prevM(p));st.prevPages=pv.pages+pv.books.filter(x=>!S.st[x.id]).reduce((a,x)=>a+((S.pg[x.id]||{}).t||0),0);st.prevLabel=MES[+prevM(p).slice(5,7)-1].toLowerCase()}
+  return st;
+}
+const canShareFiles=()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'])],'t.png',{type:'image/png'})]}))}catch(e){return false}};
+function openRetro(p){
+  const ys=retroYears(),ms=retroMonths(),mes=p==='mes'||(typeof p==='string'&&p.length===7),tm=today().slice(0,7);
+  if(mes)p=ms.includes(p)?p:ms.includes(tm)?tm:ms[0]||tm;else p=ys.includes(p)?p:ys.includes(YR())?YR():ys[0]||YR();
+  const st=pStats(p),L=mes?ms:ys,c=(v,l)=>`<div class="rc"><b>${v}</b><span>${l}</span></div>`;
+  const cmp=mes&&st.prevPages&&st.pages?Math.round((st.pages-st.prevPages)/st.prevPages*100):null;
+  const fd=st.feat?S.done.find(x=>x.id===st.feat):null;
+  modal(`<p class="eyebrow">Retrospectiva</p><div class="rmode" role="group" aria-label="Período">${[['ano','Ano'],['mes','Mês']].map(([k,l])=>`<button class="fchip" data-act="retro-m" data-v="${k}" aria-pressed="${(k==='mes')===mes}">${l}</button>`).join('')}</div>
+<h3>${mes?'Seu mês de leitura':'Seu ano de leitura'}, ${esc(pLabel(p))}</h3>${L.length>1?`<div class="rys fchips" role="group" aria-label="${mes?'Mês':'Ano'}">${L.map(v=>`<button class="fchip" data-act="retro-y" data-y="${v}" aria-pressed="${v===p}">${pShort(v)}</button>`).join('')}</div>`:''}
+<div class="rgrid">${c(st.n,st.n===1?'livro terminado':'livros terminados')}${st.pages?c(st.pages,'páginas lidas'):''}${st.days?c(st.days,st.days===1?'dia de leitura':'dias de leitura'):''}${st.best>1?c(st.best,'dias seguidos, no máximo'):''}${st.secs?c(hm(st.secs),'cronometrados'):''}${st.quotes?c(st.quotes,st.quotes===1?'trecho guardado':'trechos guardados'):''}${st.five.length?c(st.five.length,'com cinco estrelas'):''}</div>
+${cmp!==null?`<p class="meta rcmp">${cmp>=0?'+':''}${cmp}% de páginas em relação a ${esc(st.prevLabel)}</p>`:''}${st.bestDay?`<p class="meta">Seu melhor dia: <b>${fmt(st.bestDay[0])}</b>, ${plural(st.bestDay[1],'página','páginas')}</p>`:''}${st.fio?`<p class="meta">Tema ${mes?'do mês':'do ano'}: <b>${esc(st.fio)}</b></p>`:''}
+${st.feat?`<p class="eyebrow" style="margin-top:18px">${mes?'O livro do mês':'O melhor do ano'}</p><div class="rtop">${cover(st.feat,'cv-m')}<div><b>${esc(B[st.feat].t)}</b><p class="by">${esc(B[st.feat].a)}</p><p class="mini">${fd&&fd.r?'★'.repeat(fd.r):''}</p></div></div>`:''}${st.author?`<p class="meta">Autor ${mes?'do mês':'do ano'}: <b>${esc(st.author)}</b></p>`:''}${!mes&&st.longest?`<p class="meta">Mais longo: <b>${esc(B[st.longest[0]].t)}</b>, ${st.longest[1]} páginas</p>`:''}
+<div class="acts"><button class="pri" data-act="retro-dl">Baixar imagem</button>${canShareFiles()?'<button class="sec" data-act="retro-share">Compartilhar</button>':''}<button class="ghost" data-act="close">Fechar</button></div>${st.noPages.length?`<p class="hint" style="margin-top:12px">${plural(st.noPages.length,'livro','livros')} ${mes?'do mês':'do ano'} sem número de páginas, então as páginas deles não entram na conta. <button class="lnk" data-act="retro-pages">Buscar na Open Library</button> ou ponha na ficha de cada um.</p>`:''}${S.done.some(x=>!x.at)?'<p class="hint" style="margin-top:12px">Livros lidos sem data não entram aqui. Dá pra pôr a data na ficha de cada um ou em Estante, “Marcar o que já li”.</p>':''}`,{type:'retro',y:p});
+}
+function retroCanvas(){
+  const p=RY(),mes=p.length===7,st=pStats(p),W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const g=x.createLinearGradient(0,0,0,H);
+  if(mes){g.addColorStop(0,'#2a1e3f');g.addColorStop(.55,'#7a3b4f');g.addColorStop(1,'#cf6a4c')}else{g.addColorStop(0,'#14213d');g.addColorStop(.55,'#155a6b');g.addColorStop(1,'#2b7f8a')}
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  const sg=x.createRadialGradient(820,260,10,820,260,260);sg.addColorStop(0,'rgba(255,227,163,.65)');sg.addColorStop(1,'rgba(255,227,163,0)');x.fillStyle=sg;x.fillRect(0,0,W,H);
+  x.fillStyle='#ffe3a3';x.beginPath();x.arc(820,260,64,0,Math.PI*2);x.fill();
+  const wave=(y0,col,a)=>{x.fillStyle=col;x.beginPath();x.moveTo(0,y0);for(let i=0;i<=W;i+=20)x.lineTo(i,y0+Math.sin(i/170+a)*22);x.lineTo(W,H);x.lineTo(0,H);x.closePath();x.fill()};
+  wave(1120,'rgba(255,255,255,.12)',0);wave(1180,'#f3f7f6',1.3);
+  const serif='"Newsreader", Georgia, serif',sans='"Figtree", system-ui, sans-serif',fit=(t,n)=>t.length>n?t.slice(0,n-1)+'…':t;
+  x.fillStyle='rgba(242,248,247,.85)';x.font='600 34px '+sans;x.fillText('TRILHA DE LEITURA',80,140);
+  x.fillStyle='#f2f8f7';x.font='600 92px '+serif;
+  if(mes){x.fillText('Meu mês',80,300);x.font='600 76px '+serif;x.fillText(pLabel(p),80,392)}else{x.fillText('Meu ano',80,300);x.fillText('de leitura, '+st.y,80,400)}
+  const hrs=st.secs>=3600?[Math.round(st.secs/3600),Math.round(st.secs/3600)===1?'hora lendo':'horas lendo']:[Math.round(st.secs/60),'min lendo'];
+  const big=[[st.n,st.n===1?'livro':'livros'],[st.pages,'páginas'],[st.days,st.days===1?'dia lendo':'dias lendo'],mes?hrs:[st.best,st.best===1?'dia seguido':'dias seguidos'],[st.five.length,'com 5 estrelas'],[st.quotes,st.quotes===1?'trecho':'trechos']].filter(([v],k)=>!k||v>0).slice(0,4);
+  big.forEach(([v,l],k)=>{const cx=80+(k%2)*470,cy=620+Math.floor(k/2)*240;x.fillStyle='#ffd2c2';x.font='600 120px '+serif;x.fillText(String(v),cx,cy);x.fillStyle='rgba(242,248,247,.9)';x.font='500 38px '+sans;x.fillText(l,cx,cy+56)});
+  let yy=620+Math.ceil(big.length/2)*240-40;
+  const cmp=mes&&st.prevPages&&st.pages?Math.round((st.pages-st.prevPages)/st.prevPages*100):null;
+  const lines=[];if(st.fio)lines.push(['TEMA '+(mes?'DO MÊS':'DO ANO'),st.fio]);if(cmp!==null)lines.push(['EM RELAÇÃO A '+st.prevLabel.toUpperCase(),(cmp>=0?'+':'')+cmp+'% de páginas']);if(st.bestDay)lines.push(['MELHOR DIA',fmt(st.bestDay[0])+', '+st.bestDay[1]+' páginas']);
+  if(big.length<=2&&st.books.length&&yy<840){x.fillStyle='rgba(242,248,247,.75)';x.font='600 30px '+sans;x.fillText(mes?'OS LIVROS DO MÊS':'OS LIVROS DO ANO',80,yy);x.fillStyle='#f2f8f7';x.font='500 44px '+serif;st.books.slice(0,3).forEach((b,k)=>x.fillText(fit(B[b.id].t,40),80,yy+70+k*62));yy+=70+Math.min(3,st.books.length)*62+10}
+  for(const [lab,val] of lines){if(yy>1040)break;x.fillStyle='rgba(242,248,247,.7)';x.font='600 26px '+sans;x.fillText(lab,80,yy);x.fillStyle='#f2f8f7';x.font='500 42px '+serif;x.fillText(fit(val,42),80,yy+50);yy+=96}
+  x.fillStyle='#13252a';x.font='600 34px '+sans;
+  if(st.feat){x.fillText(mes?'O livro do mês':'O melhor do ano',80,1250);x.font='600 46px '+serif;x.fillText(fit(B[st.feat].t,38),80,1306)}
+  else{x.font='600 40px '+serif;x.fillText('Um livro de cada vez.',80,1280)}
+  return cv;
+}
+async function retroBlob(){
+  try{await document.fonts.ready}catch(e){}
+  const blob=await new Promise(r=>retroCanvas().toBlob(r,'image/png'));
+  if(!blob)toast('Não consegui gerar a imagem.');
+  return blob;
+}
+async function retroDl(){
+  const blob=await retroBlob();if(!blob)return;
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='retrospectiva-'+RY()+'.png';document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Imagem baixada.');
+}
+async function retroShare(){
+  const blob=await retroBlob();if(!blob)return;
+  const p=RY(),file=new File([blob],'retrospectiva-'+p+'.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:p.length===7?'Meu mês de leitura':'Meu ano de leitura'});return}catch(e){if(e&&e.name==='AbortError')return}}
+  retroDl();
+}
+
+/* busca o número de páginas dos livros do período que não têm (só título e autor saem do aparelho) */
+async function retroPages(){
+  const p=M&&M.type==='retro'&&M.y;if(!p)return;
+  const ids=pStats(p).noPages;let n=0;keep();toast('Procurando as páginas na Open Library...');
+  for(const id of ids){
+    try{const R=await olSearch(B[id].t+' '+(B[id].a||''));const x=R.find(r=>r.p>0);if(x&&own(B,id)){S.pg[id]={c:x.p,t:x.p};n++}}
+    catch(e){if(e&&e.name==='AbortError')continue;break}
+  }
+  if(n)save();
+  toast(n?'Achei as páginas de '+plural(n,'livro','livros')+'.':'Não achei as páginas desses livros na Open Library.',!!n);
+  if(M&&M.type==='retro'&&M.y===p)openRetro(p);
+}
+/* páginas na ficha de um livro lido */
+document.addEventListener('change',e=>{
+  const t=e.target;if(!t||!t.classList||!t.classList.contains('pgd'))return;
+  const id=t.dataset.id;if(!own(B,id))return;
+  const n=int(t.value,1,20000,0);keep();
+  if(n)S.pg[id]={c:n,t:n};else delete S.pg[id];
+  save();toast(n?'Páginas salvas.':'Páginas tiradas.',true);
+});
+
+/* ---------- v14: a trilha nunca se perde ----------
+   1) Antes de trocar o que está neste aparelho pelo que veio da nuvem (ou juntar os dois), guarda uma cópia aqui.
+   2) Na primeira sincronização de um aparelho que já tem trilha, se a nuvem também tiver, pergunta qual manter.
+   3) Uma capa recusada pelo servidor não trava mais a sincronização da trilha. */
+const CKEY='trilha-copias-v1';
+const hasContent=st=>!!(st&&((Array.isArray(st.done)&&st.done.length)||(st.setup&&Array.isArray(st.order)&&st.order.length)||(st.log&&Object.keys(st.log).length)));
+const resumoEst=st=>{const f=fix(st);return plural(f.done.length,'lido','lidos')+', '+plural(f.order.length,'na trilha','na trilha')+(Object.keys(f.log).length?', '+plural(Object.keys(f.log).length,'dia no diário','dias no diário'):'')};
+function copias(){let a=[];try{a=JSON.parse(localStorage.getItem(CKEY)||'[]')}catch(e){}return Array.isArray(a)?a.filter(x=>x&&typeof x.t==='number'&&x.s&&typeof x.s==='object'):[]}
+function guardaCopia(motivo){
+  if(!hasContent(S))return;
+  const a=copias(),s=snap();
+  if(a[0]&&JSON.stringify(a[0].s)===JSON.stringify(s))return;
+  a.unshift({t:Date.now(),m:String(motivo||'').slice(0,80),s});
+  for(let n=5;n>0;n--){try{localStorage.setItem(CKEY,JSON.stringify(a.slice(0,n)));return}catch(e){}}
+}
+function restauraCopia(i){
+  const c=copias()[i];if(!c)return;
+  keep();guardaCopia('antes de restaurar uma cópia');
+  S=fix(c.s);S.setup=true;quiet();UNDO=null;render();closeM();toast('Cópia restaurada. Ela vai pra nuvem na próxima sincronização.');
+}
+function askKeep(rem){
+  const quando=rem.ts?new Date(rem.ts).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'';
+  modal(`<p class="eyebrow">Sincronização</p><h3>Qual trilha você quer manter?</h3><p class="mute">Sua conta já tem uma trilha salva na nuvem, e este aparelho também tem uma. Escolha qual vale; a outra fica guardada como cópia neste aparelho (em Conta e backup).</p>
+<div class="keepc"><div><b>Na nuvem</b><span>${esc(resumoEst(rem.estado))}</span>${quando?`<small>salva em ${esc(quando)}</small>`:''}</div><button class="pri" data-act="keep-nuvem">Usar a da nuvem</button></div>
+<div class="keepc"><div><b>Neste aparelho</b><span>${esc(resumoEst(S))}</span></div><button class="sec" data-act="keep-aqui">Manter a deste aparelho</button></div>`,{type:'keep',rem});
+}
+async function keepChoice(a){
+  const rem=M&&M.type==='keep'&&M.rem;if(!rem)return;closeM();
+  if(a==='keep-nuvem'){guardaCopia('trilha deste aparelho, trocada pela da nuvem');adopt(rem.estado,rem.ts);LAST=rem.ts;toast('Pronto: você está com a trilha da nuvem.')}
+  else{S.ts=Math.max(Date.now(),rem.ts+1);S.touched=true;store();
+    try{const r=await Nuvem.push(snap(),S.ts);if(r.newer){toast('A nuvem mudou enquanto você escolhia. Tente de novo.');return}markSynced();toast('Pronto: a trilha deste aparelho foi pra nuvem.')}
+    catch(e){syncErr(e,true)}}
+}
+/* mensagem de erro com o motivo que o servidor deu (ajuda a achar a causa) */
+function syncErr(e,manual){
+  const det=e&&e.status?` (${e.status}${e.code&&e.code!=='undefined'?' · '+e.code:''}${e.message?': '+String(e.message).slice(0,90):''})`:'';
+  if(e&&(e.status===401||e.status===403)){SY.mfa=false;setSync('O servidor recusou o acesso'+det+'. Salvo neste aparelho')}
+  else if(e&&e.status===0)setSync('Sem conexão com o servidor. Salvo neste aparelho');
+  else setSync('Não consegui sincronizar agora'+det+'. Salvo neste aparelho');
+  if(manual)toast('Não consegui sincronizar agora.');
+}
+
 /* anos com algo pra mostrar na retrospectiva */
 function retroYears(){
   const s=new Set();
@@ -781,7 +923,7 @@ function undo(){if(!UNDO)return;S=fix(JSON.parse(UNDO));UNDO=null;save();toast('
 /* ---------- Capas ---------- */
 const HAS=id=>own(BASE,id)&&!NOCOVER.has(id)&&!BASE[id].lib;
 function csrc(id){if(own(S.cov,id)&&LC[id]&&LC[id].v===S.cov[id])return LC[id].d;if(B[id]&&B[id].cu)return B[id].cu;return HAS(id)?'covers/'+id+(BR.has(id)?'-br':'')+'.jpg':''}
-const fb=b=>`<span class="fb w${b.w}"><b>${esc(b.t)}</b><small>${esc(b.a||' ')}</small></span>`;
+const fb=b=>{const g=gen(b),ini=(String(b.t||'').trim()[0]||'?').toUpperCase();return `<span class="fb g-${g.l[0]} ${g.l[1]} ty${g.ty}" style="--a:${g.p[0]};--b:${g.p[1]};--c:${g.p[2]}"><i class="fx" aria-hidden="true">${g.l[0]==='inicial'?esc(ini):''}</i><b>${esc(b.t)}</b><small>${esc(b.a||' ')}</small></span>`};
 function cover(id,cls){const s=csrc(id);return `<span class="cv ${cls}" data-cid="${esc(id)}">${s?`<img src="${esc(s)}" alt="" loading="lazy" decoding="async">`:fb(B[id])}</span>`}
 document.addEventListener('error',e=>{const im=e.target;if(im&&im.tagName==='IMG'){const c=im.closest('.cv');if(c&&own(B,c.dataset.cid))c.innerHTML=fb(B[c.dataset.cid])}},true);
 function shrink(file,max){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('img')),'image/jpeg',.86)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};im.src=u})}
@@ -809,7 +951,7 @@ function resetCover(id){
 const COL={};
 function spineColor(id,el){
   if(COL[id]){paint(el,COL[id]);return}
-  const s=csrc(id);if(!s)return;
+  const s=csrc(id);if(!s){if(own(B,id))paint(el,hexRgb(gen(B[id]).p[0]));return}
   const im=new Image();if(/^https:/.test(s))im.crossOrigin='anonymous';im.onload=()=>{try{const c=document.createElement('canvas');c.width=6;c.height=10;const x=c.getContext('2d');x.drawImage(im,0,0,6,10);const d=x.getImageData(0,0,6,10).data;let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];n++}COL[id]=[r/n|0,g/n|0,b/n|0];const e=document.querySelector(`.spine[data-id="${id}"]`);if(e)paint(e,COL[id])}catch(e){}};im.src=s;
 }
 function paint(el,[r,g,b]){el.style.background=`linear-gradient(90deg,rgb(${r*.82|0},${g*.82|0},${b*.82|0}),rgb(${r},${g},${b}) 30%,rgb(${r*.9|0},${g*.9|0},${b*.9|0}))`;el.style.color=(r*.299+g*.587+b*.114)>150?'#15232a':'#f4f8f7'}
@@ -1013,7 +1155,7 @@ function openBook(id){
   else if(s==='nao'){acts=`<button class="sec" data-act="tolib" data-id="${id}">Voltar a querer ler</button><button class="sec" data-act="trail" data-w="fit" data-id="${id}">Pôr na trilha</button>`}
   const mine=own(S.cov,id)||!!B[id].cu;
   const links=`<button class="lnk" data-act="ol-cover" data-id="${id}">Buscar capa</button><button class="lnk" data-act="pickcover" data-id="${id}">${csrc(id)?'Enviar outra capa':'Enviar uma capa'}</button>${mine?`<button class="lnk" data-act="uncover" data-id="${id}">${HAS(id)?'Voltar à capa original':'Tirar a capa'}</button>`:''}<button class="lnk" data-act="edit" data-id="${id}">Editar</button>${extra}${b.c&&(s==='lib'||s==='nao')?`<button class="lnk" data-act="purge" data-id="${id}">Apagar de vez</button>`:''}<button class="lnk" data-act="close">Fechar</button>`;
-  modal(`<div class="bsh">${cover(id,'cv-l')}<div><p class="eyebrow"><span class="tag st-${s}">${STL[s]}</span> <span id="bst">${esc(st)}</span></p><h3>${esc(b.t)}</h3><p class="by">${esc(b.a)}</p></div></div><div class="chips">${chips(b)}</div>${meta.length?`<p class="meta">${esc(meta.join(' · '))}</p>`:''}${b.why?`<p class="why">${esc(b.why)}</p>`:''}${d?`<p class="eyebrow" style="margin-top:16px">Sua nota</p>${starRow(id,d.r,'bigs')}<div class="dline"><span>Quando terminou</span>${dchip(d.at,'book','Escolher mês',id,b.t)}</div>`:''}${acts?`<div class="acts">${acts}</div>`:''}<div class="qbox"><div class="h2row"><p class="eyebrow" style="margin:0">Trechos</p><button class="lnk" data-act="q-add" data-id="${id}">+ Guardar um trecho</button></div>${quotesOf(id).length?`<ul class="qts">${quotesOf(id).map(([x,i])=>quoteHtml(x,i,false)).join('')}</ul>`:''}</div><label class="fl" style="margin-top:18px"><span>Suas anotações <span class="saved" id="nst"></span></span><textarea id="note" data-id="${id}" rows="4" maxlength="8000" placeholder="Trechos, ideias, o que ficou...">${esc(S.notes[id]||'')}</textarea></label><div class="links">${links}</div>`,{type:'book',id});
+  modal(`<div class="bsh">${cover(id,'cv-l')}<div><p class="eyebrow"><span class="tag st-${s}">${STL[s]}</span> <span id="bst">${esc(st)}</span></p><h3>${esc(b.t)}</h3><p class="by">${esc(b.a)}</p></div></div><div class="chips">${chips(b)}</div>${meta.length?`<p class="meta">${esc(meta.join(' · '))}</p>`:''}${b.why?`<p class="why">${esc(b.why)}</p>`:''}${d?`<p class="eyebrow" style="margin-top:16px">Sua nota</p>${starRow(id,d.r,'bigs')}<div class="dline"><span>Quando terminou</span>${dchip(d.at,'book','Escolher mês',id,b.t)}</div><div class="dline"><span>Páginas</span><input class="pgd" type="number" inputmode="numeric" min="1" max="20000" data-id="${id}" value="${p&&p.t||''}" placeholder="ex.: 320" aria-label="Número de páginas"></div>`:''}${acts?`<div class="acts">${acts}</div>`:''}<div class="qbox"><div class="h2row"><p class="eyebrow" style="margin:0">Trechos</p><button class="lnk" data-act="q-add" data-id="${id}">+ Guardar um trecho</button></div>${quotesOf(id).length?`<ul class="qts">${quotesOf(id).map(([x,i])=>quoteHtml(x,i,false)).join('')}</ul>`:''}</div><label class="fl" style="margin-top:18px"><span>Suas anotações <span class="saved" id="nst"></span></span><textarea id="note" data-id="${id}" rows="4" maxlength="8000" placeholder="Trechos, ideias, o que ficou...">${esc(S.notes[id]||'')}</textarea></label><div class="links">${links}</div>`,{type:'book',id});
 }
 
 /* ---------- Adicionar e editar livro ---------- */
@@ -1045,7 +1187,7 @@ ${b&&S.order.includes(id)?`<label class="fl"><span>Bloco</span><select name="bl"
 </details>
 <p class="err" id="ferr" role="alert"></p>
 <div class="acts"><button class="pri" type="submit">${b?'Salvar':'Adicionar'}</button><button type="button" class="ghost" data-act="close">Cancelar</button></div>
-</form>`,{type:'form',id:id||null,r:0});
+</form>`,{type:'form',id:id||null,r:0,tall:true});
 }
 let FPURL=null;
 function formPreview(){
@@ -1096,7 +1238,7 @@ function openSwap(){
 
 /* ---------- Eventos ---------- */
 document.addEventListener('click',e=>{
-  if(e.target.id==='m'){if(!onbLocked())closeM();return}
+  if(e.target.id==='m'){if(!DOWNBG||onbLocked()||(M&&M.type==='keep'))return;if(formDirty()){toast('Pra sair sem salvar, toque em Cancelar.');return}closeM();return}
   const el=e.target.closest('[data-act]');if(!el)return;
   const a=el.dataset.act,id=el.dataset.id;
   if(id!==undefined&&!own(B,id))return;
@@ -1131,6 +1273,8 @@ document.addEventListener('click',e=>{
     case 'view':UI.view=el.dataset.v;storeUI();renderDone();break;
     case 'undo':$('#toast').hidden=true;undo();break;
     case 'conta':closeM();openConta();break;
+    case 'copia':restauraCopia(+el.dataset.i);break;
+    case 'keep-nuvem':case 'keep-aqui':keepChoice(a);break;
     case 'sync-agora':syncNow(true);break;
     case 'exportar':exportar();break;
     case 'importar':{const inp=$('#bkin');inp.value='';inp.click();break}
@@ -1145,7 +1289,7 @@ document.addEventListener('click',e=>{
     case 'padrao':closeM();S.touched=true;quiet();toast('Trilha padrão salva na sua conta.');break;
     case 'ol-pick':olPick(+el.dataset.k);break;
     case 'ol-cover':olCoverSearch(id);break;
-    case 'olc-pick':{const x=M&&M.ol&&M.ol[+el.dataset.k];if(x&&M.id){const bid=M.id;setCu(bid,olCover(x.c,'L'));openBook(bid);toast('Capa trocada.',true)}break}
+    case 'olc-pick':{const x=M&&M.ol&&M.ol[+el.dataset.k];if(x&&M.id){const bid=M.id;setCu(bid,olCover(x.c,'L'));if(x.p&&!(S.pg[bid]&&S.pg[bid].t)){S.pg[bid]={c:S.done.some(d=>d.id===bid)?x.p:0,t:x.p};save()}openBook(bid);toast('Capa trocada.',true)}break}
     case 'q-add':openQuote(id);break;
     case 'q-del':delQuote(+el.dataset.i);break;
     case 'tmr-start':tmrStart(id);break;
@@ -1156,6 +1300,10 @@ document.addEventListener('click',e=>{
     case 'retro':openRetro();break;
     case 'retro-y':openRetro(el.dataset.y);break;
     case 'retro-share':retroShare();break;
+    case 'retro-dl':retroDl();break;
+    case 'retro-m':openRetro(el.dataset.v==='mes'?'mes':undefined);break;
+    case 'retro-mes':openRetro('mes');break;
+    case 'retro-pages':retroPages();break;
     case 'close':closeM();break;
     case 'pick-star':if(M){M.r=+el.dataset.r;$$('#rs button').forEach((b,k)=>b.classList.toggle('on',k<M.r))}break;
     case 'ok':if(M){const c=M,rv=$('#rv')?$('#rv').value:'',dp=$('#mbody .dchip[data-k=rate]'),at=dp?dp.dataset.v:undefined;closeM();if(c.type==='rate')finish(c.id,c.r,rv,at);else okExtra(c)}break;
@@ -1226,6 +1374,7 @@ const SY={busy:false,again:false,t:0,mfa:false,welcome:false};
 function schedule(ms){if(!Nuvem.configured||!Nuvem.logged())return;clearTimeout(SY.t);SY.t=setTimeout(syncNow,ms==null?1200:ms)}
 const editing=()=>!!(M&&M.type==='book'&&document.activeElement&&document.activeElement.id==='note');
 function adopt(estado,ts){
+  if(hasContent(S)&&(LAST===0||(S.touched&&S.ts>LAST)))guardaCopia('antes de receber a trilha da nuvem');
   S=fix(estado);S.ts=ts;UNDO=null;store();markSynced();
   if(!editing()){render();refresh()}
 }
@@ -1248,8 +1397,10 @@ function merge(loc,rem){
 async function flushFila(){
   while(FILA.length){
     const q=FILA[0];
-    if(q.op==='put'){const c=LC[q.id];if(c&&S.cov[q.id]===c.v)await Nuvem.putCapa(q.id,c.d,+c.v)}
-    else if(!own(S.cov,q.id))await Nuvem.delCapa(q.id);
+    try{
+      if(q.op==='put'){const c=LC[q.id];if(c&&S.cov[q.id]===c.v)await Nuvem.putCapa(q.id,c.d,+c.v)}
+      else if(!own(S.cov,q.id))await Nuvem.delCapa(q.id);
+    }catch(e){if(!(e&&e.status>=400&&e.status<500&&e.status!==401&&e.status!==403))throw e;/* capa recusada: fica só neste aparelho e não trava a trilha */}
     FILA.shift();storeFila();
   }
 }
@@ -1280,7 +1431,9 @@ async function syncNow(manual){
     }else if(rem.ts===S.ts)markSynced();
     else if(!locChanged)adopt(rem.estado,rem.ts);
     else if(rem.ts<=LAST){const r=await Nuvem.push(snap(),S.ts);if(r.newer)adopt(r.newer.estado,r.newer.ts);else markSynced()}
+    else if(LAST===0&&hasContent(S)&&hasContent(rem.estado)){if(!(M&&M.type==='keep'))askKeep(rem);return}
     else{
+      guardaCopia('antes de juntar com a trilha da nuvem');
       const m=fix(merge(S,{...rem.estado,ts:rem.ts}));m.ts=Math.max(Date.now(),rem.ts+1);m.touched=true;S=m;UNDO=null;store();
       if(!editing()){render();refresh()}
       const r=await Nuvem.push(snap(),S.ts);
@@ -1291,10 +1444,7 @@ async function syncNow(manual){
     if(manual)toast('Sincronizado.');
   }catch(e){
     if(e&&e.code==='no_session'){/* a tela de login aparece pelo evento 'saiu' */}
-    else if(e&&(e.status===401||e.status===403)){SY.mfa=false;setSync('O servidor recusou o acesso. Saia e entre de novo.')}
-    else if(e&&e.status===0)setSync('Sem conexão com o servidor. Salvo neste aparelho');
-    else setSync('Não consegui sincronizar agora. Salvo neste aparelho');
-    if(manual)toast('Não consegui sincronizar agora.');
+    else syncErr(e,manual);
   }finally{
     SY.busy=false;if(SY.again){SY.again=false;schedule(400)}
   }
@@ -1393,7 +1543,7 @@ function checkOwner(){
   try{localStorage.setItem(OKEY,uid)}catch(e){}
 }
 function wipeLocal(){
-  for(const k of [KEY,LKEY,TKEY,QKEY,OKEY,DKEY])try{localStorage.removeItem(k)}catch(e){}
+  for(const k of [KEY,LKEY,TKEY,QKEY,OKEY,DKEY,CKEY])try{localStorage.removeItem(k)}catch(e){}
   S=fix(START());LC={};LAST=0;FILA=[];UNDO=null;SY.welcome=false;render();
 }
 async function sair(apagar){await Nuvem.logout();if(apagar)wipeLocal()}
@@ -1407,7 +1557,7 @@ function openConta(){
   const c=Nuvem.configured,lg=c&&Nuvem.logged();
   const top=lg?`<p class="mute">Conectado como <b>${esc(Nuvem.email())}</b>.</p><p class="meta" id="cst">${esc($('#sync').textContent)}</p><div class="acts"><button class="sec" data-act="sync-agora">Sincronizar agora</button></div><h4 class="sh">Verificação em duas etapas</h4><div id="mfabox"><p class="mute">Consultando...</p></div>`
     :`<p class="mute">${esc(Nuvem.problem||'A sincronização está desligada: tudo fica salvo só neste aparelho. O PASSO_A_PASSO explica como ligar o login.')}</p>`;
-  modal(`<h3>Conta e backup</h3>${top}<h4 class="sh">Backup</h4><p class="mute">Um arquivo com tudo: trilha, notas, páginas, diário, anotações e capas trocadas. Guarde um de vez em quando.</p><div class="acts"><button class="sec" data-act="exportar">Baixar backup</button><button class="sec" data-act="importar">Importar backup</button></div><div class="links">${lg?'<button class="lnk" data-act="sair">Sair deste aparelho</button><button class="lnk" data-act="sair-apagar">Sair e apagar os dados daqui</button>':''}<button class="lnk" data-act="reset">Recomeçar a trilha</button><button class="lnk" data-act="close">Fechar</button></div>`,{type:'conta'});
+  modal(`<h3>Conta e backup</h3>${top}<h4 class="sh">Backup</h4><p class="mute">Um arquivo com tudo: trilha, notas, páginas, diário, anotações e capas trocadas. Guarde um de vez em quando.</p><div class="acts"><button class="sec" data-act="exportar">Baixar backup</button><button class="sec" data-act="importar">Importar backup</button></div>${(()=>{const a=copias();return a.length?`<h4 class="sh">Cópias automáticas deste aparelho</h4><p class="mute">Guardadas sozinhas antes de a nuvem trocar ou juntar a trilha daqui.</p><ul class="copias">${a.map((c,i)=>`<li><span>${esc(new Date(c.t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}))} · ${esc(resumoEst(c.s))}</span><button class="sec sm" data-act="copia" data-i="${i}">Restaurar</button></li>`).join('')}</ul>`:''})()}<div class="links">${lg?'<button class="lnk" data-act="sair">Sair deste aparelho</button><button class="lnk" data-act="sair-apagar">Sair e apagar os dados daqui</button>':''}<button class="lnk" data-act="reset">Recomeçar a trilha</button><button class="lnk" data-act="close">Fechar</button></div>`,{type:'conta'});
   if(lg)loadMfa();
 }
 async function loadMfa(){

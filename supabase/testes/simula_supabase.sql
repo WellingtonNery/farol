@@ -9,6 +9,6 @@ create function auth.jwt() returns jsonb language sql stable as $$ select coales
 create function auth.uid() returns uuid language sql stable as $$ select nullif(auth.jwt()->>'sub','')::uuid $$;
 grant usage on schema auth to anon, authenticated;
 grant execute on function auth.jwt(), auth.uid() to anon, authenticated;
-grant select on auth.mfa_factors to authenticated;
+-- Como no Supabase de verdade: o papel authenticated NÃO lê auth.mfa_factors (por isso a função SECURITY DEFINER no schema).
 grant usage on schema public to anon, authenticated;
 insert into auth.users values ('11111111-1111-1111-1111-111111111111','a@x.com'),('22222222-2222-2222-2222-222222222222','b@x.com');
