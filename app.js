@@ -160,7 +160,7 @@ const str=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
 const int=(v,lo,hi,d)=>{v=Math.round(+v);return Number.isFinite(v)&&v>=lo&&v<=hi?v:d};
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const DRE=/^\d{4}-\d{2}-\d{2}$/;
-const DMIN='1900-01-01',ATRE=/^\d{4}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?$/,okAt=v=>typeof v==='string'&&ATRE.test(v)&&v.slice(0,7)>='1900-01'&&v<=today();
+const ATRE=/^\d{4}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?$/,okAt=v=>typeof v==='string'&&ATRE.test(v)&&v.slice(0,7)>='1900-01'&&v<=today();
 const dayN=s=>{const[y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
 const plural=(n,a,b)=>n+' '+(n===1?a:b);
 
@@ -183,12 +183,12 @@ function fix(d){
      entram na trilha, como antes. A partir da v4, livro que não está em lugar nenhum fica na biblioteca. */
   const lg=own(d,'lg')?!!d.lg:(+d.v||0)<4;
   const bl=(Array.isArray(d.bl)?d.bl:[]).map(x=>str(x,40)).filter(Boolean).slice(0,120),nb=bl.length||BL.length;
-  const custom={},ed={};
-  for(const [id,x] of Object.entries(obj(d.custom)))if(/^c[a-z0-9]{4,24}$/.test(id)&&!own(BASE,id)){const c=cleanBook(x,null);if(c)custom[id]=c}
+  const custom={},ed={},rmIn=obj(d.rm);
+  for(const [id,x] of Object.entries(obj(d.custom)))if(/^c[a-z0-9]{4,24}$/.test(id)&&!own(BASE,id)&&!own(rmIn,'del:'+id)){const c=cleanBook(x,null);if(c)custom[id]=c}
   for(const [id,x] of Object.entries(obj(d.ed)))if(own(BASE,id)){const c=cleanBook(x,BASE[id]);if(c)ed[id]=c}
   build(custom,ed);
   const seen=new Set(),ok=id=>typeof id==='string'&&own(B,id)&&!seen.has(id);
-  const done=(Array.isArray(d.done)?d.done:[]).filter(x=>x&&ok(x.id)&&seen.add(x.id)).map(x=>({id:x.id,r:int(x.r,0,5,0),at:ATRE.test(str(x.at,10))?str(x.at,10):'',m:int(x.m,0,9e15,0)}));
+  const done=(Array.isArray(d.done)?d.done:[]).filter(x=>x&&ok(x.id)&&seen.add(x.id)).map(x=>{const o={id:x.id,r:int(x.r,0,5,0),at:ATRE.test(str(x.at,10))?str(x.at,10):'',m:int(x.m,0,9e15,0)};if(x.pr!==undefined&&x.pr!==null&&x.pr!==''&&isFinite(+x.pr))o.pr=int(x.pr,0,20000,0);const an=antOk(x.ant);if(an.length)o.ant=an;return o});
   const order=(Array.isArray(d.order)?d.order:[]).filter(id=>ok(id)&&seen.add(id));
   const nao=(Array.isArray(d.nao)?d.nao:[]).filter(id=>ok(id)&&seen.add(id));
   const gone=(Array.isArray(d.gone)?d.gone:[]).filter(id=>ok(id)&&seen.add(id));
@@ -207,16 +207,22 @@ function fix(d){
     if(!d.m1){const o=done.find(x=>x.id==='ondas');if(o&&!o.r)o.r=5}
   }
   for(const [k,v] of Object.entries(obj(d.paused)))if(own(B,k))paused[k]=!!v;
-  for(const [k,v] of Object.entries(obj(d.re)))if(order.includes(k)){const o=obj(v);re[k]={r:int(o.r,0,5,0),at:str(o.at,10)}}
   for(const [k,v] of Object.entries(obj(d.cov)))if(own(B,k)&&typeof v==='string'&&/^\d{6,16}$/.test(v))cov[k]=v;
   for(const [k,v] of Object.entries(obj(d.pg)))if(own(B,k)){const o=obj(v);pg[k]={c:int(o.c,0,20000,0),t:int(o.t,0,20000,0)}}
-  Object.entries(obj(d.log)).filter(([k])=>DRE.test(k)).sort().slice(-1500).forEach(([k,v])=>{log[k]=int(v,0,5000,0)});
+  Object.entries(obj(d.log)).filter(([k])=>DRE.test(k)).sort().slice(-20000).forEach(([k,v])=>{log[k]=int(v,0,5000,0)});
   for(const [k,v] of Object.entries(obj(d.st)))if(own(B,k)&&DRE.test(v))st[k]=v;
   for(const [k,v] of Object.entries(obj(d.notes)))if(own(B,k)&&typeof v==='string'&&v.trim())notes[k]=v.slice(0,8000);
-  const q=(Array.isArray(d.q)?d.q:[]).filter(x=>x&&own(B,x.id)&&typeof x.tx==='string'&&x.tx.trim()).slice(-1000).map(x=>({id:x.id,tx:x.tx.trim().slice(0,1200),pg:int(x.pg,0,20000,0),at:typeof x.at==='string'&&DRE.test(x.at)?x.at:''}));
-  const ses=(Array.isArray(d.ses)?d.ses:[]).filter(x=>x&&own(B,x.id)&&DRE.test(String(x.d))).slice(-3000).map(x=>({id:x.id,d:x.d,s:int(x.s,1,86400,1),p:int(x.p,0,5000,0)}));
+  const q=(Array.isArray(d.q)?d.q:[]).filter(x=>x&&own(B,x.id)&&typeof x.tx==='string'&&x.tx.trim()).slice(-5000).map(x=>({id:x.id,tx:x.tx.trim().slice(0,1200),pg:int(x.pg,0,20000,0),at:typeof x.at==='string'&&DRE.test(x.at)?x.at:''}));
+  const ses=(Array.isArray(d.ses)?d.ses:[]).filter(x=>x&&own(B,x.id)&&DRE.test(String(x.d))).slice(-10000).map(x=>({id:x.id,d:x.d,s:int(x.s,1,86400,1),p:int(x.p,0,5000,0)}));
   const goal={};for(const [k,v] of Object.entries(obj(d.goal)))if(/^\d{4}$/.test(k)){const n=int(v,1,500,0);if(n)goal[k]=n}
-  const rm={};for(const [k,v] of Object.entries(obj(d.rm)))if(k.length<=40&&+v>0)rm[k]=+v;
+  const rm={};for(const [k,v] of Object.entries(rmIn))if(k.length<=40&&+v>0)rm[k]=+v;
+  /* releitura: o livro na trilha guarda a leitura anterior; se ele saiu da trilha sem terminar, volta pra estante */
+  for(const [k,v] of Object.entries(obj(d.re))){
+    if(!own(B,k))continue;const o=obj(v),x={r:int(o.r,0,5,0),at:ATRE.test(str(o.at,10))?str(o.at,10):''};
+    if(o.pr!==undefined&&o.pr!==null&&o.pr!==''&&isFinite(+o.pr))x.pr=int(o.pr,0,20000,0);
+    const an=antOk(o.ant);if(an.length)x.ant=an;
+    if(order.includes(k))re[k]=x;else if(!seen.has(k)){seen.add(k);done.push(deRe(k,x,Date.now()));delete rm[k]}
+  }
   const out={v:4,m1:true,q,ses,goal,lg,setup:lg||!!d.setup,pace:int(d.pace,0,12,0),ts:+d.ts||0,touched:!!d.touched,done,order,nao,gone,blk,bl,paused,re,cov,custom,ed,pg,log,st,notes,rm,av:int(d.av,0,1e6,0)};
   /* campos de versões futuras ficam guardados e voltam intactos pra nuvem */
   for(const k of Object.keys(d))if(!own(out,k)&&!/^(__proto__|constructor|prototype)$/.test(k))out[k]=d[k];
@@ -224,7 +230,7 @@ function fix(d){
 }
 const START=()=>({v:4,setup:false,done:[],order:[]});
 let S;
-try{const j=localStorage.getItem(KEY);S=fix(j?JSON.parse(j):START())}catch(e){S=fix(START())}
+try{const j=localStorage.getItem(KEY);S=fix(j?JSON.parse(j):START())}catch(e){/* estado ilegível: guarda o texto cru antes de começar do zero */try{localStorage.setItem('trilha-ilegivel-v1',localStorage.getItem(KEY)||'')}catch(_){}S=fix(START())}
 let LC={};
 const IMGRE=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 try{for(const [k,v] of Object.entries(obj(JSON.parse(localStorage.getItem(LKEY)||'{}')))){const x=obj(v);if(/^\d{6,16}$/.test(x.v)&&typeof x.d==='string'&&x.d.length<=400000&&IMGRE.test(x.d))LC[k]={v:x.v,d:x.d}}}catch(e){LC={}}
@@ -306,7 +312,8 @@ function detach(id){
 /* pôr na trilha: 'now' (ler agora), 'next' (a seguir) ou 'fit' (no fim, encaixado pelo peso) */
 function toTrail(id,where){
   keep();const d=detach(id);delete S.re[id];
-  if(d)S.re[id]={r:d.r,at:d.at};
+  /* releitura: guarda a leitura anterior (data, nota e páginas) e zera o marcador de página */
+  if(d){const o={r:d.r,at:d.at},tot=pagesOf(id);if(d.at&&tot)o.pr=offLog(d);if(d.ant&&d.ant.length)o.ant=d.ant;S.re[id]=o;delete S.st[id];delete S.paused[id];if(S.pg[id])S.pg[id].c=0}
   const cur=S.order[0];
   if(where==='now'){S.order.unshift(id);if(cur&&!own(S.re,cur))S.paused[cur]=true;if(S.order[1])setBlock(id,blockOf(S.order[1]))}
   else if(where==='next'&&S.order.length){S.order.splice(1,0,id);setBlock(id,blockOf(S.order[0]));rebalance(2)}
@@ -315,13 +322,20 @@ function toTrail(id,where){
   const i=S.order.indexOf(id),t=B[id].t;
   toast(d?(i===0?'Relendo '+t+'.':t+' vai ser relido, na posição '+(i+1)+'.'):(i===0?'Agora você está lendo '+t+'.'+(cur?' '+B[cur].t+' ficou pausado.':''):i===1?t+' é o próximo.':t+' entrou na trilha, na posição '+(i+1)+'.'),true);
 }
-function toLib(id){keep();detach(id);delete S.re[id];if(S.lg&&!B[id].lib&&!S.gone.includes(id))S.gone.push(id);save();toast(B[id].t+' voltou pra biblioteca.',true)}
-function notRead(id){keep();detach(id);delete S.re[id];S.nao.push(id);save();toast(B[id].t+' foi pra "não vou ler".',true)}
+function toLib(id){
+  keep();const re=S.re[id];detach(id);delete S.re[id];
+  if(re){S.done.push(deRe(id,re));save();toast('Releitura cancelada. '+B[id].t+' continua na estante.',true);return}
+  if(S.lg&&!B[id].lib&&!S.gone.includes(id))S.gone.push(id);save();toast(B[id].t+' voltou pra biblioteca.',true);
+}
+function notRead(id){if(own(S.re,id)){toLib(id);return}keep();detach(id);S.nao.push(id);save();toast(B[id].t+' foi pra "não vou ler".',true)}
 function markRead(id,r,at){
   keep();const inOrder=S.order.includes(id),old=S.re[id];detach(id);delete S.re[id];delete S.paused[id];
   if(!r&&old&&old.r)r=old.r;
   const when=at===undefined?(inOrder?today():''):(okAt(at)?at:'');
-  S.done.push({id,r:r||0,at:when});
+  const rec={id,r:r||0,at:when},tot=pagesOf(id);
+  if(S.st[id]&&tot)rec.pr=Math.max(0,tot-((S.pg[id]&&S.pg[id].c)||0));
+  if(old)withAnt(rec,old);
+  S.done.push(rec);
   if(inOrder){if(S.pg[id]&&S.pg[id].t)S.pg[id].c=S.pg[id].t;if(when===today()&&!own(S.log,today()))S.log[today()]=0}
   save();toast(B[id].t+(inOrder?' concluído.':' foi pra estante.')+(r?' '+'★'.repeat(r):''),true);
 }
@@ -366,10 +380,10 @@ function openOnb(step,opts){
 }
 function onbPick(set,ids,title,sub,next,back,dates){
   const q=norm(ONB.q),L=ids.filter(id=>!q||norm(B[id].t+' '+B[id].a).includes(q));
-  return `<p class="eyebrow">${esc(sub)}</p><h3>${esc(title)}</h3>
+  return `${ONB&&ONB.step==='quero'?`<p class="eyebrow">Passo 2 de 3</p><h3>${esc(title)}</h3><p class="mute">${esc(sub)}</p>`:`<p class="eyebrow">${esc(sub)}</p><h3>${esc(title)}</h3>`}
 <input class="search" id="oq" type="search" placeholder="Buscar título ou autor" aria-label="Buscar" value="${esc(ONB.q)}" style="margin-top:12px">
 <ol class="pickg" id="og">${L.map(id=>`<li><button class="pick" data-act="onb-t" data-id="${id}" aria-pressed="${set.has(id)}">${cover(id,'cv-f')}<b>${esc(B[id].t)}</b><small>${esc(B[id].a)}</small></button>${dates&&set.has(id)?onbChip(id):''}</li>`).join('')||'<li class="mute">Nada encontrado.</li>'}</ol>
-<div class="sticky"><span class="mute" id="ocnt" style="margin:0">${set.size} marcados</span><span style="display:flex;gap:8px">${back?`<button class="ghost" data-act="onb-go" data-s="${back}">Voltar</button>`:''}<button class="pri" data-act="onb-go" data-s="${next}">${next==='fim'?(ONB&&ONB.mode==='review'?'Pronto':'Salvar'):'Continuar'}</button></span></div>`;
+<div class="sticky"><span class="mute" id="ocnt" style="margin:0">${onbCnt(set.size)}</span><span style="display:flex;gap:8px">${back?`<button class="ghost" data-act="onb-go" data-s="${back}">Voltar</button>`:''}<button class="pri" data-act="onb-go" data-s="${next}">${next==='fim'?(ONB&&ONB.mode==='review'?'Pronto':'Salvar'):'Continuar'}</button></span></div>`;
 }
 function onbRender(){
   const o=ONB,cloud=Nuvem.configured&&Nuvem.logged();let h='';
@@ -383,8 +397,8 @@ function onbRender(){
   }else if(o.step==='lidos'){
     h=onbPick(o.lidos,onbLidosIds(o),'Quais desses você já leu?','Toque nas capas',o.mode==='montar'?'quero':'fim',o.mode==='review'?'':'inicio',o.dates).replace('<ol class="pickg"',onbFilters(o)+'<p class="hint" style="margin:6px 0 0">'+(o.mode==='review'?'Toque na capa de um livro que você leu: ele vai pra estante e já pergunta o mês. Tudo fica salvo na hora.':'Toque na capa de um livro que você leu e diga o mês em que terminou. Não lembra? É só pular.')+'</p><ol class="pickg"');
   }else if(o.step==='quero'){
-    const ids=catalogIds().filter(id=>!o.lidos.has(id));
-    h=onbPick(o.quero,ids,'O que você quer ler?','Escolha à vontade','ritmo','lidos').replace('<ol class="pickg"',`<p class="hint" style="margin:6px 0 0">Não achou? Escreva aqui:</p><form class="onbadd" id="onbadd"><input class="num" name="t" maxlength="160" placeholder="Título" aria-label="Título do livro" enterkeyhint="next"><input class="num" name="a" maxlength="120" placeholder="Autor" aria-label="Autor" enterkeyhint="done"><button class="sec sm" style="background:var(--card)">Pôr</button></form><ol class="pickg"`);
+    const ids=catalogIds().filter(id=>!o.lidos.has(id)).sort(byTitle);
+    h=onbPick(o.quero,ids,'O que você quer ler?','Busque qualquer livro ou escolha entre as sugestões. Eu ordeno tudo no próximo passo.','ritmo','lidos').replace('<input class="search" id="oq" type="search" placeholder="Buscar título ou autor"','<input class="search" id="oq" type="search" placeholder="Buscar qualquer livro"').replace('<ol class="pickg"',onbQueroTop(o)+'<h4 class="sh">Sugestões, de A a Z</h4><ol class="pickg"');
   }else if(o.step==='ritmo'){
     h=`<p class="eyebrow">Último passo</p><h3>Quantos livros você lê por mês?</h3><p class="mute">Conta o ritmo de verdade, não o ideal. Livro denso conta como um e meio; leve, como menos de um.</p>
 <div class="seg" style="margin-top:18px">${[1,2,3,4,5,6].map(k=>`<label><input type="radio" name="pace" value="${k}"${k===o.pace?' checked':''}><span>${k===6?'6+':k}</span></label>`).join('')}</div>
@@ -409,7 +423,7 @@ function onbFinish(){
   /* desmarcados voltam pra biblioteca; marcados saem da trilha e vão pra estante */
   S.done=S.done.filter(x=>o.lidos.has(x.id)).concat(lidos.filter(id=>!old.has(id)).map(id=>({id,r:0,at:''})));
   for(const x of S.done)if(o.dates.has(x.id)){const v=o.dates.get(x.id);x.at=okAt(v)?v:''}
-  for(const id of lidos){S.order=S.order.filter(x=>x!==id);S.nao=S.nao.filter(x=>x!==id);delete S.re[id]}
+  for(const id of lidos){S.order=S.order.filter(x=>x!==id);S.nao=S.nao.filter(x=>x!==id);if(own(S.re,id)){const x=S.done.find(d=>d.id===id);if(x)withAnt(x,S.re[id])}delete S.re[id]}
   if(o.mode==='pronta')usarPronta();
   else if(o.mode==='montar')montar([...o.quero].filter(id=>!o.lidos.has(id)),o.pace);
   S.setup=true;ONB=null;onbDraftDrop();closeM();save();setTab(o.mode==='review'?'estante':'agora');
@@ -422,8 +436,8 @@ function onbAct(a,el){
   if(a==='onb-t'){
     const id=el.dataset.id;
     if(o.step==='lidos'){if(!o.lidos.has(id))onbMark(id,true,el);const ch=el.parentNode.querySelector('.dchip');if(ch)mpOpen(ch,{grid:true});return}
-    const set=o.quero;if(set.has(id))set.delete(id);else set.add(id);
-    el.setAttribute('aria-pressed',String(set.has(id)));onbDraft();const c=$('#ocnt');if(c)c.textContent=set.size+' marcados';return;
+    const set=o.quero;if(set.has(id)){set.delete(id);onbSolta(id)}else set.add(id);
+    $$(`#og [data-act=onb-t][data-id="${id}"]`).forEach(b=>b.setAttribute('aria-pressed',String(set.has(id))));onbDraft();const c=$('#ocnt');if(c)c.textContent=onbCnt(set.size);const w=$('#chosw');if(w)w.outerHTML=onbChos(o);return;
   }
   if(a==='onb-f'){o.f=el.dataset.v;onbRender();$('#mbody').scrollTop=0;return}
   if(a==='onb-go'){const s=el.dataset.s;if(s==='fim'){onbFinish();return}o.step=s;o.q='';onbDraft();onbRender();$('#mbody').scrollTop=0}
@@ -434,12 +448,15 @@ function onbAct(a,el){
    pro covers.openlibrary.org; a capa enviada por você continua tendo prioridade. */
 const olCover=(c,s)=>'https://covers.openlibrary.org/b/id/'+c+'-'+s+'.jpg';
 let OLC=null,OLT=null;
-async function olSearch(q){
-  if(OLC)OLC.abort();OLC=new AbortController();
+/* bg: busca em segundo plano (páginas que faltam), com controle próprio pra não cancelar a busca que a pessoa está fazendo */
+async function olSearch(q,bg){
+  let ctl;if(bg)ctl=new AbortController();else{if(OLC)OLC.abort();ctl=OLC=new AbortController()}
+  let late=false;const tm=setTimeout(()=>{late=true;ctl.abort()},15000);
   const u='https://openlibrary.org/search.json?q='+encodeURIComponent(q.slice(0,120))+'&fields=title,author_name,cover_i,number_of_pages_median,first_publish_year,subject&limit=8';
-  const r=await fetch(u,{signal:OLC.signal,credentials:'omit',referrerPolicy:'no-referrer',mode:'cors'});
-  if(!r.ok)throw new Error('ol '+r.status);
-  const j=await r.json();
+  let j;
+  try{const r=await fetch(u,{signal:ctl.signal,credentials:'omit',referrerPolicy:'no-referrer',mode:'cors'});if(!r.ok)throw new Error('ol '+r.status);j=await r.json()}
+  catch(e){if(late)throw new Error('ol demorou');throw e}
+  finally{clearTimeout(tm)}
   return (Array.isArray(j&&j.docs)?j.docs:[]).map(d=>({t:str(d.title,160),a:Array.isArray(d.author_name)?str(d.author_name.slice(0,3).join(', '),120):'',c:Number.isInteger(d.cover_i)&&d.cover_i>0&&d.cover_i<1e12?d.cover_i:0,p:int(d.number_of_pages_median,1,20000,0),g:subjGenre(d.subject),y:int(d.first_publish_year,1,3000,0)})).filter(x=>x.t);
 }
 const olRow=(x,k,act)=>`<li><button type="button" class="olb" data-act="${act}" data-k="${k}">${x.c?`<span class="cv cv-s"><img src="${olCover(x.c,'S')}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>`:`<span class="cv cv-s">${fb({t:x.t,a:x.a,w:2})}</span>`}<span class="tt"><b>${esc(x.t)}</b><small>${esc([x.a,x.y||'',x.p?x.p+' páginas':''].filter(Boolean).join(' · '))}</small></span></button></li>`;
@@ -474,13 +491,13 @@ async function olCoverSearch(id){
     const R=(await olSearch(b.t+' '+(b.a||''))).filter(x=>x.c);
     if(!M||M.type!=='olc'||M.id!==id)return;
     M.ol=R;
-    $('#olg').innerHTML=R.length?R.map((x,k)=>`<li><button class="pick" data-act="olc-pick" data-k="${k}"><span class="cv cv-f"><img src="${olCover(x.c,'M')}" alt="" loading="lazy" referrerpolicy="no-referrer"></span><small>${esc([x.y||'',x.p?x.p+' p.':''].filter(Boolean).join(' · '))}</small></button></li>`).join(''):'<li class="hint">Nenhuma capa encontrada. Dá pra enviar uma foto pelo "Trocar capa".</li>';
+    $('#olg').innerHTML=R.length?R.map((x,k)=>`<li><button class="pick" data-act="olc-pick" data-k="${k}"><span class="cv cv-f"><img src="${olCover(x.c,'M')}" alt="" loading="lazy" referrerpolicy="no-referrer"></span><small>${esc([x.y||'',x.p?x.p+' p.':''].filter(Boolean).join(' · '))}</small></button></li>`).join(''):'<li class="hint">Nenhuma capa encontrada. Dá pra enviar uma foto pelo "Enviar uma capa".</li>';
   }catch(e){const g=$('#olg');if(g)g.innerHTML='<li class="hint">Sem conexão com a Open Library agora.</li>'}
 }
 function setCu(id,url){
   if(!own(B,id)||(url&&!CURE.test(url)))return;keep();
   if(B[id].c){if(url)S.custom[id].cu=url;else delete S.custom[id].cu}
-  else{const e=S.ed[id]||{t:BASE[id].t,a:BASE[id].a,w:BASE[id].w,fio:BASE[id].fio,why:BASE[id].why};if(url)e.cu=url;else delete e.cu;const b=BASE[id];if(!e.cu&&b.t===e.t&&b.a===e.a&&b.w===e.w&&b.fio===e.fio&&b.why===e.why)delete S.ed[id];else S.ed[id]=e}
+  else{const e=S.ed[id]||{t:BASE[id].t,a:BASE[id].a,w:BASE[id].w,fio:BASE[id].fio,why:BASE[id].why};if(url)e.cu=url;else delete e.cu;const b=BASE[id];if(!e.cu&&!e.g&&b.t===e.t&&b.a===e.a&&b.w===e.w&&b.fio===e.fio&&b.why===e.why)delete S.ed[id];else S.ed[id]=e}
   if(url&&own(S.cov,id)){delete S.cov[id];if(own(LC,id)){delete LC[id];storeLC()}fila({op:'del',id})}
   delete COL[id];build(S.custom,S.ed);save();
 }
@@ -504,14 +521,8 @@ function openQuote(id){
   const p=S.pg[id],pg=S.order[0]===id&&p&&p.c?p.c:'';
   modal(`<h3>Guardar um trecho</h3><p class="mute">${esc(B[id].t)}</p><form id="qf" class="form" data-id="${id}" novalidate><label class="fl"><span>Trecho</span><textarea name="tx" rows="5" maxlength="1200" placeholder="Copie aqui a frase que ficou"></textarea></label><label class="fl" style="max-width:160px"><span>Página <span class="opt">(opcional)</span></span><input name="pg" type="number" inputmode="numeric" min="1" max="20000" value="${pg}"></label><p class="err" id="qerr" role="alert"></p><div class="acts"><button class="pri" type="submit">Guardar</button><button type="button" class="ghost" data-act="book" data-id="${id}">Cancelar</button></div></form>`,{type:'quote',id});
 }
-function addQuote(id,tx,pg){keep();S.q.push({id,tx,pg,at:today()});if(S.q.length>1000)S.q=S.q.slice(-1000);save();openBook(id);toast('Trecho guardado.',true)}
+function addQuote(id,tx,pg){keep();S.q.push({id,tx,pg,at:today()});if(S.q.length>5000)S.q=S.q.slice(-5000);save();openBook(id);toast('Trecho guardado.',true)}
 function delQuote(i){const x=S.q[i];if(!x)return;keep();S.q.splice(i,1);save();toast('Trecho apagado.',true)}
-function renderQday(){
-  const el=$('#qday'),Q=S.q.filter(x=>own(B,x.id));
-  if(!Q.length){el.hidden=true;return}
-  const x=Q[hsh(today())%Q.length];el.hidden=false;
-  el.innerHTML=`<p class="eyebrow">Um trecho seu</p><blockquote class="big-q">${esc(x.tx)}</blockquote><p class="meta"><button class="lnk" data-act="book" data-id="${x.id}">${esc(B[x.id].t)}</button>${x.pg?' · p. '+x.pg:''}</p>`;
-}
 function renderQuotes(){
   const Q=S.q.map((x,i)=>[x,i]).filter(([x])=>own(B,x.id)).reverse().slice(0,30);
   $('#qts').innerHTML=`<h2 style="font-size:22px">Trechos guardados</h2>${Q.length?`<ul class="qts">${Q.map(([x,i])=>quoteHtml(x,i,true)).join('')}</ul>`:'<p class="mute">Nenhum ainda. Na ficha de qualquer livro, toque em "Guardar um trecho".</p>'}`;
@@ -530,9 +541,9 @@ function tmrStop(){
 }
 function tmrSave(id,s,c){
   UI.run=null;storeUI();clearInterval(TMI);
-  const p=S.pg[id]||{c:0,t:0},d=Math.max(0,c-p.c);
+  const p=S.pg[id]||{c:0,t:0},d=Math.max(0,(p.t?Math.min(c,p.t):c)-p.c);
   if(s>=30)S.ses.push({id,d:today(),s:Math.min(s,86400),p:d});
-  if(S.ses.length>3000)S.ses=S.ses.slice(-3000);
+  if(S.ses.length>10000)S.ses=S.ses.slice(-10000);
   if(!own(S.log,today()))S.log[today()]=S.log[today()]||0;
   setPage(id,c);
   toast(hm(s)+' de leitura'+(d?', '+plural(d,'página','páginas'):'')+'.');
@@ -546,10 +557,10 @@ const timeOn=id=>S.ses.filter(x=>x.id===id).reduce((a,x)=>a+x.s,0);
 /* ---------- Sprint 4: meta do ano e retrospectiva ---------- */
 const YR=()=>today().slice(0,4);
 function yearStats(y){
-  const books=S.done.filter(x=>x.at&&x.at.startsWith(y)),days=Object.keys(S.log).filter(k=>k.startsWith(y)).sort();
+  const books=leituras().filter(x=>x.at.startsWith(y)),days=Object.keys(S.log).filter(k=>k.startsWith(y)).sort();
   const pages=days.reduce((a,k)=>a+(S.log[k]||0),0),secs=S.ses.filter(x=>x.d.startsWith(y)).reduce((a,x)=>a+x.s,0);
   let best=0,run=0,prev=null;for(const d of days){const n=dayN(d);run=prev!==null&&n===prev+1?run+1:1;best=Math.max(best,run);prev=n}
-  const five=books.filter(x=>x.r===5).map(x=>x.id),top=books.slice().sort((a,b)=>b.r-a.r)[0];
+  const five=[...new Set(books.filter(x=>x.r===5).map(x=>x.id))],top=books.slice().sort((a,b)=>b.r-a.r)[0];
   const au={};books.forEach(x=>{const a=B[x.id].a;if(a)au[a]=(au[a]||0)+1});const ta=Object.entries(au).sort((a,b)=>b[1]-a[1])[0];
   const longest=books.map(x=>[x.id,(S.pg[x.id]||{}).t||0]).sort((a,b)=>b[1]-a[1])[0];
   return {y,books,n:books.length,pages,days:days.length,best,secs,five,top:top&&top.r?top.id:'',author:ta&&ta[1]>1?ta[0]:'',longest:longest&&longest[1]?longest:null,quotes:S.q.filter(x=>x.at.startsWith(y)).length};
@@ -557,7 +568,7 @@ function yearStats(y){
 function renderMeta(){
   const y=YR(),g=S.goal[y]||0,st=yearStats(y),el=$('#meta');
   const doy=dayN(today())-dayN(y+'-01-01')+1,exp=g?g*doy/365:0;
-  const line=!g?'Defina quantos livros quer terminar este ano.':st.n>=g?'Meta batida! '+(st.n>g?plural(st.n-g,'livro','livros')+' além.':''):st.n>=Math.floor(exp)?'No ritmo, ou à frente dele.':'Um pouco atrás do ritmo: faltam '+plural(g-st.n,'livro','livros')+'.';
+  const line=!g?'Defina quantos livros quer terminar este ano.':st.n>=g?'Meta batida!'+(st.n>g?' '+plural(st.n-g,'livro','livros')+' além.':''):st.n>=Math.floor(exp)?'No ritmo, ou à frente dele.':'Um pouco atrás do ritmo: faltam '+plural(g-st.n,'livro','livros')+'.';
   el.innerHTML=`<div class="h2row"><h2 style="font-size:22px">Meta de ${y}</h2><button class="lnk" data-act="goal">${g?'Mudar':'Definir meta'}</button></div>${g?`<div class="gbar" role="img" aria-label="${st.n} de ${g} livros"><i style="width:${Math.min(100,st.n/g*100)}%"></i>${exp<g?`<u style="left:${Math.min(100,exp/g*100)}%"></u>`:''}</div><p class="meta"><b style="color:var(--ink)">${st.n} de ${g} livros</b> · ${esc(line)}</p>`:`<p class="mute">${esc(line)}</p>`}${(()=>{const ys=retroYears();return ys.length?`<div class="acts"><button class="sec sm" data-act="retro">${ys.includes(y)?'Ver a retrospectiva de '+y:'Ver a retrospectiva de '+ys[0]}</button><button class="sec sm" data-act="retro-mes">Do mês</button></div>`:''})()}`;
 }
 function openGoal(){
@@ -643,7 +654,7 @@ function reviewApply(id,on){
   const i=S.done.findIndex(x=>x.id===id);
   if(on&&i<0){
     const old=ONB.removed&&ONB.removed[id],v=ONB.dates.get(id)||'';
-    S.done.push(old?Object.assign({},old,{at:okAt(v)?v:old.at||''}):{id,r:0,at:okAt(v)?v:''});
+    const rec=old?Object.assign({},old,{at:okAt(v)?v:old.at||''}):{id,r:0,at:okAt(v)?v:''};if(own(S.re,id))withAnt(rec,S.re[id]);S.done.push(rec);
     S.order=S.order.filter(x=>x!==id);S.nao=S.nao.filter(x=>x!==id);delete S.re[id];delete S.paused[id];
   }else if(!on&&i>=0){(ONB.removed=ONB.removed||{})[id]=S.done[i];S.done.splice(i,1)}
   else return;
@@ -674,14 +685,7 @@ function onbMark(id,on,btn){
   if(on)o.lidos.add(id);else o.lidos.delete(id);
   if(btn){btn.setAttribute('aria-pressed',String(on));const li=btn.parentNode,ch=li.querySelector('.dchip');if(ch)ch.remove();if(on)li.insertAdjacentHTML('beforeend',onbChip(id))}
   if(o.mode==='review')reviewApply(id,on);else onbDraft();
-  const c=$('#ocnt');if(c)c.textContent=o.lidos.size+' marcados';
-}
-function onbLidosIds(o){
-  let ids=catalogIds();
-  if(o.lidos.size)ids=ids.filter(id=>o.lidos.has(id)).concat(ids.filter(id=>!o.lidos.has(id)));
-  if(!o.q&&o.mode==='review'&&o.f==='marcados')ids=ids.filter(id=>o.lidos.has(id));
-  else if(!o.q&&o.mode==='review'&&o.f==='semdata')ids=ids.filter(id=>o.lidos.has(id)&&!o.dates.get(id));
-  return ids;
+  const c=$('#ocnt');if(c)c.textContent=onbCnt(o.lidos.size);
 }
 function onbFilters(o){
   if(o.mode!=='review'||o.q||!o.lidos.size)return '';
@@ -697,18 +701,7 @@ document.addEventListener('pointerdown',e=>{DOWNBG=!!(e.target&&e.target.id==='m
 document.addEventListener('input',e=>{const t=e.target;if(M&&t&&t.closest&&t.closest('#mbody form'))M.dirty=true},true);
 const formDirty=()=>!!(M&&(M.dirty||($('#rv')&&$('#rv').value.trim())));
 
-/* ---------- v13: capas desenhadas variadas ----------
-   Cada livro sem capa ganha uma capa própria, sempre a mesma pra ele (vem do título e do autor):
-   16 paletas x 10 composições x 3 estilos de letra. */
-const GPAL=[['#0f4c5c','#f3efe3','#e9a23b'],['#cf4a2a','#fff4e6','#1d3557'],['#e9c46a','#2b2118','#c8553d'],['#2a1e3f','#f1e4d0','#e07a5f'],
-  ['#2d4a3e','#efe9dc','#d4a373'],['#1d3557','#f1faee','#e63946'],['#9c3d2e','#f6e7cb','#2f4858'],['#f2e8cf','#1f2a30','#bc4749'],
-  ['#8fd3c1','#0b2a26','#f4845f'],['#5b3758','#f9e0d9','#f3b61f'],['#3d5a80','#e0fbfc','#ee6c4d'],['#6b705c','#f5f1e6','#cb997e'],
-  ['#264653','#f4f1de','#2a9d8f'],['#b5838d','#2b1d22','#ffeedd'],['#14213d','#fca311','#e5e5e5'],['#ddbea9','#3f2e26','#6b9080']];
-const GLAY=[['sol','pb'],['ondas','pb'],['listras','pt'],['pontos','pb'],['inicial','pt'],['moldura','pc'],['horizonte','pt'],['aneis','pb'],['bloco','pt'],['tipo','pc']];
-function gen(b){
-  const h=hsh(norm(b.t||'')+'|'+norm(b.a||'')),h2=hsh(String(h)+'·');
-  return {p:GPAL[h%GPAL.length],l:GLAY[h2%GLAY.length],ty:(h>>>7)%3};
-}
+/* cor em hexadecimal para [r,g,b] (as capas desenhadas hoje saem do gênero, seção v15) */
 const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 
 /* ---------- v13: retrospectiva do mês e botão de baixar ---------- */
@@ -717,19 +710,30 @@ const pShort=p=>p.length===7?MESC[+p.slice(5,7)-1]+'/'+p.slice(0,4):p;
 const prevM=p=>{let y=+p.slice(0,4),m=+p.slice(5,7)-1;if(!m){m=12;y--}return y+'-'+String(m).padStart(2,'0')};
 function retroMonths(){
   const s=new Set();
-  S.done.forEach(x=>{if(x.at)s.add(x.at.slice(0,7))});
+  leituras().forEach(x=>s.add(x.at.slice(0,7)));
   Object.keys(S.log).forEach(k=>{if(S.log[k])s.add(k.slice(0,7))});
   S.ses.forEach(x=>s.add(x.d.slice(0,7)));
   return [...s].filter(m=>/^\d{4}-\d{2}$/.test(m)).sort().reverse();
 }
 /* números do período (ano "2026" ou mês "2026-12"), no estilo do resumo mensal dos apps de música */
+/* páginas de um livro terminado que não passaram pelo diário. Contam no mês em que ele terminou. */
+function offLog(x){
+  const tot=pagesOf(x.id);
+  if(x.old)return x.pr!==undefined?Math.min(x.pr,tot||x.pr):tot;
+  if(!S.st[x.id])return tot;
+  if(x.pr!==undefined)return Math.min(x.pr,tot||x.pr);
+  /* terminado antes da v18: desconta o que o diário registrou entre o começo e o fim */
+  const a=S.st[x.id],z=x.at?(x.at.length===10?x.at:x.at+'-31'):today();
+  let lg=0;for(const [k,v] of Object.entries(S.log))if(k>=a&&k<=z)lg+=+v||0;
+  return Math.max(0,tot-lg);
+}
 function pStats(p){
   const st=yearStats(p);let bd=null;
   /* livros terminados no período que não foram acompanhados no app (marcados como lidos): as páginas deles
      não estão no diário, então entram pelo total da edição */
-  const nt=st.books.filter(x=>!S.st[x.id]);st.logPages=st.pages;
-  st.pages+=nt.reduce((a,x)=>a+pagesOf(x.id),0);
-  st.noPages=nt.filter(x=>!pagesOf(x.id)).map(x=>x.id);
+  st.logPages=st.pages;
+  st.pages+=st.books.reduce((a,x)=>a+offLog(x),0);
+  st.noPages=[...new Set(st.books.filter(x=>!pagesOf(x.id)).map(x=>x.id))];
   for(const [k,v] of Object.entries(S.log))if(k.startsWith(p)&&v>0&&(!bd||v>bd[1]))bd=[k,v];
   const fc={},tb={};
   st.books.forEach(x=>{const f=B[x.id].fio;if(f)fc[f]=(fc[f]||0)+2});
@@ -737,24 +741,10 @@ function pStats(p){
   const tf=Object.entries(fc).sort((a,b)=>b[1]-a[1])[0],mt=Object.entries(tb).sort((a,b)=>b[1]-a[1])[0];
   st.bestDay=bd;st.fio=tf?tf[0]:'';
   st.feat=st.top||(mt?mt[0]:'')||(st.books.length?st.books[st.books.length-1].id:'');
-  if(p.length===7){const pv=yearStats(prevM(p));st.prevPages=pv.pages+pv.books.filter(x=>!S.st[x.id]).reduce((a,x)=>a+pagesOf(x.id),0);st.prevLabel=MES[+prevM(p).slice(5,7)-1].toLowerCase()}
+  if(p.length===7){const pv=yearStats(prevM(p));st.prevPages=pv.pages+pv.books.reduce((a,x)=>a+offLog(x),0);st.prevLabel=MES[+prevM(p).slice(5,7)-1].toLowerCase()}
   return st;
 }
 const canShareFiles=()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'])],'t.png',{type:'image/png'})]}))}catch(e){return false}};
-function openRetro(p){
-  const ys=retroYears(),ms=retroMonths(),mes=p==='mes'||(typeof p==='string'&&p.length===7),tm=today().slice(0,7);
-  if(mes)p=ms.includes(p)?p:ms.includes(tm)?tm:ms[0]||tm;else p=ys.includes(p)?p:ys.includes(YR())?YR():ys[0]||YR();
-  const st=pStats(p),L=mes?ms:ys,c=(v,l)=>`<div class="rc"><b>${v}</b><span>${l}</span></div>`;
-  const cmp=mes&&st.prevPages&&st.pages?Math.round((st.pages-st.prevPages)/st.prevPages*100):null;
-  const fd=st.feat?S.done.find(x=>x.id===st.feat):null;
-  modal(`<p class="eyebrow">Retrospectiva</p><div class="rmode" role="group" aria-label="Período">${[['ano','Ano'],['mes','Mês']].map(([k,l])=>`<button class="fchip" data-act="retro-m" data-v="${k}" aria-pressed="${(k==='mes')===mes}">${l}</button>`).join('')}</div>
-<h3>${mes?'Seu mês de leitura':'Seu ano de leitura'}, ${esc(pLabel(p))}</h3>${L.length>1?`<div class="rys fchips" role="group" aria-label="${mes?'Mês':'Ano'}">${L.map(v=>`<button class="fchip" data-act="retro-y" data-y="${v}" aria-pressed="${v===p}">${pShort(v)}</button>`).join('')}</div>`:''}
-<div class="rgrid">${c(st.n,st.n===1?'livro terminado':'livros terminados')}${st.pages?c(st.pages,'páginas lidas'):''}${st.days?c(st.days,st.days===1?'dia de leitura':'dias de leitura'):''}${st.best>1?c(st.best,'dias seguidos, no máximo'):''}${st.secs?c(hm(st.secs),'cronometrados'):''}${st.quotes?c(st.quotes,st.quotes===1?'trecho guardado':'trechos guardados'):''}${st.five.length?c(st.five.length,'com cinco estrelas'):''}</div>
-${cmp!==null?`<p class="meta rcmp">${cmp>=0?'+':''}${cmp}% de páginas em relação a ${esc(st.prevLabel)}</p>`:''}${st.bestDay?`<p class="meta">Seu melhor dia: <b>${fmt(st.bestDay[0])}</b>, ${plural(st.bestDay[1],'página','páginas')}</p>`:''}${st.fio?`<p class="meta">Tema ${mes?'do mês':'do ano'}: <b>${esc(st.fio)}</b></p>`:''}
-${st.feat?`<p class="eyebrow" style="margin-top:18px">${mes?'O livro do mês':'O melhor do ano'}</p><div class="rtop">${cover(st.feat,'cv-m')}<div><b>${esc(B[st.feat].t)}</b><p class="by">${esc(B[st.feat].a)}</p><p class="mini">${fd&&fd.r?'★'.repeat(fd.r):''}</p></div></div>`:''}${st.author?`<p class="meta">Autor ${mes?'do mês':'do ano'}: <b>${esc(st.author)}</b></p>`:''}${!mes&&st.longest?`<p class="meta">Mais longo: <b>${esc(B[st.longest[0]].t)}</b>, ${st.longest[1]} páginas</p>`:''}
-${mes?`<p class="meta">Visual de ${esc(MES[+p.slice(5,7)-1].toLowerCase())}: <b>${esc(temaDoMes(p).n)}</b></p>`:''}<img id="rprev" class="rprev" alt="Prévia da imagem da retrospectiva"><div class="acts"><button class="pri" data-act="retro-dl">Baixar imagem</button>${canShareFiles()?'<button class="sec" data-act="retro-share">Compartilhar</button>':''}<button class="ghost" data-act="close">Fechar</button></div>${st.noPages.length?`<p class="hint" style="margin-top:12px">${plural(st.noPages.length,'livro','livros')} ${mes?'do mês':'do ano'} sem número de páginas, então as páginas deles não entram na conta. <button class="lnk" data-act="retro-pages">Buscar na Open Library</button> ou ponha na ficha de cada um.</p>`:''}${S.done.some(x=>!x.at)?'<p class="hint" style="margin-top:12px">Livros lidos sem data não entram aqui. Dá pra pôr a data na ficha de cada um ou em Estante, “Marcar o que já li”.</p>':''}`,{type:'retro',y:p});
-  retroBlob().then(b=>{const im=$('#rprev');if(im&&b&&M&&M.y===p)im.src=URL.createObjectURL(b)});
-}
 async function retroBlob(){
   try{await document.fonts.ready}catch(e){}
   const blob=await new Promise(r=>retroCanvas().toBlob(r,'image/png'));
@@ -776,12 +766,13 @@ async function retroShare(){
 /* busca o número de páginas dos livros do período que não têm (só título e autor saem do aparelho) */
 async function retroPages(){
   const p=M&&M.type==='retro'&&M.y;if(!p)return;
-  const ids=pStats(p).noPages;let n=0;keep();toast('Procurando as páginas na Open Library...');
+  const ids=pStats(p).noPages,got={};toast('Procurando as páginas na Open Library...');
   for(const id of ids){
-    try{const R=await olSearch(B[id].t+' '+(B[id].a||''));const x=R.find(r=>r.p>0);if(x&&own(B,id)){S.pg[id]={c:x.p,t:x.p};n++}}
+    try{const R=await olSearch(B[id].t+' '+(B[id].a||''),true);const x=R.find(r=>r.p>0);if(x)got[id]=x.p}
     catch(e){if(e&&e.name==='AbortError')continue;break}
   }
-  if(n)save();
+  const ok=Object.keys(got).filter(id=>own(B,id)&&!pagesOf(id)),n=ok.length;
+  if(n){keep();for(const id of ok)S.pg[id]={c:S.order.includes(id)?0:got[id],t:got[id]};save()}
   toast(n?'Achei as páginas de '+plural(n,'livro','livros')+'.':'Não achei as páginas desses livros na Open Library.',!!n);
   if(M&&M.type==='retro'&&M.y===p)openRetro(p);
 }
@@ -796,8 +787,7 @@ document.addEventListener('change',e=>{
 
 /* ---------- v14: a trilha nunca se perde ----------
    1) Antes de trocar o que está neste aparelho pelo que veio da nuvem (ou juntar os dois), guarda uma cópia aqui.
-   2) Na primeira sincronização de um aparelho que já tem trilha, se a nuvem também tiver, pergunta qual manter.
-   3) Uma capa recusada pelo servidor não trava mais a sincronização da trilha. */
+   2) Uma capa recusada pelo servidor não trava mais a sincronização da trilha. */
 const CKEY='trilha-copias-v1';
 const hasContent=st=>!!(st&&((Array.isArray(st.done)&&st.done.length)||(st.setup&&Array.isArray(st.order)&&st.order.length)||(st.log&&Object.keys(st.log).length)));
 const resumoEst=st=>{const f=fix(st);return plural(f.done.length,'lido','lidos')+', '+plural(f.order.length,'na trilha','na trilha')+(Object.keys(f.log).length?', '+plural(Object.keys(f.log).length,'dia no diário','dias no diário'):'')};
@@ -812,20 +802,7 @@ function guardaCopia(motivo){
 function restauraCopia(i){
   const c=copias()[i];if(!c)return;
   keep();guardaCopia('antes de restaurar uma cópia');
-  S=fix(c.s);S.setup=true;quiet();UNDO=null;render();closeM();toast('Cópia restaurada. Ela vai pra nuvem na próxima sincronização.');
-}
-function askKeep(rem){
-  const quando=rem.ts?new Date(rem.ts).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'';
-  modal(`<p class="eyebrow">Sincronização</p><h3>Qual trilha você quer manter?</h3><p class="mute">Sua conta já tem uma trilha salva na nuvem, e este aparelho também tem uma. Escolha qual vale; a outra fica guardada como cópia neste aparelho (em Conta e backup).</p>
-<div class="keepc"><div><b>Na nuvem</b><span>${esc(resumoEst(rem.estado))}</span>${quando?`<small>salva em ${esc(quando)}</small>`:''}</div><button class="pri" data-act="keep-nuvem">Usar a da nuvem</button></div>
-<div class="keepc"><div><b>Neste aparelho</b><span>${esc(resumoEst(S))}</span></div><button class="sec" data-act="keep-aqui">Manter a deste aparelho</button></div>`,{type:'keep',rem});
-}
-async function keepChoice(a){
-  const rem=M&&M.type==='keep'&&M.rem;if(!rem)return;closeM();
-  if(a==='keep-nuvem'){guardaCopia('trilha deste aparelho, trocada pela da nuvem');adopt(rem.estado,rem.ts);LAST=rem.ts;toast('Pronto: você está com a trilha da nuvem.')}
-  else{S.ts=Math.max(Date.now(),rem.ts+1);S.touched=true;store();
-    try{const r=await Nuvem.push(snap(),S.ts);if(r.newer){toast('A nuvem mudou enquanto você escolhia. Tente de novo.');return}markSynced();toast('Pronto: a trilha deste aparelho foi pra nuvem.')}
-    catch(e){syncErr(e,true)}}
+  trocaS(fix(c.s));S.setup=true;quiet();UNDO=null;render();closeM();toast('Cópia restaurada. Ela vai pra nuvem na próxima sincronização.');
 }
 /* mensagem de erro com o motivo que o servidor deu (ajuda a achar a causa) */
 function syncErr(e,manual){
@@ -865,7 +842,6 @@ const bgv=(p,dir)=>`<defs><linearGradient id="g" x1="0" y1="0" x2="${dir?1:0}" y
 function stars(r,n,col,y0,y1,op){let s='';for(let i=0;i<n;i++)s+=`<circle cx="${f1(rr(r,4,196))}" cy="${f1(rr(r,y0,y1))}" r="${f1(rr(r,.4,1.4))}" fill="${col}" opacity="${f1(rr(r,op||.4,1))}"/>`;return s}
 function branch(r,x,y,a,len,w,d,out){if(d===0||len<4)return;const x2=x+Math.cos(a)*len,y2=y+Math.sin(a)*len;out.push(`<path d="M${f1(x)} ${f1(y)}L${f1(x2)} ${f1(y2)}" stroke-width="${f1(w)}"/>`);const n=ri(r,2,3);for(let i=0;i<n;i++)branch(r,x2,y2,a+rr(r,-.75,.75),len*rr(r,.58,.78),w*.62,d-1,out)}
 function tentacle(x,y,h,w,c,sway){return `<path d="M${f1(x-w)} ${f1(y)} C ${f1(x-w+sway)} ${f1(y-h*.4)}, ${f1(x-sway)} ${f1(y-h*.7)}, ${f1(x+sway*.6)} ${f1(y-h)} C ${f1(x-sway*.2+w*.3)} ${f1(y-h*.7)}, ${f1(x+w+sway*.5)} ${f1(y-h*.4)}, ${f1(x+w)} ${f1(y)} Z" fill="${c}"/>`}
-const heart=(x,y,s,c,o)=>`<path transform="translate(${f1(x)} ${f1(y)}) scale(${f1(s)})" d="M0 3 C -6 -3,-12 3,0 12 C 12 3,6 -3,0 3Z" fill="${c}" opacity="${o||1}"/>`;
 const leaf=(x,y,s,a,c,o)=>`<path transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(a)}) scale(${f1(s)})" d="M0 0 C 6 -6, 14 -4, 18 0 C 14 4, 6 6, 0 0Z" fill="${c}" opacity="${o||1}"/>`;
 const TPL={
   t:[
@@ -1053,7 +1029,7 @@ const coverPal=b=>coverPick(b).pal;
    o número da sua edição (Agora, "Quantas páginas tem sua edição?", ou a ficha) sempre vale mais. */
 const PAG={semideuses:368,enquanto:304,mentindo:384,orlando:256,it:1104,crematorio:256,princesa:208,meianoite:308,morisaki:160,sombra:288,quinze:208,daisy:360,malibu:352,doismorrem:392,lugares:336,vermelho:400,noitesbrancas:96,giz:272,vilarejo:96,bruxa:208,amorobvio:336,ladykillers:304,ondas:256,farol:240,quarto:200,estrangeiro:128,castelo:176,ivan:96,lanterna:224,subsolo:152,colina:240,metamorfose:104,veronika:224,tabacaria:64,dorian:256,tristeza:128,cmbyn:288,gatsby:208,ove:368,cafe:208,bras:240,capitaes:280,apanhador:256,less:288,quartovista:272,dalloway:224,mulher:96,frank:304,charing:112,veneza:128,medicina:304,cartas:864,anna:816,encontre:304,respiracao:224,arantes:192,descanso:288,estrela:88,estrada:240,someone:304,sunburn:320,ripley:304,parafuso:176,arquitetura:432,malnosso:352,teto:160,sangue:432,vidas:176,cortico:256,engenho:208,processo:288,maurice:272,intermitencias:208,vestigios:272,redoma:288,ariel:224,moscas:240,addie:512,cemanos:448,orgulho:424,giovanni:208,espiritos:480,irmaos:200,amiga:336,anne:352,anos:440,arturo:448,morro:416,saboroso:192,leveza:320,estepe:256,falencia:384,aia:368,albergue:300,pachinko:528,rosa:592,noite:704,aguaviva:96,karamazov:1008,sertao:560,adriano:336,ulysses:1112,ruina:352,grimorio:448,cegueira:312,admiravel:312,laranja:224,casmurro:256,klara:304,algernon:288,chiang:368,sidarta:176,sofia:560,btk:304,sexta13:400,maldicaomar:304,soltormenta:336,corcaiu:240,sussurros:256,dunwich:240,cthulhu:208,antigos:400,exteriores:400,servicais:400,favlove:288,doyle:256,poe:272,cabomedo:224,parada:320,ficaentre:368,anticristo:144,contosclarice:656,cronicas:760};
 /* páginas de um livro: a sua edição, senão o número do livro adicionado, senão o do catálogo */
-const pagesOf=id=>(S.pg[id]&&S.pg[id].t)||(B[id]&&(+B[id].p||PAG[id]))||0;
+const pagesOf=id=>(S.pg[id]&&S.pg[id].t)||(B[id]&&(+B[id].pp||PAG[id]))||0;
 
 /* ---------- v15: nada se perde ----------
    1) Livros lidos se juntam pela união dos dois lados: um aparelho nunca apaga o que o outro marcou.
@@ -1061,7 +1037,7 @@ const pagesOf=id=>(S.pg[id]&&S.pg[id].t)||(B[id]&&(+B[id].p||PAG[id]))||0;
    2) Uma data, nota ou número de páginas preenchido nunca é trocado por um vazio na junção.
    3) Versão antiga do app não grava por cima de dados de uma versão mais nova: ela recarrega.
    4) Campos que esta versão não conhece (de versões futuras) são guardados e devolvidos intactos. */
-const APPV=16;
+const APPV=20;
 var PREV=null,PREVO=null;
 const doneSig=x=>(x.r||0)+'|'+(x.at||'');
 function trackDone(){
@@ -1079,17 +1055,17 @@ function mergeDone(nw,od){
     if(!x||typeof x.id!=='string')continue;
     const y=by.get(x.id);if(!y){by.set(x.id,{...x});continue}
     const a=(+x.m||0)>(+y.m||0)?x:y,b=a===x?y:x,z={...b,...a};
-    if(!z.at&&b.at)z.at=b.at;if(!z.r&&b.r)z.r=b.r;z.m=Math.max(+x.m||0,+y.m||0);by.set(x.id,z);
+    if(!z.at&&b.at)z.at=b.at;if(!z.r&&b.r)z.r=b.r;z.m=Math.max(+x.m||0,+y.m||0);const an=antUne(a.ant,b.ant);if(an.length)z.ant=an;else delete z.ant;by.set(x.id,z);
   }
   nw.done=[...by.values()].filter(x=>!(rm[x.id]&&rm[x.id]>(+x.m||0)));
-  for(const k of Object.keys(rm))if(Date.now()-rm[k]>400*864e5)delete rm[k];
+  for(const k of Object.keys(rm))if(!k.startsWith('del:')&&Date.now()-rm[k]>400*864e5)delete rm[k];
   nw.rm=rm;
   const inDone=new Set(nw.done.map(x=>x.id)),has=new Set([...(nw.order||[]),...(nw.nao||[]),...(nw.gone||[])]);
   nw.order=(Array.isArray(nw.order)?nw.order:[]).filter(id=>!inDone.has(id));
   for(const id of Array.isArray(od.order)?od.order:[])if(!inDone.has(id)&&!has.has(id)){nw.order.push(id);has.add(id)}
   for(const k of ['nao','gone']){nw[k]=Array.isArray(nw[k])?nw[k]:[];for(const id of Array.isArray(od[k])?od[k]:[])if(!inDone.has(id)&&!has.has(id)){nw[k].push(id);has.add(id)}}
   for(const [k,v] of Object.entries(obj(od.pg))){const q=obj(nw.pg&&nw.pg[k]);if(!q.t&&obj(v).t){nw.pg=obj(nw.pg);nw.pg[k]={c:Math.max(+q.c||0,+obj(v).c||0),t:+obj(v).t}}}
-  for(const [k,v] of Object.entries(obj(od.custom))){const c=obj(nw.custom)[k];if(c&&!c.p&&v&&v.p)c.p=v.p}
+  for(const [k,v] of Object.entries(obj(od.custom))){const c=obj(nw.custom)[k];if(c&&!c.pp&&v&&v.pp)c.pp=v.pp}
   return nw;
 }
 const isOutdated=st=>(+obj(st).av||0)>APPV;
@@ -1117,7 +1093,7 @@ async function histRestore(id){
   let v=null;try{v=await Nuvem.historicoEstado(id)}catch(e){}
   if(!v||!v.estado){toast('Não consegui buscar essa versão.');return}
   keep();guardaCopia('antes de restaurar uma versão da nuvem');
-  const ts=S.ts;S=fix(v.estado);S.setup=true;S.ts=ts;quiet();UNDO=null;render();closeM();
+  const ts=S.ts;trocaS(fix(v.estado));S.setup=true;S.ts=ts;quiet();UNDO=null;render();closeM();
   toast('Versão restaurada. Ela vai pra nuvem agora.');schedule(300);
 }
 
@@ -1126,7 +1102,7 @@ let AUTOP=false;
 async function autoPages(){
   if(AUTOP||navigator.onLine===false)return;AUTOP=true;
   const ids=Object.keys(S.custom).filter(id=>!pagesOf(id)).slice(0,30);let n=0;
-  for(const id of ids){try{const R=await olSearch(B[id].t+' '+(B[id].a||''));const x=R.find(z=>z.p>0);if(x&&S.custom[id]&&!S.custom[id].p){S.custom[id].p=x.p;n++}}catch(e){if(!(e&&e.name==='AbortError'))break}}
+  for(const id of ids){try{const R=await olSearch(B[id].t+' '+(B[id].a||''),true);const x=R.find(z=>z.p>0);if(x&&S.custom[id]&&!S.custom[id].pp){S.custom[id].pp=x.p;n++}}catch(e){if(!(e&&e.name==='AbortError'))break}}
   if(n){build(S.custom,S.ed);save()}
 }
 
@@ -1172,27 +1148,6 @@ function retroDeco(x,T,W,H,r){
     case 'neve':for(let i=0;i<160;i++)dot(r()*W,r()*1150,r()*5+1.5,'rgba(255,255,255,.95)');x.fillStyle='#ffffff';x.beginPath();x.moveTo(0,1100);x.quadraticCurveTo(300,1000,620,1090);x.quadraticCurveTo(860,1150,W,1060);x.lineTo(W,H);x.lineTo(0,H);x.fill();x.fillStyle=T.foot;x.fillRect(0,1180,W,H);break;
   }
 }
-function retroCanvas(){
-  const p=RY(),mes=p.length===7,st=pStats(p),T=temaDoMes(p),W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
-  retroDeco(x,T,W,H,rng(hsh('deco-'+p)));
-  const serif='"Newsreader", Georgia, serif',sans='"Figtree", system-ui, sans-serif',fit=(t,n)=>t.length>n?t.slice(0,n-1)+'…':t;
-  x.fillStyle=T.sub;x.font='600 34px '+sans;x.fillText('TRILHA DE LEITURA',80,140);
-  x.fillStyle=T.ink;x.font='600 92px '+serif;
-  if(mes){x.fillText('Meu mês',80,300);x.font='600 76px '+serif;x.fillText(pLabel(p),80,392)}else{x.fillText('Meu ano',80,300);x.fillText('de leitura, '+st.y,80,400)}
-  const hrs=st.secs>=3600?[Math.round(st.secs/3600),Math.round(st.secs/3600)===1?'hora lendo':'horas lendo']:[Math.round(st.secs/60),'min lendo'];
-  const big=[[st.n,st.n===1?'livro':'livros'],[st.pages,'páginas'],[st.days,st.days===1?'dia lendo':'dias lendo'],mes?hrs:[st.best,st.best===1?'dia seguido':'dias seguidos'],[st.five.length,'com 5 estrelas'],[st.quotes,st.quotes===1?'trecho':'trechos']].filter(([v],k)=>!k||v>0).slice(0,4);
-  big.forEach(([v,l],k)=>{const cx=80+(k%2)*470,cy=620+Math.floor(k/2)*240;x.fillStyle=T.num;x.font='600 120px '+serif;x.fillText(String(v),cx,cy);x.fillStyle=T.sub;x.font='500 38px '+sans;x.fillText(l,cx,cy+56)});
-  let yy=620+Math.ceil(big.length/2)*240-40;
-  const cmp=mes&&st.prevPages&&st.pages?Math.round((st.pages-st.prevPages)/st.prevPages*100):null;
-  const lines=[];if(st.fio)lines.push(['TEMA '+(mes?'DO MÊS':'DO ANO'),st.fio]);if(cmp!==null)lines.push(['EM RELAÇÃO A '+st.prevLabel.toUpperCase(),(cmp>=0?'+':'')+cmp+'% de páginas']);if(st.bestDay)lines.push(['MELHOR DIA',fmt(st.bestDay[0])+', '+st.bestDay[1]+' páginas']);
-  if(big.length<=2&&st.books.length&&yy<840){x.fillStyle=T.sub;x.font='600 30px '+sans;x.fillText(mes?'OS LIVROS DO MÊS':'OS LIVROS DO ANO',80,yy);x.fillStyle=T.ink;x.font='500 44px '+serif;st.books.slice(0,3).forEach((b,k)=>x.fillText(fit(B[b.id].t,40),80,yy+70+k*62));yy+=70+Math.min(3,st.books.length)*62+10}
-  for(const [lab,val] of lines){if(yy>1040)break;x.fillStyle=T.sub;x.font='600 26px '+sans;x.fillText(lab,80,yy);x.fillStyle=T.ink;x.font='500 42px '+serif;x.fillText(fit(val,42),80,yy+50);yy+=96}
-  if(mes){x.fillStyle=T.sub;x.font='600 24px '+sans;x.textAlign='right';x.fillText(T.n.toUpperCase(),W-80,140);x.textAlign='left'}
-  x.fillStyle=T.fink;x.font='600 34px '+sans;
-  if(st.feat){x.fillText(mes?'O livro do mês':'O melhor do ano',80,1250);x.font='600 46px '+serif;x.fillText(fit(B[st.feat].t,38),80,1306)}
-  else{x.font='600 40px '+serif;x.fillText('Um livro de cada vez.',80,1280)}
-  return cv;
-}
 function subjGenre(a){
   const s=(Array.isArray(a)?a:[]).slice(0,40).join(' ').toLowerCase();
   if(/horror|ghost|vampire|supernatural|terror|haunted|cthulhu/.test(s))return 't';
@@ -1210,7 +1165,7 @@ setTimeout(()=>{if(Object.keys(S.custom).some(id=>!pagesOf(id)))autoPages()},500
 /* anos com algo pra mostrar na retrospectiva */
 function retroYears(){
   const s=new Set();
-  S.done.forEach(x=>{if(x.at)s.add(x.at.slice(0,4))});
+  leituras().forEach(x=>s.add(x.at.slice(0,4)));
   Object.keys(S.log).forEach(k=>{if(S.log[k])s.add(k.slice(0,4))});
   S.ses.forEach(x=>s.add(x.d.slice(0,4)));
   return [...s].filter(y=>/^\d{4}$/.test(y)).sort().reverse();
@@ -1220,9 +1175,20 @@ const RY=()=>M&&M.type==='retro'&&M.y||YR();
 /* ---------- Guardar ---------- */
 let UNDO=null;
 const keep=()=>{UNDO=JSON.stringify(S)};
-function store(){if(PREVO!==S)trackDone();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function store(){
+  if(PREVO!==S)trackDone();
+  const v=JSON.stringify(S);
+  for(let k=0;k<3;k++){
+    try{localStorage.setItem(KEY,v);return true}catch(e){}
+    /* aparelho cheio: as cópias automáticas saem primeiro, a trilha nunca */
+    const a=copias();if(!a.length)break;
+    try{if(a.length>1)localStorage.setItem(CKEY,JSON.stringify(a.slice(0,1)));else localStorage.removeItem(CKEY)}catch(e){try{localStorage.removeItem(CKEY)}catch(_){}}
+  }
+  if(Date.now()-AVISO>60000){AVISO=Date.now();setTimeout(()=>toast('O armazenamento deste aparelho está cheio e a última mudança pode não ter ficado salva aqui. Em Conta, baixe um backup.'),60)}
+  return false;
+}
 function setSync(t){$('#sync').textContent=t;const c=$('#cst');if(c)c.textContent=t}
-function quiet(){trackDone();S.av=Math.max(+S.av||0,APPV);S.ts=Date.now();S.touched=true;store();schedule()}
+function quiet(){reSolto();trackDone();S.av=Math.max(+S.av||0,APPV);S.ts=Date.now();S.touched=true;store();schedule()}
 function save(){quiet();render();refresh()}
 
 /* ---------- Ações ---------- */
@@ -1248,13 +1214,16 @@ function rate(id,r){const d=S.done.find(x=>x.id===id);if(!d)return;keep();d.r=d.
 function purge(id){
   if(!B[id]||!B[id].c)return;keep();const t=B[id].t;
   S.gone=S.gone.filter(x=>x!==id);S.order=S.order.filter(x=>x!==id);S.done=S.done.filter(x=>x.id!==id);S.nao=S.nao.filter(x=>x!==id);
+  if(own(S.cov,id))fila({op:'del',id});if(own(LC,id)){delete LC[id];storeLC()}S.rm['del:'+id]=Date.now();
   ['custom','cov','blk','paused','re','pg','st','notes'].forEach(k=>delete S[k][id]);S.q=S.q.filter(x=>x.id!==id);S.ses=S.ses.filter(x=>x.id!==id);build(S.custom,S.ed);save();toast(t+' foi apagado.',true);
 }
 function editBook(id,c,bl){
-  keep();const old=B[id],oldBl=blockOf(id),oldW=old.w;
+  keep();const old=B[id],oldBl=blockOf(id),oldW=old.w,oldP=pagesOf(id);
   if(old.c){c.b=S.custom[id].b;S.custom[id]=c}
-  else{const b=BASE[id];if(b.t===c.t&&b.a===c.a&&b.w===c.w&&b.fio===c.fio&&b.why===c.why&&!c.cu)delete S.ed[id];else{S.ed[id]={t:c.t,a:c.a,w:c.w,fio:c.fio,why:c.why};if(c.cu)S.ed[id].cu=c.cu}}
+  else{const b=BASE[id];if(b.t===c.t&&b.a===c.a&&b.w===c.w&&b.fio===c.fio&&b.why===c.why&&!c.cu&&!c.g)delete S.ed[id];else{S.ed[id]={t:c.t,a:c.a,w:c.w,fio:c.fio,why:c.why};if(c.cu)S.ed[id].cu=c.cu;if(c.g)S.ed[id].g=c.g}}
   build(S.custom,S.ed);
+  /* o número de páginas digitado vira o da sua edição */
+  if(c.pp&&c.pp!==oldP){const p=S.pg[id]||{c:0,t:0},lido=S.done.some(x=>x.id===id)&&!S.order.includes(id);S.pg[id]={c:lido?c.pp:Math.min(p.c,c.pp),t:c.pp}}
   let moved=false;
   if(S.order.includes(id)&&bl!==oldBl){setBlock(id,bl);const i=S.order.indexOf(id);if(i>=2){S.order.splice(i,1);placeIn(id,bl)}moved=true}
   const n=(moved||c.w!==oldW)&&S.order.includes(id)?rebalance(2):0;
@@ -1263,13 +1232,13 @@ function editBook(id,c,bl){
 /* páginas: o que avança entra no diário do dia */
 function setPage(id,c,t){
   keep();const p=S.pg[id]||{c:0,t:0};
-  if(t!==undefined)p.t=t;
+  if(t!==undefined){p.t=t;if(p.c>t)p.c=t}
   if(c!==undefined){c=Math.max(0,p.t?Math.min(c,p.t):c);const d=c-p.c;if(d>0)S.log[today()]=(S.log[today()]||0)+d;p.c=c;if(c>0&&!S.st[id])S.st[id]=today()}
   S.pg[id]=p;save();
   if(p.t&&p.c>=p.t&&S.order[0]===id)toast('Chegou na última página!',false,{label:'Concluir',act:'finish',id});
 }
 function readToday(){if(own(S.log,today())){toast('Hoje já está marcado.');return}keep();S.log[today()]=0;save();toast('Dia marcado no diário.',true)}
-function undo(){if(!UNDO)return;S=fix(JSON.parse(UNDO));UNDO=null;save();toast('Desfeito.')}
+function undo(){if(!UNDO)return;trocaS(fix(JSON.parse(UNDO)));UNDO=null;save();toast('Desfeito.')}
 
 /* ---------- Capas ---------- */
 const HAS=id=>own(BASE,id)&&!NOCOVER.has(id)&&!BASE[id].lib;
@@ -1322,67 +1291,15 @@ function rate4(id){/* páginas por dia neste livro */
 
 /* ---------- Desenho ---------- */
 const chips=b=>`<span class="chip w${b.w}">${W[b.w]}</span>${b.fio?`<span class="chip">${esc(b.fio)}</span>`:''}${S.order.includes(b.id)?`<span class="chip">${esc(BLN()[blockOf(b.id)]||'')}</span>`:''}`;
-function render(){renderSky();renderNow();renderToday();renderQday();renderNext();renderList();renderLib();renderDone();renderDiary();renderMeta();renderQuotes();draw()}
+function render(){renderSky();renderNow();renderToday();renderQday();renderNext();renderList();draw();renderTab(UI.tab)}
+/* biblioteca, estante e diário são desenhados quando aparecem (setTab) e, se estiverem na tela, a cada mudança */
+function renderTab(t){if(t==='biblioteca')renderLib();else if(t==='estante')renderDone();else if(t==='diario'){renderDiary();renderMeta();renderQuotes()}}
 const STOPS=[[0,'#14213d','#3b3a6b','#f4a582'],[.35,'#155a6b','#2b7f8a','#ffe3a3'],[.6,'#0f4c5c','#1d6b78','#fff1c9'],[.85,'#3b2350','#7a3f5e','#f6a26b'],[1,'#120d2b','#2e2450','#d9c7ff']];
 const mix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const x=p(a),y=p(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')};
-function renderSky(){
-  const lid=S.done.filter(inTrailDone).length,total=lid+S.order.length,pr=total?lid/total:0;
-  let i=0;while(i<STOPS.length-2&&pr>STOPS[i+1][0])i++;
-  const a=STOPS[i],z=STOPS[i+1],t=(pr-a[0])/(z[0]-a[0]||1),sk=$('#sky');
-  sk.style.setProperty('--s1',mix(a[1],z[1],t));sk.style.setProperty('--s2',mix(a[2],z[2],t));sk.style.setProperty('--glow',mix(a[3],z[3],t));
-  sk.style.setProperty('--sx',(6+88*pr)+'%');sk.style.setProperty('--sy',(86-34*Math.sin(Math.PI*pr))+'%');
-  const rated=S.done.filter(x=>x.r),avg=rated.length?(rated.reduce((s,x)=>s+x.r,0)/rated.length).toFixed(1).replace('.',','):'-';
-  $('#pbar').style.width=(pr*100)+'%';
-  $('#sub').textContent=S.order[0]?(own(S.re,S.order[0])?'Relendo agora: ':'Lendo agora: ')+B[S.order[0]].t+'.':S.done.length?'Trilha concluída.':'Sua trilha, livro a livro.';
-  $('#stats').innerHTML=`<span><b>${lid}</b>lidos da trilha</span><span><b>${S.order.length}</b>faltam</span><span><b>${avg}</b>média de estrelas</span>`;
-}
-function pagesBox(id){
-  const p=S.pg[id];
-  if(!p||!p.t)return `<div class="pg"><b style="font-size:15px">Quantas páginas tem sua edição?</b><p class="hint" style="margin:2px 0 0">Com isso eu mostro quanto falta e quando você termina no seu ritmo.</p><form class="inl" id="pgtot" data-id="${id}"><input class="num" name="t" type="number" inputmode="numeric" min="1" max="20000" placeholder="ex.: 184" value="${pagesOf(id)||''}" aria-label="Total de páginas"><button class="sec sm" style="background:var(--card)">Salvar</button></form></div>`;
-  const pct=Math.round(p.c/p.t*100),r=rate4(id),left=p.t-p.c;
-  const pc=pace(id),rn=running();
-  const eta=(p.c>=p.t?'Última página!':r>0?'No seu ritmo, termina em '+plural(Math.max(1,Math.ceil(left/r)),'dia','dias'):'Faltam '+plural(left,'página','páginas'))+(pc&&left>0?' · cerca de '+hm(left/pc*3600)+' de leitura':'');
-  const tmr=rn?`<div class="tmr"><span class="live" aria-hidden="true"></span><b id="tmrv" role="timer">${mmss((Date.now()-rn.t0)/1000)}</b><span class="lbl">${rn.id===id?'lendo agora':'lendo '+esc(B[rn.id].t)}</span><button class="pri sm" data-act="tmr-stop">Parei</button></div>`:'';
-  return `<div class="pg"><div class="pgbar"><i style="width:${pct}%"></i></div><div class="pgrow"><span><b>pág. ${p.c}</b> de ${p.t} · ${pct}%</span><span class="eta">${esc(eta)}</span></div><div class="pgacts"><button class="sec sm" data-act="pg-step" data-id="${id}" data-d="10">+10</button><button class="sec sm" data-act="pg-step" data-id="${id}" data-d="25">+25</button><button class="sec sm" data-act="pg-set" data-id="${id}">Estou na página…</button>${rn?'':`<button class="sec sm" data-act="tmr-start" data-id="${id}">Cronômetro</button>`}</div>${tmr}</div>`;
-}
-function renderNow(){
-  const cur=S.order[0];
-  if(!cur){const fim=S.done.some(inTrailDone);$('#now').innerHTML=`<p class="eyebrow">${fim?'Fim da trilha':'Trilha vazia'}</p><h2 class="big">${fim?'Você leu tudo.':'Nada pra ler ainda.'}</h2><p class="why">${fim?'Escolha os próximos na biblioteca ou monte uma trilha nova.':'Monte uma trilha com os livros que você quer ler, ou adicione um livro.'}</p><div class="acts"><button class="pri" data-act="reset">Montar trilha</button><button class="sec" data-act="add">Adicionar livro</button></div>`;return}
-  const b=B[cur],started=S.st[cur]?'Lendo desde '+fmt(S.st[cur]):'Lendo agora';
-  $('#now').innerHTML=`<div class="nowg"><button class="cvb" data-act="book" data-id="${cur}" aria-label="Detalhes de ${esc(b.t)}">${cover(cur,'cv-l')}</button><div><p class="eyebrow">${esc(started)}</p><h2 class="big">${esc(b.t)}</h2><p class="by">${esc(b.a)}</p></div></div><div class="chips">${chips(b)}</div>${pagesBox(cur)}<div class="acts"><button class="pri" data-act="finish" data-id="${cur}">Concluí este livro</button>${S.order.length>1?`<button class="sec" data-act="pause" data-id="${cur}">Pausar</button>`:''}</div>`;
-}
-function renderToday(){
-  const s=streaks(),t=S.log[today()],has=own(S.log,today());
-  const line=has?(t?`Hoje: ${plural(t,'página','páginas')}`:'Hoje: dia de leitura marcado'):'Ainda não leu hoje';
-  $('#today').innerHTML=`<div class="t"><span class="flame" aria-hidden="true">${s.cur}</span><div><b>${esc(line)}</b><small>${s.cur?plural(s.cur,'dia seguido','dias seguidos')+' lendo':'Leia um pouco pra começar uma sequência'}${s.best>s.cur?' · recorde: '+s.best:''}</small></div></div>${has?'<button class="ghost" data-act="tab" data-t="diario">Ver diário</button>':'<button class="sec sm" data-act="li-hoje">Li hoje</button>'}`;
-}
-function renderNext(){
-  const n=S.order[1],el=$('#next');
-  if(!n){el.hidden=true;return}
-  el.hidden=false;
-  const b=B[n],c=B[S.order[0]],f=fat(doneIds().concat([c.id]));
-  const fit=b.w<=cap(f)?`Depois de um livro ${W[c.w]}, um ${W[b.w]} mantém o ritmo.`:`Esse é pesado pro ritmo atual. Se quiser, troque por algo mais leve.`;
-  el.innerHTML=`<div class="nxg"><button class="cvb" data-act="book" data-id="${n}" aria-label="Detalhes de ${esc(b.t)}">${cover(n,'cv-m')}</button><div><p class="eyebrow">Próximo</p><h3>${esc(b.t)}</h3><p class="by">${esc(b.a)}</p></div></div><div class="chips">${chips(b)}</div><p class="why">${esc(fit)}</p><div class="acts"><button class="sec" data-act="swap">Trocar o próximo</button></div>`;
-}
 const wsmall=(id,extra)=>`<small><i class="dot w${B[id].w}"></i>${W[B[id].w]}${B[id].a?' · '+esc(B[id].a):''}${extra||''}</small>`;
-function rowHtml(id,i){
-  const tag=i===0?'<span class="tag">lendo</span>':i===1?'<span class="tag nx">próximo</span>':isPaused(id)?'<span class="tag ps">já começou</span>':'';
-  return `<li class="it${i===0?' cur':''}"><button class="row" data-act="book" data-id="${id}"><span class="n">${i+1}</span>${cover(id,'cv-s')}<span class="tt"><b>${esc(B[id].t)}</b>${wsmall(id)}</span>${tag}</button></li>`;
-}
 const OPENB=new Set();let OPENINIT=false;
-function renderList(){
-  const q=norm($('#q').value);$('#tcnt').textContent=plural(S.order.length,'livro','livros')+' pela frente'+(S.gone.length?' · '+S.gone.length+' fora':'');
-  if(q){
-    const hits=S.order.map((id,i)=>[id,i]).filter(([id])=>norm(B[id].t+' '+B[id].a).includes(q));
-    $('#list').innerHTML=hits.length?`<ol class="list flat">${hits.map(([id,i])=>rowHtml(id,i)).join('')}</ol>`:'<p class="mute">Nada encontrado na trilha.</p>';return;
-  }
-  const groups=[];S.order.forEach((id,i)=>{const bl=blockOf(id),g=groups[groups.length-1];if(g&&g.b===bl)g.items.push([id,i]);else groups.push({b:bl,items:[[id,i]]})});
-  if(!OPENINIT&&groups.length){OPENB.add(groups[0].b+':0');OPENINIT=true}
-  $('#list').innerHTML=groups.map((g,k)=>{const key=g.b+':'+k,cur=g.items.some(([,i])=>i===0),dn=S.done.filter(x=>inTrailDone(x)&&blockOf(x.id)===g.b).length;
-    return `<details class="blk${cur?' cur':''}" data-k="${key}"${OPENB.has(key)?' open':''}><summary><span class="stack">${g.items.slice(0,3).map(([id])=>cover(id,'cv-xs')).join('')}</span><span class="bt"><b>${esc(BLN()[g.b]||'')}</b><small>${plural(g.items.length,'livro','livros')}${dn?' · '+dn+' lidos':''}${cur?' · você está aqui':''}</small></span><span class="chev" aria-hidden="true"></span></summary><ol class="list">${g.items.map(([id,i])=>rowHtml(id,i)).join('')}</ol></details>`}).join('')||'<div class="empty"><p>A trilha está vazia.</p><button class="pri" data-act="reset">Montar trilha</button></div>';
-}
 function shelfList(){
-  const L=S.done.slice().reverse();
+  const L=shelf().reverse();
   if(UI.sort==='nota')L.sort((a,b)=>b.r-a.r);
   else if(UI.sort!=='tit')L.sort((a,b)=>(b.at||'').localeCompare(a.at||''));
   else if(UI.sort==='tit')L.sort((a,b)=>B[a.id].t.localeCompare(B[b.id].t,'pt'));
@@ -1390,7 +1307,7 @@ function shelfList(){
 }
 const hsh=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
 function renderDone(){
-  {const nd=S.done.filter(x=>!x.at).length;$('#donen').innerHTML=esc(plural(S.done.length,'livro lido','livros lidos')+(S.done.filter(x=>x.r).length?' · '+S.done.filter(x=>x.r).length+' com nota':''))+(nd?' · <button class="lnk" data-act="datar">'+nd+' sem data</button>':'')}
+  {const nd=S.done.filter(x=>!x.at).length;$('#donen').innerHTML=nd?'<button class="lnk" data-act="datar">'+plural(nd,'livro','livros')+' sem data: pôr o mês</button>':''}
   $$('.segc button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===UI.view)));
   $('#sort').value=UI.sort;
   const L=shelfList(),el=$('#done');
@@ -1407,7 +1324,7 @@ function renderDone(){
 function renderDiary(){
   const s=streaks(),now=new Date(),ym=today().slice(0,7),yr=today().slice(0,4);
   const month=Object.entries(S.log).filter(([k])=>k.startsWith(ym)).reduce((a,[,v])=>a+v,0);
-  const yearBooks=S.done.filter(x=>x.at.startsWith(yr)).length,days=Object.keys(S.log).length;
+  const yearBooks=leituras().filter(x=>x.at.startsWith(yr)).length,days=Object.keys(S.log).length;
   $('#kpis').innerHTML=[[s.cur,'dias seguidos'],[s.best,'maior sequência'],[month,'páginas este mês'],[yearBooks,'livros em '+yr]].map(([v,l])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('');
   /* mapa de calor: 22 semanas até hoje */
   const end=dayN(today()),dow=now.getDay(),start=end-dow-7*21;let cells='',mons='',lastM=-1;
@@ -1423,51 +1340,21 @@ function renderDiary(){
   const h=$('#heat');h.scrollLeft=h.scrollWidth;
   $('#hmcap').textContent=days?plural(days,'dia lido','dias lidos')+' no total':'Marque um dia ou atualize as páginas';
   /* retrato do leitor */
-  const D=S.done.map(x=>B[x.id]),cnt=(f)=>{const m={};D.forEach(b=>{const k=f(b);m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+  const SH=shelf(),D=SH.map(x=>B[x.id]),cnt=(f)=>{const m={};D.forEach(b=>{const k=f(b);m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
   const fios=cnt(b=>b.fio).filter(([f])=>f).slice(0,6),max=fios.length?fios[0][1]:1,authors=cnt(b=>b.a).filter(([a,n])=>a&&n>1).slice(0,4);
-  const five=S.done.filter(x=>x.r===5).map(x=>x.id),pages=Object.values(S.log).reduce((a,v)=>a+v,0);
-  $('#retro').innerHTML=`<h2 style="font-size:22px">Seu jeito de ler</h2><p class="mute">${plural(S.done.length,'livro','livros')} na estante${pages?' · '+plural(pages,'página registrada','páginas registradas'):''}.</p><div class="bars">${fios.map(([f,n])=>`<div class="bar"><span>${esc(f)}</span><u style="width:${Math.max(6,n/max*100)}%"></u><em>${n}</em></div>`).join('')}</div>${authors.length?`<p class="meta" style="margin-top:14px">Autores que você mais leu: ${authors.map(([a,n])=>`<b>${esc(a)}</b> (${n})`).join(', ')}</p>`:''}${five.length?`<p class="eyebrow" style="margin-top:16px">Suas cinco estrelas</p><div class="strip">${five.map(id=>`<button class="bk" data-act="book" data-id="${id}">${cover(id,'cv-f')}<b>${esc(B[id].t)}</b></button>`).join('')}</div>`:''}`;
+  const five=SH.filter(x=>x.r===5).map(x=>x.id),pages=Object.values(S.log).reduce((a,v)=>a+v,0);
+  $('#retro').innerHTML=`<h2 style="font-size:22px">Seu jeito de ler</h2><p class="mute">${plural(SH.length,'livro','livros')} na estante${pages?' · '+plural(pages,'página registrada','páginas registradas'):''}.</p><div class="bars">${fios.map(([f,n])=>`<div class="bar"><span>${esc(f)}</span><u style="width:${Math.max(6,n/max*100)}%"></u><em>${n}</em></div>`).join('')}</div>${authors.length?`<p class="meta" style="margin-top:14px">Autores que você mais leu: ${authors.map(([a,n])=>`<b>${esc(a)}</b> (${n})`).join(', ')}</p>`:''}${five.length?`<p class="eyebrow" style="margin-top:16px">Suas cinco estrelas</p><div class="strip">${five.map(id=>`<button class="bk" data-act="book" data-id="${id}">${cover(id,'cv-f')}<b>${esc(B[id].t)}</b></button>`).join('')}</div>`:''}`;
   const N=Object.keys(S.notes).filter(id=>own(B,id));
   $('#notes').innerHTML=N.length?N.map(id=>`<li><button class="row" data-act="book" data-id="${id}">${cover(id,'cv-s')}<span class="tt"><b>${esc(B[id].t)}</b><small>${esc(S.notes[id])}</small></span></button></li>`).join(''):'<li class="mute">Nada ainda. Abra qualquer livro e escreva trechos, ideias ou o que ficou.</li>';
 }
 const fig=$('#fig'),sv=$('#tsvg');
-function draw(){
-  const Wd=fig.clientWidth,H=fig.clientHeight;if(!Wd||!H)return;
-  const past=doneIds().slice(-2),up=S.order.slice(0,Wd<520?8:12),seq=past.concat(up);
-  if(!seq.length){sv.innerHTML='';$('#tcap').textContent='';return}
-  const px=24,top=34,bot=34,x=i=>seq.length<2?Wd/2:px+i*(Wd-2*px)/(seq.length-1),y=w=>H-bot-(w/3)*(H-top-bot)*.94;
-  const pts=seq.map((id,i)=>[x(i),y(B[id].w)]);
-  let d=`M${pts[0][0]},${pts[0][1]}`;
-  for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],m=(a[0]+b[0])/2;d+=` C${m},${a[1]} ${m},${b[1]} ${b[0]},${b[1]}`}
-  const area=`${d} L${pts[pts.length-1][0]},${H-bot+4} L${pts[0][0]},${H-bot+4} Z`;
-  const ci=past.length;
-  let s=`<defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sea2);stop-opacity:.4"/><stop offset="1" style="stop-color:var(--sea2);stop-opacity:0"/></linearGradient></defs><path class="ar" d="${area}"/><path class="ln" d="${d}"/>`;
-  if(up.length){const [cx,cy]=pts[ci];s+=`<line class="bm" x1="${cx}" y1="${cy-12}" x2="${cx}" y2="${top-8}"/><text class="tl" x="${cx}" y="${top-14}" text-anchor="middle">agora</text><circle class="halo" cx="${cx}" cy="${cy}" r="9"/>`}
-  pts.forEach(([X,Y],i)=>{const id=seq[i],w=B[id].w,cls=i===ci?'pc':i<ci?'pp':'pw'+w;s+=`<circle class="${cls}" cx="${X}" cy="${Y}" r="${i===ci?9:6}"><title>${esc(B[id].t)}, ${W[w]}</title></circle><text class="tn" x="${X}" y="${H-10}" text-anchor="middle">${i<ci?'✓':i-ci+1}</text>`});
-  sv.setAttribute('viewBox',`0 0 ${Wd} ${H}`);sv.innerHTML=s;
-  const c={1:0,2:0,3:0};up.slice(1).forEach(id=>c[B[id].w]++);
-  let twin=false;for(let i=1;i<up.length;i++)if(B[up[i]].w===3&&B[up[i-1]].w===3)twin=true;
-  $('#tcap').textContent=`Ondas altas são livros densos. Nos próximos ${Math.max(0,up.length-1)}: ${c[1]} leves, ${c[2]} médios e ${c[3]} densos.${twin?' Tem dois densos seguidos: vale trocar um deles.':' Nenhum denso seguido de outro denso.'}`;
-}
 let MW=0;const ro=new ResizeObserver(()=>{draw();const w=$('main').clientWidth;if(w!==MW){MW=w;if(UI.view==='lombadas'&&UI.tab==='estante')renderDone()}});ro.observe(fig);ro.observe($('main'));
 
 /* ---------- Abas ---------- */
 const TABS=['agora','trilha','biblioteca','estante','diario'];
-function setTab(t,scroll){
-  if(!TABS.includes(t))t='agora';UI.tab=t;storeUI();
-  TABS.forEach(k=>{$('#t-'+k).hidden=k!==t});
-  $$('.tabs button').forEach(b=>{if(b.dataset.t===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  $('#sky').classList.toggle('compact',t!=='agora');
-  $('#h1').textContent=t==='agora'?(doneIds().includes('ondas')||S.order[0]==='ondas'?'De As Ondas em diante':'Sua trilha de leitura'):{trilha:'A trilha',biblioteca:'Biblioteca',estante:'Já lidos',diario:'Diário de bordo'}[t];
-  $('#fab').hidden=t==='agora'||t==='diario';
-  try{history.replaceState(null,'','#'+t)}catch(e){}
-  if(scroll!==false)window.scrollTo({top:0});
-  if(t==='agora')draw();if(t==='estante')renderDone();if(t==='biblioteca')renderLib();
-}
 
 /* ---------- Janelas ---------- */
 let M=null,tt=null,CVT=null,NT=null;
-function modal(h,ctx){M=ctx||null;$('#mbody').classList.toggle('tall',!!(ctx&&ctx.tall));$('#mbody').innerHTML=h;$('#m').hidden=false;const f=ctx&&ctx.type==='onb'?null:$('#mbody').querySelector('input:not([type=radio]):not([type=file]),button');if(f)f.focus({preventScroll:true})}
 function closeM(){const wasNote=M&&M.type==='book';$('#m').hidden=true;M=null;if(wasNote)render();if(typeof RELOAD!=='undefined'&&RELOAD)location.reload()}
 function refresh(){if(M&&M.type==='book'){if(own(B,M.id))openBook(M.id);else closeM()}}
 function toast(msg,canUndo,act){const t=$('#toast');t.innerHTML=`<span>${esc(msg)}</span>${act?`<button data-act="${esc(act.act)}" data-id="${esc(act.id)}">${esc(act.label)}</button>`:''}${canUndo?'<button data-act="undo">Desfazer</button>':''}`;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{t.hidden=true},6500)}
@@ -1482,25 +1369,17 @@ function starRow(id,r,cls){return `<span class="stars ${cls||''}">${[1,2,3,4,5].
 /* ---------- Biblioteca ---------- */
 const LF=[['todos','Todos'],['trilha','Na trilha'],['lidos','Lidos'],['quero','Fora da trilha'],['nao','Não vou ler']];
 const lfOf=s=>s==='lido'?'lidos':s==='nao'?'nao':s==='lib'?'quero':'trilha';
-function renderLib(){
-  const q=norm($('#lq').value),f=LF.some(x=>x[0]===UI.lf)?UI.lf:'todos',all=Object.keys(B),st={};
-  all.forEach(id=>{st[id]=status(id)});
-  const cnt={todos:all.length,trilha:0,quero:0,lidos:0,nao:0};all.forEach(id=>cnt[lfOf(st[id])]++);
-  $('#lfc').innerHTML=LF.map(([k,l])=>`<button class="fchip" data-act="lf" data-v="${k}" aria-pressed="${k===f}">${l} <span>${cnt[k]}</span></button>`).join('');
-  const L=all.filter(id=>(f==='todos'||lfOf(st[id])===f)&&(!q||norm(B[id].t+' '+B[id].a).includes(q))).sort((a,b)=>B[a].t.localeCompare(B[b].t,'pt'));
-  $('#libn').textContent=plural(all.length,'livro','livros')+' na biblioteca';
-  $('#lib').innerHTML=L.length?`<ol class="list flat">${L.map(id=>`<li class="it"><button class="row" data-act="book" data-id="${id}">${cover(id,'cv-s')}<span class="tt"><b>${esc(B[id].t)}</b>${wsmall(id)}</span>${st[id]==='lib'?'':`<span class="tag st-${st[id]}">${STL[st[id]]}</span>`}</button></li>`).join('')}</ol>`:`<div class="empty"><p>Nada aqui${q?' com essa busca':''}.</p><button class="sec sm" data-act="add">+ Adicionar livro</button></div>`;
-}
 
 /* ---------- Ficha do livro ---------- */
 function openBook(id){
   if(!own(B,id))return;
   const b=B[id],s=status(id),i=S.order.indexOf(id),d=S.done.find(x=>x.id===id),p=S.pg[id],re=S.re[id];
   const st={lendo:'Lendo agora',relendo:i===0?'Relendo agora':'Vai reler · número '+(i+1)+' na trilha',pausado:'Número '+(i+1)+' na trilha · já começou',trilha:i===1?'Próximo':'Número '+(i+1)+' na trilha',lido:d&&d.at?'Lido em '+fmtAtL(d.at):'Lido',nao:'Não vou ler',lib:'Na biblioteca'}[s];
-  const meta=[];if(S.st[id])meta.push('Começou em '+fmt(S.st[id]));if(!(S.pg[id]&&S.pg[id].t)&&pagesOf(id))meta.push('cerca de '+pagesOf(id)+' páginas');if(d&&d.at&&d.at.length===10&&S.st[id]&&d.at>=S.st[id])meta.push('leu em '+plural(dayN(d.at)-dayN(S.st[id])+1,'dia','dias'));if(p&&p.t)meta.push(d?p.t+' páginas':'pág. '+p.c+' de '+p.t);if(re&&re.r)meta.push('Na primeira leitura: '+'★'.repeat(re.r));{const tm=timeOn(id),pc=pace(id);if(tm)meta.push(hm(tm)+' cronometrados'+(pc?', cerca de '+Math.round(pc)+' páginas por hora':''))}
+  const meta=[];if(S.st[id])meta.push('Começou em '+fmt(S.st[id]));if(!(S.pg[id]&&S.pg[id].t)&&pagesOf(id))meta.push('cerca de '+pagesOf(id)+' páginas');if(d&&d.at&&d.at.length===10&&S.st[id]&&d.at>=S.st[id])meta.push('leu em '+plural(dayN(d.at)-dayN(S.st[id])+1,'dia','dias'));if(p&&p.t)meta.push(d?p.t+' páginas':'pág. '+p.c+' de '+p.t);if(re&&re.at)meta.push('lido antes em '+fmtAtL(re.at));if(re&&re.r)meta.push('na leitura anterior: '+'★'.repeat(re.r));if(d&&d.ant&&d.ant.length)meta.push('lido antes em '+d.ant.map(a=>fmtAtL(a.at)).join(', '));{const tm=timeOn(id),pc=pace(id);if(tm)meta.push(hm(tm)+' cronometrados'+(pc?', cerca de '+Math.round(pc)+' páginas por hora':''))}
   let acts='',extra='';
-  if(i===0){acts=`<button class="pri" data-act="finish" data-id="${id}">Concluí este livro</button><button class="sec" data-act="pg-set" data-id="${id}">Atualizar página</button>`;extra=`<button class="lnk" data-act="tolib" data-id="${id}">Tirar da trilha</button>`}
-  else if(i>0){acts=`<button class="pri" data-act="read-now" data-id="${id}">Ler agora</button>${i>1?`<button class="sec" data-act="choose" data-id="${id}">Ler a seguir</button>`:''}<button class="sec" data-act="mark" data-id="${id}">Já li</button>`;extra=`<button class="lnk" data-act="tolib" data-id="${id}">Tirar da trilha</button><button class="lnk" data-act="nao" data-id="${id}">Não vou ler</button>`}
+  const desiste=`<button class="lnk" data-act="tolib" data-id="${id}">Desistir de reler</button>`;
+  if(i===0){acts=`<button class="pri" data-act="finish" data-id="${id}">Concluí este livro</button><button class="sec" data-act="pg-set" data-id="${id}">Atualizar página</button>`;extra=re?desiste:`<button class="lnk" data-act="tolib" data-id="${id}">Tirar da trilha</button>`}
+  else if(i>0){acts=`<button class="pri" data-act="read-now" data-id="${id}">Ler agora</button>${i>1?`<button class="sec" data-act="choose" data-id="${id}">Ler a seguir</button>`:''}<button class="sec" data-act="mark" data-id="${id}">Já li</button>`;extra=re?desiste:`<button class="lnk" data-act="tolib" data-id="${id}">Tirar da trilha</button><button class="lnk" data-act="nao" data-id="${id}">Não vou ler</button>`}
   else if(s==='lido'){acts=`<button class="sec" data-act="trail" data-w="next" data-id="${id}">Reler</button>`;extra=`<button class="lnk" data-act="tolib" data-id="${id}">Não li (tirar da estante)</button>`}
   else if(s==='lib'){acts=`<button class="pri" data-act="trail" data-w="fit" data-id="${id}">Pôr na trilha</button><button class="sec" data-act="trail" data-w="next" data-id="${id}">Ler a seguir</button><button class="sec" data-act="trail" data-w="now" data-id="${id}">Ler agora</button><button class="sec" data-act="mark" data-id="${id}">Já li</button>`;extra=`<button class="lnk" data-act="nao" data-id="${id}">Não vou ler</button>`}
   else if(s==='nao'){acts=`<button class="sec" data-act="tolib" data-id="${id}">Voltar a querer ler</button><button class="sec" data-act="trail" data-w="fit" data-id="${id}">Pôr na trilha</button>`}
@@ -1515,7 +1394,7 @@ function openForm(id,pre){
   const b=id?B[id]:null,cb=S.order.length?blockOf(S.order[0]):(S.bl.length?0:1),bl=id?blockOf(id):cb,w=b?b.w:2;
   const fios=FIOS.slice();if(b&&b.fio&&!fios.includes(b.fio))fios.push(b.fio);
   const cur=S.order[0]?B[S.order[0]].t:'',ini=pre==='next'?'quero':pre||'quero';
-  const stOpt=[['quero','Quero ler'],['lendo','Lendo agora'],['lido','Já li'],['guardar','Só guardar']];
+  const stOpt=[['quero','Quero ler'],['lendo','Lendo'],['lido','Já li'],['guardar','Guardar']];
   modal(`<h3>${b?'Editar livro':'Adicionar um livro'}</h3>
 <form id="bf" class="form" novalidate autocomplete="off">
 <div class="fgrid"><div>
@@ -1553,7 +1432,7 @@ function formPreview(){
 function addBook(c,st,pos,bl,file,r,pages,at){
   keep();
   const id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  c.b=bl;S.custom[id]=c;build(S.custom,S.ed);if(pages)S.pg[id]={c:0,t:pages};
+  c.b=bl;S.custom[id]=c;build(S.custom,S.ed);{const tot=c.pp||pages;if(tot)S.pg[id]={c:st==='lido'?tot:0,t:tot}}
   let msg='';
   if(st==='quero'){
     if(pos==='next'&&S.order.length){S.order.splice(1,0,id);setBlock(id,blockOf(S.order[0]));rebalance(2)}
@@ -1571,7 +1450,7 @@ function submitBook(f){
   if(!t){err.textContent='Escreva o título.';g('t').focus();return}
   const id=M&&M.id;
   if(!id&&!a){err.textContent='Escreva o autor.';g('a').focus();return}
-  if(!id){const dup=Object.keys(B).find(k=>norm(B[k].t)===norm(t));if(dup){err.textContent=`${B[dup].t} já está na biblioteca (${STL[status(dup)].toLowerCase()}).`;return}}
+  {const dup=Object.keys(B).find(k=>k!==id&&norm(B[k].t)===norm(t));if(dup){err.textContent=`${B[dup].t} já está na biblioteca (${STL[status(dup)].toLowerCase()}).`;g('t').focus();return}}
   const wv=f.querySelector('[name=w]:checked');
   const pp=int(g('pp')&&g('pp').value,0,20000,0);
   if(!pp){err.textContent='Diga quantas páginas ele tem (pode ser aproximado).';g('pp').focus();return}
@@ -1593,7 +1472,7 @@ function openSwap(){
 
 /* ---------- Eventos ---------- */
 document.addEventListener('click',e=>{
-  if(e.target.id==='m'){if(!DOWNBG||onbLocked()||(M&&M.type==='keep'))return;if(formDirty()){toast('Pra sair sem salvar, toque em Cancelar.');return}closeM();return}
+  if(e.target.id==='m'){if(!DOWNBG||onbLocked())return;if(formDirty()){toast('Pra sair sem salvar, toque em Cancelar.');return}closeM();return}
   const el=e.target.closest('[data-act]');if(!el)return;
   const a=el.dataset.act,id=el.dataset.id;
   if(id!==undefined&&!own(B,id))return;
@@ -1603,6 +1482,12 @@ document.addEventListener('click',e=>{
     case 'finish':case 'mark':$('#toast').hidden=true;openRate(id);break;
     case 'pause':closeM();pause(id);break;
     case 'swap':openSwap();break;
+    case 'full':openFull();break;
+    case 'fs-go':{const i=+el.dataset.i;if(M&&M.type==='full'){if(i===M.c)openBook(M.seq[i]);else $('#fs').scrollTo({left:i*fsStep(),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}break}
+    case 'fs-open':{if(M&&M.type==='full'){const sid=M.seq[M.c];if(M.c===S.done.filter(inTrailDone).length&&S.order[0]===sid){closeM();setTab('agora')}else openBook(sid)}break}
+    case 'tema':setTema(el.dataset.v);break;
+    case 'onb-ol':onbOlPick(+el.dataset.k);break;
+    case 'onb-man':if(ONB){ONB.man=!ONB.man;onbRender();const f=$('#onbadd');if(f)f.elements.namedItem('t').focus()}break;
     case 'choose':case 'pick':closeM();choose(id);break;
     case 'read-now':closeM();readNow(id);setTab('agora');break;
     case 'rate':rate(id,+el.dataset.r);break;
@@ -1631,7 +1516,6 @@ document.addEventListener('click',e=>{
     case 'copia':restauraCopia(+el.dataset.i);break;
     case 'hist':openHist();break;
     case 'hist-rest':histRestore(el.dataset.i);break;
-    case 'keep-nuvem':case 'keep-aqui':keepChoice(a);break;
     case 'sync-agora':syncNow(true);break;
     case 'exportar':exportar();break;
     case 'importar':{const inp=$('#bkin');inp.value='';inp.click();break}
@@ -1675,7 +1559,7 @@ document.addEventListener('submit',e=>{
   if(f.id==='tmrf'){e.preventDefault();const id=f.dataset.id,s=int(f.dataset.s,0,86400,0),p=S.pg[id]||{c:0},c=int(f.elements.namedItem('c').value,0,20000,p.c);closeM();tmrSave(id,s,c);return}
   if(f.id==='gf'){e.preventDefault();const g=int(f.elements.namedItem('g').value,1,500,0);if(!g)return;closeM();keep();S.goal[YR()]=g;save();toast('Meta de '+YR()+': '+plural(g,'livro','livros')+'.',true);return}
   if(f.id==='pgform'){e.preventDefault();const id=f.dataset.id,c=int(f.elements.namedItem('c').value,0,20000,0),t=int(f.elements.namedItem('t').value,1,20000,0);closeM();setPage(id,c,t||undefined);return}
-  if(f.id==='onbadd'){e.preventDefault();const t=f.elements.namedItem('t').value.trim().slice(0,160),a=f.elements.namedItem('a').value.trim().slice(0,120);if(!t||!ONB)return;let id=Object.keys(B).find(k=>norm(B[k].t)===norm(t));if(!id){id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);S.custom[id]={t,a,w:2,fio:'',b:1,why:''};build(S.custom,S.ed);quiet()}ONB.quero.add(id);ONB.q='';onbRender();return}
+  if(f.id==='onbadd'){e.preventDefault();const t=f.elements.namedItem('t').value.trim().slice(0,160),a=f.elements.namedItem('a').value.trim().slice(0,120);if(!t||!ONB)return;let id=Object.keys(B).find(k=>norm(B[k].t)===norm(t));if(!id){id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);S.custom[id]={t,a,w:2,fio:'',b:1,why:''};build(S.custom,S.ed);quiet();(ONB.made=ONB.made||new Set()).add(id)}ONB.quero.add(id);ONB.q='';onbRender();return}
   if(f.id!=='bf')return;e.preventDefault();submitBook(f);
 });
 document.addEventListener('change',e=>{
@@ -1689,13 +1573,384 @@ document.addEventListener('change',e=>{
 document.addEventListener('input',e=>{
   if(e.target.id==='q')renderList();
   else if(e.target.id==='lq')renderLib();
-  else if(e.target.id==='oq'&&ONB){ONB.q=e.target.value;onbRender()}
+  else if(e.target.id==='oq'&&ONB){ONB.q=e.target.value;onbRender();onbOlQ()}
   else if(e.target.closest&&e.target.closest('#bf')&&(e.target.name==='t'||e.target.name==='a')){formPreview();olForm()}
   else if(e.target.id==='mq')$('#all').innerHTML=allList(e.target.value);
   else if(e.target.id==='note'){const id=e.target.dataset.id,v=e.target.value;clearTimeout(NT);$('#nst').textContent='';NT=setTimeout(()=>{if(!own(B,id))return;if(v.trim())S.notes[id]=v.slice(0,8000);else delete S.notes[id];quiet();const n=$('#nst');if(n)n.textContent='salvo'},500)}
 });
 document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.blk')){if(d.open)OPENB.add(d.dataset.k);else OPENB.delete(d.dataset.k)}},true);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#m').hidden&&!onbLocked())closeM()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#m').hidden&&!onbLocked()){if(formDirty()){toast('Pra sair sem salvar, toque em Cancelar.');return}closeM()}});
+
+/* ---------- v19: visual B ----------
+   O céu vira uma faixa: o horizonte é a trilha, a parte clara é o que já foi lido e o sol fica onde você está.
+   Uma tela por vez com seções soltas, um botão principal por bloco, links sem sublinhado.
+   Novidades: trilha inteira (capas rolando, o livro do meio maior), aparência clara ou escura escolhida em Conta,
+   busca na Open Library ao montar a trilha e um visual de retrospectiva que sai dos gêneros que cada pessoa leu. */
+function posAt(i){return S.done.filter(inTrailDone).length+i+1}
+function wv(w){return `<i class="dot w${w}" aria-hidden="true"></i>`}
+function dLong(d){
+  if(!d)return '';if(d.length!==10)return fmtAtL(d);
+  const y=d.slice(0,4),dd=+d.slice(8,10);
+  return (dd===1?'1º':dd)+' de '+MES[+d.slice(5,7)-1].toLowerCase()+(y!==today().slice(0,4)?' de '+y:'');
+}
+function trailName(){return doneIds().includes('ondas')||S.order[0]==='ondas'?'De As Ondas em diante':'Sua trilha de leitura'}
+function avgStars(){const r=shelf().filter(x=>x.r);return r.length?(r.reduce((s,x)=>s+x.r,0)/r.length).toFixed(1).replace('.',','):''}
+
+function renderSky(){
+  const lid=S.done.filter(inTrailDone).length,total=lid+S.order.length,pr=total?lid/total:0;
+  let i=0;while(i<STOPS.length-2&&pr>STOPS[i+1][0])i++;
+  const a=STOPS[i],z=STOPS[i+1],t=(pr-a[0])/(z[0]-a[0]||1),sk=$('#sky');
+  sk.style.setProperty('--s1',mix(a[1],z[1],t));sk.style.setProperty('--s2',mix(a[2],z[2],t));sk.style.setProperty('--glow',mix(a[3],z[3],t));
+  sk.style.setProperty('--pr',pr.toFixed(4));
+  const fal=S.order.length;
+  $('#hzl').textContent=total?plural(lid,'lido','lidos'):'';
+  $('#hzr').textContent=total?(fal?fal+' pela frente':'trilha concluída'):'';
+  bandSub();
+}
+function bandSub(){
+  const t=UI.tab||'agora',el=$('#sub');if(!el)return;
+  const lid=S.done.filter(inTrailDone).length,fal=S.order.length,total=lid+fal,avg=avgStars();
+  let x='';
+  if(t==='agora')x=total?'':(S.done.length?'Trilha concluída.':'Sua trilha, livro a livro.');
+  else if(t==='trilha')x=total?plural(total,'livro','livros')+', '+(fal?fal+' pela frente.':'todos lidos.'):'Nenhum livro na trilha ainda.';
+  else if(t==='biblioteca')x=plural(Object.keys(B).length,'livro','livros')+' no total.';
+  else if(t==='estante'){const n=shelf().length;x=n?plural(n,'livro lido','livros lidos')+(avg?', média de '+avg+'.':'.'):'Nenhum livro lido ainda.'}
+  else if(t==='diario'){const s=streaks(),has=own(S.log,today());x=(s.cur?plural(s.cur,'dia seguido','dias seguidos')+'. ':'')+(has?'Hoje já foi.':'Hoje ainda não.')}
+  el.textContent=x;el.hidden=!x;
+}
+
+function setTab(t,scroll){
+  if(!TABS.includes(t))t='agora';UI.tab=t;storeUI();
+  TABS.forEach(k=>{$('#t-'+k).hidden=k!==t});
+  $$('.tabs button').forEach(b=>{if(b.dataset.t===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  $('#sky').classList.toggle('compact',t!=='agora');
+  $('#h1').textContent=t==='agora'?trailName():{trilha:'Trilha',biblioteca:'Biblioteca',estante:'Estante',diario:'Diário de bordo'}[t];
+  $('#fab').hidden=!(t==='trilha'||t==='biblioteca');
+  bandSub();
+  try{history.replaceState(null,'','#'+t)}catch(e){}
+  if(scroll!==false)window.scrollTo({top:0});
+  if(t==='agora')draw();else renderTab(t);
+}
+
+function pagesBox(id){
+  const p=S.pg[id];
+  if(!p||!p.t)return `<div class="pg"><b style="font-size:15px">Quantas páginas tem sua edição?</b><p class="hint" style="margin:2px 0 0">Com isso eu mostro quanto falta e quando você termina no seu ritmo.</p><form class="inl" id="pgtot" data-id="${id}"><input class="num" name="t" type="number" inputmode="numeric" min="1" max="20000" placeholder="ex.: 184" value="${pagesOf(id)||''}" aria-label="Total de páginas"><button class="sec sm">Salvar</button></form></div>`;
+  const pct=Math.round(p.c/p.t*100),r=rate4(id),left=p.t-p.c,pc=pace(id),rn=running();
+  const eta=(p.c>=p.t?'Última página!':r>0?'No seu ritmo, termina em '+plural(Math.max(1,Math.ceil(left/r)),'dia','dias')+'.':'Faltam '+plural(left,'página','páginas')+'.')+(pc&&left>0?' Cerca de '+hm(left/pc*3600)+' de leitura.':'');
+  const tmr=rn?`<div class="tmr"><span class="live" aria-hidden="true"></span><b id="tmrv" role="timer">${mmss((Date.now()-rn.t0)/1000)}</b><span class="lbl">${rn.id===id?'lendo agora':'lendo '+esc(B[rn.id].t)}</span><button class="pri sm" data-act="tmr-stop">Parei</button></div>`:'';
+  return `<div class="pg"><div class="pgl"><span>pág. ${p.c}</span><div class="pgbar" role="img" aria-label="${pct}% lido"><i style="width:${pct}%"></i></div><span class="pgt">de ${p.t}</span></div><p class="eta pgeta">${esc(eta)}</p><div class="pgacts"><button class="sec sm" data-act="pg-step" data-id="${id}" data-d="10">+10</button><button class="sec sm" data-act="pg-step" data-id="${id}" data-d="25">+25</button><button class="sec sm" data-act="pg-set" data-id="${id}">Estou na página…</button>${rn?'':`<button class="sec sm tmb" data-act="tmr-start" data-id="${id}" aria-label="Cronômetro" title="Cronômetro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.5l2.2 1.5M9.5 3h5"/></svg></button>`}</div>${tmr}</div>`;
+}
+
+function renderNow(){
+  const cur=S.order[0];
+  if(!cur){const fim=S.done.some(inTrailDone);$('#now').innerHTML=`<div class="nowc"><p class="eyebrow">${fim?'Fim da trilha':'Trilha vazia'}</p><h2 class="big">${fim?'Você leu tudo.':'Nada pra ler ainda.'}</h2><p class="why">${fim?'Escolha os próximos na biblioteca ou monte uma trilha nova.':'Monte uma trilha com os livros que você quer ler, ou adicione um livro.'}</p></div><div class="acts"><button class="pri" data-act="reset">Montar trilha</button><button class="sec" data-act="add">Adicionar livro</button></div>`;return}
+  const b=B[cur],st=S.st[cur]?'lendo desde '+dLong(S.st[cur]):'lendo agora';
+  $('#now').innerHTML=`<div class="nowc"><button class="cvb" data-act="book" data-id="${cur}" aria-label="Detalhes de ${esc(b.t)}">${cover(cur,'cv-l')}</button><h2 class="big">${esc(b.t)}</h2><p class="by">${b.a?esc(b.a)+', ':''}o ${posAt(0)}º da trilha</p><p class="nmeta">${wv(b.w)}${esc(W[b.w].charAt(0).toUpperCase()+W[b.w].slice(1))}, ${esc(st)}</p></div>${pagesBox(cur)}<div class="acts nowa"><button class="pri" data-act="finish" data-id="${cur}">Concluí este livro</button>${S.order.length>1?`<button class="sec" data-act="pause" data-id="${cur}">Pausar</button>`:''}</div>`;
+}
+
+function renderToday(){
+  const s=streaks(),t=S.log[today()],has=own(S.log,today());
+  const line=has?(t?'Hoje: '+plural(t,'página','páginas')+'.':'Hoje: dia de leitura marcado.'):s.cur?'Hoje ainda não. Leia um pouco para não quebrar.':'Leia um pouco hoje para começar uma sequência.';
+  $('#today').innerHTML=`<div class="t"><span class="flame" aria-hidden="true">${s.cur}</span><div><b>${s.cur===1?'dia seguido lendo':'dias seguidos lendo'}</b><small>${esc(line)}${s.best>s.cur?' Recorde: '+s.best+'.':''}</small></div></div>${has?'<button class="sec sm" data-act="tab" data-t="diario">Ver diário</button>':'<button class="sec sm" data-act="li-hoje">Li hoje</button>'}`;
+}
+
+function renderQday(){
+  const el=$('#qday'),Q=S.q.filter(x=>own(B,x.id));
+  if(!Q.length){el.hidden=true;return}
+  const x=Q[hsh(today())%Q.length];el.hidden=false;
+  el.innerHTML=`<figure class="qd"><blockquote class="big-q">${esc(x.tx)}</blockquote><figcaption><button class="lnk" data-act="book" data-id="${x.id}">${esc(B[x.id].t)}</button>${x.pg?'<span>, p. '+x.pg+'</span>':''}</figcaption></figure>`;
+}
+
+function renderNext(){
+  const n=S.order[1],el=$('#next');
+  if(!n){el.hidden=true;return}
+  el.hidden=false;
+  const b=B[n],c=B[S.order[0]],f=fat(doneIds().concat([c.id]));
+  const fit=b.w<=cap(f)?`Depois de um livro ${W[c.w]}, um ${W[b.w]} mantém o ritmo.`:`Esse é pesado pro ritmo atual. Se quiser, troque por algo mais leve.`;
+  const more=S.order.slice(2,7);
+  el.innerHTML=`<div class="h2row"><h2>Na sequência</h2><button class="lnk go" data-act="full">Trilha inteira</button></div><div class="nxg"><button class="cvb" data-act="book" data-id="${n}" aria-label="Detalhes de ${esc(b.t)}">${cover(n,'cv-m')}</button><div><p class="eyebrow">O próximo, ${posAt(1)}º</p><h3>${esc(b.t)}</h3><p class="by">${esc(b.a)}</p><p class="nmeta">${wv(b.w)}${esc(fit)}</p></div></div><button class="lnk" data-act="swap">Trocar o próximo</button>${more.length?`<ol class="nstrip">${more.map((id,k)=>`<li><button class="cvb" data-act="book" data-id="${id}" aria-label="${posAt(k+2)}º: ${esc(B[id].t)}">${cover(id,'cv-f')}</button><span aria-hidden="true">${posAt(k+2)}</span></li>`).join('')}</ol>`:''}`;
+}
+
+function draw(){
+  const Wd=fig.clientWidth,H=fig.clientHeight;if(!Wd||!H)return;
+  const past=doneIds().slice(-2),up=S.order.slice(0,Wd<520?8:12),seq=past.concat(up);
+  if(!seq.length){sv.innerHTML='';$('#tcap').textContent='';return}
+  const px=24,top=34,bot=34,x=i=>seq.length<2?Wd/2:px+i*(Wd-2*px)/(seq.length-1),y=w=>H-bot-(w/3)*(H-top-bot)*.94;
+  const pts=seq.map((id,i)=>[x(i),y(B[id].w)]);
+  let d=`M${pts[0][0]},${pts[0][1]}`;
+  for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],m=(a[0]+b[0])/2;d+=` C${m},${a[1]} ${m},${b[1]} ${b[0]},${b[1]}`}
+  const area=`${d} L${pts[pts.length-1][0]},${H-bot+4} L${pts[0][0]},${H-bot+4} Z`,ci=past.length,base=S.done.filter(inTrailDone).length;
+  let s=`<defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sea2);stop-opacity:.35"/><stop offset="1" style="stop-color:var(--sea2);stop-opacity:0"/></linearGradient></defs><path class="ar" d="${area}"/><path class="ln" d="${d}"/>`;
+  if(up.length){const [cx,cy]=pts[ci];s+=`<line class="bm" x1="${cx}" y1="${cy-12}" x2="${cx}" y2="${top-8}"/><text class="tl" x="${cx}" y="${top-14}" text-anchor="middle">agora</text><circle class="halo" cx="${cx}" cy="${cy}" r="9"/>`}
+  pts.forEach(([X,Y],i)=>{const id=seq[i],w=B[id].w,cls=i===ci?'pc':i<ci?'pp':'pw'+w;s+=`<circle class="${cls}" cx="${X}" cy="${Y}" r="${i===ci?8:5}"><title>${esc(B[id].t)}, ${W[w]}</title></circle><text class="tn${i===ci?' tc':''}" x="${X}" y="${H-10}" text-anchor="middle">${i<ci?'✓':base+i-ci+1}</text>`});
+  sv.setAttribute('viewBox',`0 0 ${Wd} ${H}`);sv.innerHTML=s;
+  const c={1:0,2:0,3:0},nx=up.slice(1);nx.forEach(id=>c[B[id].w]++);
+  let twin=false;for(let i=1;i<up.length;i++)if(B[up[i]].w===3&&B[up[i-1]].w===3)twin=true;
+  const parts=[[c[1],'leve','leves'],[c[2],'médio','médios'],[c[3],'denso','densos']].filter(([n])=>n).map(([n,a,b])=>plural(n,a,b));
+  $('#tcap').textContent=nx.length?`Nos próximos ${nx.length}: ${parts.length>1?parts.slice(0,-1).join(', ')+' e '+parts[parts.length-1]:parts[0]}.${twin?' Tem dois densos seguidos: vale trocar um deles.':c[3]?' Nenhum denso logo depois de outro.':''}`:'';
+}
+
+function rowHtml(id,i){
+  const b=B[id],n=posAt(i);
+  if(i===0){const p=S.pg[id],pct=p&&p.t?Math.round(p.c/p.t*100):0;
+    return `<li class="it cur"><button class="row" data-act="book" data-id="${id}"><span class="n">${n}</span>${cover(id,'cv-s')}<span class="tt"><b>${esc(b.t)}</b><small>${p&&p.t?`<u class="mbar"><i style="width:${pct}%"></i></u>pág. ${p.c} de ${p.t}`:esc(b.a)}</small></span><span class="tag">lendo</span></button></li>`}
+  const tag=i===1?'<span class="tag nx">próximo</span>':isPaused(id)?'<span class="tag ps">já começou</span>':'';
+  return `<li class="it"><button class="row" data-act="book" data-id="${id}"><span class="n">${n}</span><span class="tt"><span class="tl"><b>${esc(b.t)}</b><i class="ld" aria-hidden="true"></i>${wv(b.w)}</span><small>${esc(b.a)}${tag}</small></span></button></li>`;
+}
+function renderList(){
+  const q=norm($('#q').value),fal=S.order.length;$('#tcnt').textContent='';
+  if(q){
+    const hits=S.order.map((id,i)=>[id,i]).filter(([id])=>norm(B[id].t+' '+B[id].a).includes(q));
+    $('#list').innerHTML=hits.length?`<ol class="list flat sum">${hits.map(([id,i])=>rowHtml(id,i)).join('')}</ol>`:'<p class="mute">Nada encontrado na trilha.</p>';return;
+  }
+  const groups=[];S.order.forEach((id,i)=>{const bl=blockOf(id),g=groups[groups.length-1];if(g&&g.b===bl)g.items.push([id,i]);else groups.push({b:bl,items:[[id,i]]})});
+  if(!OPENINIT&&groups.length){OPENB.add(groups[0].b+':0');OPENINIT=true}
+  $('#list').innerHTML=groups.map((g,k)=>{const key=g.b+':'+k,cur=g.items.some(([,i])=>i===0),dn=S.done.filter(x=>inTrailDone(x)&&blockOf(x.id)===g.b).length;
+    return `<details class="blk${cur?' cur':''}" data-k="${key}"${OPENB.has(key)?' open':''}><summary><span class="bt"><b>${esc(BLN()[g.b]||'')}</b></span><small>${cur?g.items.length+' pela frente'+(dn?', '+plural(dn,'lido','lidos'):''):plural(g.items.length,'livro','livros')}</small><span class="chev" aria-hidden="true"></span></summary><ol class="list sum">${g.items.map(([id,i])=>rowHtml(id,i)).join('')}</ol></details>`}).join('')||'<div class="empty"><p>A trilha está vazia.</p><button class="pri" data-act="reset">Montar trilha</button></div>';
+}
+
+function renderLib(){
+  const q=norm($('#lq').value),f=LF.some(x=>x[0]===UI.lf)?UI.lf:'todos',all=Object.keys(B),st={};
+  all.forEach(id=>{st[id]=status(id)});
+  const cnt={todos:all.length,trilha:0,quero:0,lidos:0,nao:0};all.forEach(id=>cnt[lfOf(st[id])]++);
+  $('#lfc').innerHTML=LF.map(([k,l])=>`<button class="fchip" data-act="lf" data-v="${k}" aria-pressed="${k===f}">${l} <span>${cnt[k]}</span></button>`).join('');
+  const L=all.filter(id=>(f==='todos'||lfOf(st[id])===f)&&(!q||norm(B[id].t+' '+B[id].a).includes(q))).sort((a,b)=>B[a].t.localeCompare(B[b].t,'pt'));
+  $('#libn').textContent='';
+  const stt=(id,s)=>s==='trilha'||s==='pausado'?posAt(S.order.indexOf(id))+'º na trilha':s==='lib'?'':STL[s];
+  let last='',h='';
+  for(const id of L){
+    const c=norm(B[id].t).charAt(0).toUpperCase(),lt=/[A-Z]/.test(c)?c:'#';
+    if(lt!==last&&!q){h+=`<li class="lh" aria-hidden="true">${lt}</li>`;last=lt}
+    const s=st[id],tx=stt(id,s);
+    h+=`<li class="it"><button class="row" data-act="book" data-id="${id}">${cover(id,'cv-s')}<span class="tt"><b>${esc(B[id].t)}</b><small>${wv(B[id].w)}${esc(B[id].a||W[B[id].w])}</small></span>${tx?`<span class="tag st-${s}">${esc(tx)}</span>`:''}</button></li>`;
+  }
+  $('#lib').innerHTML=L.length?`<ol class="list flat lib">${h}</ol>`:`<div class="empty"><p>Nada aqui${q?' com essa busca':''}.</p><button class="sec sm" data-act="add">Adicionar livro</button></div>`;
+}
+
+/* ---------- Janelas: um X no canto; "Fechar" no fim some quando ele existe ---------- */
+const XT=new Set(['book','retro','conta','swap','hist','quote','goal','page','tmr','help','olc','full','form','rate','import','mfa','mfa-off','sair-apagar']);
+function modal(h,ctx){
+  M=ctx||null;const mb=$('#mbody'),t=ctx&&ctx.type;
+  mb.classList.toggle('tall',!!(ctx&&ctx.tall));mb.classList.toggle('full',t==='full');
+  const x=t&&XT.has(t)?'<button class="mx" data-act="close" aria-label="Fechar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button>':'';
+  mb.innerHTML=x+h;$('#m').hidden=false;
+  const f=t==='onb'?null:mb.querySelector('input:not([type=radio]):not([type=file]),button:not(.mx)');
+  if(f)f.focus({preventScroll:true});
+}
+
+/* ---------- Trilha inteira: capas rolando para os lados, o livro do meio fica maior ---------- */
+function fullSeq(){return S.done.filter(inTrailDone).map(x=>x.id).concat(S.order)}
+function openFull(){
+  const seq=fullSeq(),n=seq.length,lid=S.done.filter(inTrailDone).length;if(!n)return;
+  modal(`<div class="fh"><h3>Trilha inteira</h3><p class="mute">${plural(n,'livro','livros')}. ${S.order.length?'Você está no '+(lid+1)+'º.':'Você leu todos.'}</p></div>
+<div class="fs" id="fs" tabindex="0" aria-label="Livros da trilha, role para os lados">${seq.map((id,i)=>`<button class="fsi" data-act="fs-go" data-i="${i}" aria-label="${i+1}º: ${esc(B[id].t)}">${cover(id,'cv-f')}</button>`).join('')}</div>
+<div class="fd" id="fd" aria-live="polite"></div>
+<div class="fr"><svg id="fr" viewBox="0 0 342 34" preserveAspectRatio="none" role="img" aria-label="Posição na trilha: ${lid} lidos de ${n}"></svg><div class="frl"><span>1</span><span>${n}</span></div></div>
+<div class="acts"><button class="pri" id="fsb" data-act="fs-open">Abrir a ficha</button></div>`,{type:'full',tall:true,seq,c:-1});
+  const fs=$('#fs'),go=Math.min(lid,n-1);
+  fs.addEventListener('scroll',()=>{if(FSR)return;FSR=requestAnimationFrame(()=>{FSR=0;fullCenter()})},{passive:true});
+  requestAnimationFrame(()=>{fs.scrollLeft=go*fsStep();fullCenter(go)});
+}
+let FSR=0;
+function fsStep(){const a=$('#fs .fsi');return a?a.getBoundingClientRect().width:124}
+function fullCenter(force){
+  const fs=$('#fs');if(!fs||!M||M.type!=='full')return;
+  const seq=M.seq,n=seq.length,c=force!==undefined?force:Math.max(0,Math.min(n-1,Math.round(fs.scrollLeft/fsStep())));
+  if(c===M.c)return;M.c=c;
+  $$('#fs .fsi').forEach((e,i)=>{const d=Math.abs(i-c);e.className='fsi'+(d===0?' d0':d===1?' d1':d===2?' d2':'');if(d===0)e.setAttribute('aria-current','true');else e.removeAttribute('aria-current')});
+  const id=seq[c],b=B[id],lid=S.done.filter(inTrailDone).length,dn=S.done.find(x=>x.id===id),ahead=c-lid;
+  const info=c<lid?(dn&&dn.at?'Lido em '+fmtAtL(dn.at):'Lido')+(dn&&dn.r?', '+plural(dn.r,'estrela','estrelas'):''):ahead===0?(S.pg[id]&&S.pg[id].t?'Lendo, página '+S.pg[id].c+' de '+S.pg[id].t:'Lendo agora'):ahead===1?'O próximo':'Daqui a '+plural(ahead,'livro','livros');
+  $('#fd').innerHTML=`<p class="fpos${ahead===0?' on':''}">${ahead===0?'Lendo agora, ':''}${c+1}º de ${n}</p><p class="ft">${esc(b.t)}</p><p class="by">${esc(b.a)}</p><p class="nmeta">${wv(b.w)}${esc(info)}, ${W[b.w]}</p>`;
+  const X=i=>n<2?171:i*342/(n-1);let dd='',nx='';
+  for(let i=0;i<n;i++){if(i===lid&&lid<n)continue;const seg=`M${X(i).toFixed(1)} 16v8`;if(i<lid)dd+=seg;else nx+=seg}
+  $('#fr').innerHTML=`<path d="${dd}" class="frd"/><path d="${nx}" class="frn"/>${lid<n?`<path d="M${X(lid).toFixed(1)} 12v16" class="frc"/>`:''}<circle cx="${X(c).toFixed(1)}" cy="5" r="3.5" class="frm"/>`;
+  $('#fsb').textContent=ahead===0?'Voltar para a leitura':'Abrir a ficha';
+}
+
+/* ---------- Aparência: clara ou escura, escolhida pela pessoa; sem escolha, vale a do aparelho ---------- */
+const AKEY='trilha-tema-v1';
+function temaAtual(){const v=document.documentElement.dataset.theme;return v==='dark'||v==='light'?v:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}
+function temaBox(){const v=temaAtual();return `<div class="segc tema" role="radiogroup" aria-label="Aparência">${[['light','Claro','<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>'],['dark','Escuro','<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>']].map(([k,l,ic])=>`<button role="radio" data-act="tema" data-v="${k}" aria-checked="${k===v}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${l}</button>`).join('')}</div>`}
+function setTema(v){
+  if(v!=='light'&&v!=='dark')return;
+  document.documentElement.dataset.theme=v;try{localStorage.setItem(AKEY,v)}catch(e){}
+  $$('.tema button').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.v===v)));
+  draw();
+}
+
+/* ---------- Montar a trilha: busca na Open Library e listas de A a Z ---------- */
+const byTitle=(a,b)=>B[a].t.localeCompare(B[b].t,'pt',{sensitivity:'base'});
+function onbCnt(n){return plural(n,ONB&&ONB.step==='quero'?'escolhido':'marcado',ONB&&ONB.step==='quero'?'escolhidos':'marcados')}
+let ONBT=null;
+function onbOlQ(){
+  const o=ONB;if(!o||o.step!=='quero')return;
+  const q=(o.q||'').trim();clearTimeout(ONBT);
+  if(q.length<3){if(o.ol){o.ol=null;onbRender()}return}
+  if(o.ol&&o.ol.q===q)return;
+  ONBT=setTimeout(async()=>{
+    if(!ONB||ONB.q.trim()!==q)return;
+    ONB.ol={q,st:'busca',R:[]};onbRender();
+    try{const R=await olSearch(q);if(ONB&&ONB.q.trim()===q){ONB.ol={q,st:'ok',R};onbRender()}}
+    catch(e){if(e&&e.name==='AbortError')return;if(ONB&&ONB.q.trim()===q){ONB.ol={q,st:'erro',R:[]};onbRender()}}
+  },450);
+}
+function onbOlPick(k){
+  const o=ONB,x=o&&o.ol&&o.ol.R&&o.ol.R[k];if(!x)return;
+  let id=Object.keys(B).find(i=>norm(B[i].t)===norm(x.t)&&(!x.a||!B[i].a||norm(B[i].a).split(' ')[0]===norm(x.a).split(' ')[0]));
+  if(!id){
+    id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    S.custom[id]={t:x.t,a:x.a,w:x.p?(x.p<220?1:x.p>450?3:2):2,fio:'',b:1,why:'',cu:x.c?olCover(x.c,'L'):'',pp:x.p||0,g:x.g||''};
+    build(S.custom,S.ed);quiet();(o.made=o.made||new Set()).add(id);
+  }
+  if(o.quero.has(id)){o.quero.delete(id);onbSolta(id)}else o.quero.add(id);
+  onbDraft();onbRender();
+}
+function onbChos(o){
+  const L=[...o.quero].filter(id=>own(B,id)&&!o.lidos.has(id));
+  /* os últimos escolhidos primeiro; com a trilha inteira marcada, mostra só 11 e o resto vira número */
+  const V=L.slice(-11).reverse();
+  return `<div id="chosw">${L.length?`<h4 class="sh">Escolhidos até agora, ${L.length}</h4><div class="chos">${V.map(id=>`<button class="cvb" data-act="onb-t" data-id="${id}" aria-label="Tirar ${esc(B[id].t)}">${cover(id,'cv-s')}</button>`).join('')}${L.length>V.length?`<span class="chmore">e mais ${L.length-V.length}</span>`:''}</div>`:''}</div>`;
+}
+function onbQueroTop(o){
+  const q=(o.q||'').trim(),ol=o.ol&&o.ol.q===q?o.ol:null;let h='';
+  if(q.length>=3){
+    h+='<h4 class="sh">Na Open Library</h4>';
+    if(!ol||ol.st==='busca')h+='<p class="hint">Procurando...</p>';
+    else if(ol.st==='erro')h+='<p class="hint">Sem conexão com a Open Library. Dá pra escrever título e autor abaixo.</p>';
+    else if(!ol.R.length)h+='<p class="hint">Nada encontrado. Dá pra escrever título e autor abaixo.</p>';
+    else h+=`<ul class="onbol">${ol.R.slice(0,5).map((x,k)=>{const id=Object.keys(B).find(i=>norm(B[i].t)===norm(x.t)),on=!!(id&&o.quero.has(id));return `<li>${x.c?`<span class="cv cv-s"><img src="${olCover(x.c,'S')}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>`:`<span class="cv cv-s">${fb({t:x.t,a:x.a,w:2})}</span>`}<span class="tt"><b>${esc(x.t)}</b><small>${esc([x.a,x.p?x.p+' páginas':''].filter(Boolean).join(', '))}</small></span><button type="button" class="sec sm${on?' on':''}" data-act="onb-ol" data-k="${k}" aria-pressed="${on}">${on?'Escolhido':'Pôr'}</button></li>`}).join('')}</ul>`;
+  }
+  h+=o.man?`<form class="onbadd" id="onbadd"><input class="num" name="t" maxlength="160" placeholder="Título" aria-label="Título do livro" enterkeyhint="next" value="${esc(q)}"><input class="num" name="a" maxlength="120" placeholder="Autor" aria-label="Autor" enterkeyhint="done"><button class="sec sm">Pôr</button></form>`:'<button type="button" class="lnk" data-act="onb-man">Não achou? Escrever título e autor</button>';
+  return h+onbChos(o);
+}
+
+/* ---------- Retrospectiva: o visual do ano sai dos gêneros que a pessoa mais leu ----------
+   Cada gênero tem uma paisagem; a hora do dia muda de um ano para outro. Quando o segundo gênero
+   pesa parecido com o primeiro, os dois se misturam (romance com um pouco de terror: cerejeiras com lua). */
+function RVIS(){return {
+  l:{d:'mar',com:'ondas',v:[{n:'mar ao amanhecer',bg:['#1d3557','#5b8fb9','#f3c9a6'],ink:'#f6fbff',num:'#fff1d6'},{n:'mar ao entardecer',bg:['#2a1e3f','#7a3b4f','#cf6a4c'],ink:'#fff6f0',num:'#ffe3a3'},{n:'mar à noite',bg:['#081a2e','#123a5a','#1f5d7a'],ink:'#eaf6ff',num:'#ffe3a3'}]},
+  t:{d:'estrelas',com:'lua',v:[{n:'noite de lua cheia',bg:['#050a1f','#0f1d4a','#26357a'],ink:'#eef2ff',num:'#ffe9a8'},{n:'noite de neblina',bg:['#101418','#262d36','#4a525e'],ink:'#eef1f4',num:'#d9e2ea'},{n:'noite vermelha',bg:['#14060a','#3a0d17','#6b1a24'],ink:'#fff0f0',num:'#ffb3a1'}]},
+  s:{d:'chuva',com:'chuva',v:[{n:'chuva na cidade',bg:['#1c2733','#2f3e4e','#4a5d70'],ink:'#eef3f7',num:'#9fd3ff'},{n:'garoa ao entardecer',bg:['#2a2733','#4e4a5e','#8a7f8f'],ink:'#f6f2f7',num:'#ffd9b3'},{n:'temporal',bg:['#0d1218','#1d2833','#33404d'],ink:'#e9f0f6',num:'#b8e0ff'}]},
+  r:{d:'petalas',com:'pétalas',v:[{n:'cerejeiras ao sol',bg:['#fff1f4','#ffd6e0','#ffb3c6'],ink:'#4a1d2b',num:'#c9184a'},{n:'cerejeiras ao entardecer',bg:['#3a1a3c','#8a3d63','#f2a7c3'],ink:'#fff2f7',num:'#ffd6e6'},{n:'cerejeiras à noite',bg:['#2b1431','#6e2f5a','#d87aa2'],ink:'#fff2f7',num:'#ffd6e6'}]},
+  f:{d:'aurora',com:'aurora',v:[{n:'aurora',bg:['#04141a','#0b2e33','#0f3d3e'],ink:'#e9fff7',num:'#8cffc1'},{n:'aurora sobre o gelo',bg:['#061a24','#0d3b4a','#3f7f8f'],ink:'#effbff',num:'#a8ffd9'},{n:'aurora de inverno',bg:['#020b12','#0a2230','#12404a'],ink:'#e6fbff',num:'#7ef0d0'}]},
+  x:{d:'neon',com:'estrelas',v:[{n:'neon',bg:['#12002b','#2b0057','#55007a'],ink:'#fdf0ff',num:'#ff8fe5'},{n:'espaço profundo',bg:['#02040a','#0a1430','#1a2a5a'],ink:'#eef3ff',num:'#9fc4ff'},{n:'cidade do futuro',bg:['#0a1a1f','#0f3a40','#1f6b6b'],ink:'#ecfffd',num:'#7ff5e6'}]},
+  p:{d:'papel',com:'tinta',v:[{n:'papel e tinta',bg:['#f6f0e3','#efe6d2','#e6dbc2'],ink:'#1d1a16',num:'#8b1e1e'},{n:'papel antigo',bg:['#efe2c8','#e3cfa6','#d4b98a'],ink:'#2b2014',num:'#7a2e12'},{n:'tinta azul',bg:['#eef2f6','#dde6ef','#c9d6e3'],ink:'#14304a',num:'#1f4e8a'}]},
+  n:{d:'neve',com:'neve',v:[{n:'manhã de neve',bg:['#eaf4fb','#d6e8f5','#bcd7ec'],ink:'#14304a',num:'#2f6fa5'},{n:'neve ao entardecer',bg:['#2b3550','#6b6f93','#e9b9a6'],ink:'#f7f4ff',num:'#ffe0c9'},{n:'noite de neve',bg:['#0b1626','#1b2d45','#3a5573'],ink:'#eef6ff',num:'#cfe6ff'}]}
+}}
+function alphaHex(h,a){const c=hx2(h);return `rgba(${c[0]},${c[1]},${c[2]},${a})`}
+function visualDoAno(y){
+  const c={};leituras().filter(x=>x.at.startsWith(y)).forEach(x=>{const g=genreOf(B[x.id]);c[g]=(c[g]||0)+1});
+  const ord='lrtsfxpn',R=Object.entries(c).sort((a,b)=>b[1]-a[1]||ord.indexOf(a[0])-ord.indexOf(b[0]));
+  const V=RVIS(),g1=R.length?R[0][0]:'l',g2=R[1]&&R[1][1]>=2&&R[1][1]>=R[0][1]*.4?R[1][0]:'';
+  const b=V[g1].v[((+y)%3+3)%3];
+  return {T:{n:b.n,bg:b.bg,ink:b.ink,num:b.num,sub:alphaHex(b.ink,.8),foot:'rgba(0,0,0,0)',fink:b.ink,d:V[g1].d,g2},nome:b.n+(g2?' com '+V[g2].com:'')};
+}
+function retroOver(x,g,W,H,r){
+  const dot=(cx,cy,R,c)=>{x.fillStyle=c;x.beginPath();x.arc(cx,cy,R,0,Math.PI*2);x.fill()};
+  x.save();
+  if(g==='l'){x.fillStyle='rgba(255,255,255,.10)';for(const y0 of [980,1050]){x.beginPath();x.moveTo(0,y0);for(let i=0;i<=W;i+=20)x.lineTo(i,y0+Math.sin(i/170+y0)*20);x.lineTo(W,H);x.lineTo(0,H);x.fill()}}
+  else if(g==='t'){dot(880,210,62,'rgba(255,243,196,.95)');dot(904,194,56,'rgba(0,0,0,.55)')}
+  else if(g==='s'){x.strokeStyle='rgba(220,235,255,.28)';x.lineWidth=2;for(let i=0;i<140;i++){const px=r()*W,py=r()*1150;x.beginPath();x.moveTo(px,py);x.lineTo(px-9,py+30);x.stroke()}}
+  else if(g==='r'){for(let i=0;i<46;i++){x.save();x.translate(r()*W,r()*1150);x.rotate(r()*6.3);x.fillStyle=i%3?'#ffc2d8':'#ffffff';x.globalAlpha=.45+r()*.45;x.beginPath();x.ellipse(0,0,13,7,0,0,Math.PI*2);x.fill();x.restore()}}
+  else if(g==='f'){for(let k=0;k<2;k++){x.strokeStyle=`rgba(${k?'120,255,190':'120,200,255'},.16)`;x.lineWidth=60;x.beginPath();for(let i=0;i<=W;i+=20){const y=200+k*80+Math.sin(i/150+k)*50;i?x.lineTo(i,y):x.moveTo(i,y)}x.stroke()}}
+  else if(g==='x'){for(let i=0;i<120;i++)dot(r()*W,r()*700,r()*2+.4,'rgba(255,255,255,.75)')}
+  else if(g==='p'){x.strokeStyle='rgba(0,0,0,.08)';x.lineWidth=2;for(let y=180;y<1150;y+=48){x.beginPath();x.moveTo(60,y);x.lineTo(W-60,y);x.stroke()}}
+  else if(g==='n'){for(let i=0;i<110;i++)dot(r()*W,r()*1150,r()*4+1.5,'rgba(255,255,255,.85)')}
+  x.restore();
+}
+function retroCanvas(){
+  const p=RY(),mes=p.length===7,st=pStats(p),V=mes?{T:temaDoMes(p)}:visualDoAno(p),T=V.T,W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const r=rng(hsh('deco-'+p));
+  retroDeco(x,Object.assign({},T,{foot:'rgba(0,0,0,0)'}),W,H,r);
+  if(!mes&&T.g2)retroOver(x,T.g2,W,H,r);
+  const serif='"Newsreader", Georgia, serif',sans='"Figtree", system-ui, sans-serif',fit=(t,n)=>t.length>n?t.slice(0,n-1)+'…':t,nf=v=>Number(v).toLocaleString('pt-BR');
+  x.fillStyle=T.sub;x.font='500 34px '+sans;x.fillText('Trilha de leitura',80,130);
+  x.fillStyle=T.ink;x.font='600 88px '+serif;x.fillText(mes?'Meu mês':'Meu ano',80,250);x.fillText('de leitura',80,340);
+  x.fillStyle=T.num;let big=mes?MES[+p.slice(5,7)-1].toLowerCase():p,fs=210;x.font='600 '+fs+'px '+serif;while(x.measureText(big).width>W-160&&fs>90){fs-=10;x.font='600 '+fs+'px '+serif}
+  x.fillText(big,74,540);
+  if(mes){x.fillStyle=T.sub;x.font='500 40px '+sans;x.fillText(p.slice(0,4),82,600)}
+  const nums=[[st.n,st.n===1?'livro':'livros'],[st.pages,'páginas'],[st.days,st.days===1?'dia lendo':'dias lendo']].filter(([v],k)=>!k||v>0);
+  let cx=80;const ny=mes?720:700;
+  for(const [v,l] of nums){x.fillStyle=T.ink;x.font='600 84px '+serif;const s=nf(v),w1=x.measureText(s).width;x.fillText(s,cx,ny);x.fillStyle=T.sub;x.font='500 32px '+sans;const w2=x.measureText(l).width;x.fillText(l,cx+2,ny+50);cx+=Math.max(w1,w2)+72}
+  let ly=ny+140;
+  const line=(lab,val)=>{if(ly>1010)return;x.fillStyle=T.sub;x.font='500 36px '+sans;x.fillText(lab,80,ly);const w=x.measureText(lab).width;x.fillStyle=T.ink;x.font='600 38px '+sans;x.fillText(fit(val,Math.max(10,Math.floor((W-160-w)/20))),80+w,ly);ly+=62};
+  if(st.feat)line(mes?'O livro do mês: ':'O melhor do ano: ',B[st.feat].t);
+  if(st.author)line('Quem você mais leu: ',st.author);else if(st.bestDay)line('Melhor dia: ',dLong(st.bestDay[0])+', '+st.bestDay[1]+' páginas');
+  /* a estante do período: uma lombada por livro, a altura vem das páginas */
+  const bk=st.books.slice(-40),base=1236;
+  if(bk.length){
+    const pal=[T.num,T.ink,mix(T.num,T.bg[1],.35),mix(T.ink,T.bg[2],.45),mix(T.bg[2],'#ffffff',.3),mix(T.num,'#ffffff',.35)];
+    const ws=bk.map(d=>[0,30,38,48][B[d.id].w]),tot=ws.reduce((a,v)=>a+v+8,0),k=Math.min(1,(W-160)/tot);let sx=80;
+    bk.forEach((d,i)=>{const w=ws[i]*k,pg=pagesOf(d.id)||300,h=150+Math.min(1,pg/650)*190+(hsh(d.id)%24);x.fillStyle=pal[hsh(d.id+'c')%pal.length];x.beginPath();if(x.roundRect)x.roundRect(sx,base-h,w,h,[4,4,1,1]);else x.rect(sx,base-h,w,h);x.fill();x.fillStyle='rgba(0,0,0,.12)';x.fillRect(sx+w-4*k,base-h+4,3*k,h-6);sx+=w+8*k});
+    x.strokeStyle=T.sub;x.globalAlpha=.7;x.lineWidth=3;x.beginPath();x.moveTo(60,base+2);x.lineTo(W-60,base+2);x.stroke();x.globalAlpha=1;
+  }else{x.fillStyle=T.ink;x.font='600 44px '+serif;x.fillText('Um livro de cada vez.',80,1220)}
+  return cv;
+}
+function openRetro(p){
+  const ys=retroYears(),ms=retroMonths(),mes=p==='mes'||(typeof p==='string'&&p.length===7),tm=today().slice(0,7);
+  if(mes)p=ms.includes(p)?p:ms.includes(tm)?tm:ms[0]||tm;else p=ys.includes(p)?p:ys.includes(YR())?YR():ys[0]||YR();
+  const st=pStats(p),L=mes?ms:ys,c=(v,l)=>`<div class="rc"><b>${typeof v==='number'?v.toLocaleString('pt-BR'):v}</b><span>${l}</span></div>`;
+  const cmp=mes&&st.prevPages&&st.pages?Math.round((st.pages-st.prevPages)/st.prevPages*100):null;
+  const fd=st.feat?st.books.find(x=>x.id===st.feat)||S.done.find(x=>x.id===st.feat):null,row=(a,b)=>`<div class="rrow"><span>${a}</span><span>${b}</span></div>`;
+  modal(`<h3>Retrospectiva</h3><div class="rtabs"><div class="rmode" role="group" aria-label="Período">${[['ano','Ano'],['mes','Mês']].map(([k,l])=>`<button class="fchip" data-act="retro-m" data-v="${k}" aria-pressed="${(k==='mes')===mes}">${l}</button>`).join('')}</div>${L.length>1?`<div class="rys fchips" role="group" aria-label="${mes?'Mês':'Ano'}">${L.map(v=>`<button class="fchip" data-act="retro-y" data-y="${v}" aria-pressed="${v===p}">${pShort(v)}</button>`).join('')}</div>`:''}</div>
+<h4 class="rh">${mes?'Seu mês de leitura':'Seu ano de leitura'}, ${esc(pLabel(p))}</h4>
+<img id="rprev" class="rprev" alt="Prévia da imagem da retrospectiva">${mes?'':`<p class="rvis">Seu visual de ${esc(p)} foi <b>${esc(visualDoAno(p).nome)}</b>.</p>`}
+<div class="acts"><button class="pri" data-act="retro-dl">Baixar imagem</button>${canShareFiles()?'<button class="sec" data-act="retro-share">Compartilhar</button>':''}</div>
+<div class="rgrid">${c(st.n,st.n===1?'livro terminado':'livros terminados')}${st.pages?c(st.pages,'páginas lidas'):''}${st.days?c(st.days,st.days===1?'dia de leitura':'dias de leitura'):''}${st.best>1?c(st.best,'dias seguidos, no máximo'):''}${st.secs?c(hm(st.secs),'cronometrados'):''}${st.quotes?c(st.quotes,st.quotes===1?'trecho guardado':'trechos guardados'):''}${st.five.length?c(st.five.length,'com cinco estrelas'):''}</div>
+<div class="rrows">${cmp!==null?row('Em relação a '+esc(st.prevLabel),(cmp>=0?'+':'')+cmp+'% de páginas'):''}${st.bestDay?row('Melhor dia',esc(dLong(st.bestDay[0]))+', '+plural(st.bestDay[1],'página','páginas')):''}${st.fio?row(mes?'Tema do mês':'Tema do ano',esc(st.fio)):''}${st.author?row(mes?'Autor do mês':'Autor do ano',esc(st.author)):''}${!mes&&st.longest?row('Mais longo',esc(B[st.longest[0]].t)+', '+st.longest[1]+' páginas'):''}</div>
+${st.feat?`<p class="eyebrow" style="margin-top:18px">${mes?'O livro do mês':'O melhor do ano'}</p><div class="rtop">${cover(st.feat,'cv-m')}<div><b>${esc(B[st.feat].t)}</b><p class="by">${esc(B[st.feat].a)}</p><p class="mini">${fd&&fd.r?'★'.repeat(fd.r):''}</p></div></div>`:''}${st.noPages.length?`<p class="hint" style="margin-top:12px">${plural(st.noPages.length,'livro','livros')} ${mes?'do mês':'do ano'} sem número de páginas, então as páginas deles não entram na conta. <button class="lnk" data-act="retro-pages">Buscar na Open Library</button> ou ponha na ficha de cada um.</p>`:''}${S.done.some(x=>!x.at)?'<p class="hint" style="margin-top:12px">Livros lidos sem data não entram aqui. Dá pra pôr a data na ficha de cada um ou em Estante, "Marcar o que já li".</p>':''}`,{type:'retro',y:p});
+  retroBlob().then(b=>{const im=$('#rprev');if(!(im&&b&&M&&M.y===p))return;if(RPURL)URL.revokeObjectURL(RPURL);RPURL=URL.createObjectURL(b);im.src=RPURL});
+}
+
+function onbLidosIds(o){
+  let ids=catalogIds().sort(byTitle);
+  if(!o.q&&o.mode==='review'&&o.f==='marcados')ids=ids.filter(id=>o.lidos.has(id));
+  else if(!o.q&&o.mode==='review'&&o.f==='semdata')ids=ids.filter(id=>o.lidos.has(id)&&!o.dates.get(id));
+  return ids;
+}
+
+/* ---------- v20: polimento de lógica ----------
+   Releituras: o livro relido guarda as leituras anteriores em "ant" (data, nota e páginas), e todas contam na
+   retrospectiva, na meta e na estante. Abas: duas janelas do app no mesmo aparelho não apagam o trabalho uma da outra. */
+var AVISO=0,RPURL=null;
+function antOk(a){
+  return (Array.isArray(a)?a:[]).map(obj).filter(x=>ATRE.test(str(x.at,10))).slice(-20).map(x=>{const o={at:str(x.at,10),r:int(x.r,0,5,0)};if(x.pr!==undefined&&x.pr!==null&&x.pr!==''&&isFinite(+x.pr))o.pr=int(x.pr,0,20000,0);return o});
+}
+function antUne(a,b){const m=new Map();for(const x of antOk(b).concat(antOk(a)))m.set(x.at,x);return [...m.values()].sort((x,y)=>x.at.localeCompare(y.at)).slice(-20)}
+/* registro da estante a partir de uma releitura (a leitura anterior volta a ser a que vale) */
+function deRe(id,x,m){const o={id,r:int(x.r,0,5,0),at:x.at||''};if(m)o.m=m;if(x.pr!==undefined)o.pr=x.pr;if(x.ant&&x.ant.length)o.ant=x.ant.slice();return o}
+/* ao terminar de reler: a leitura anterior entra na lista das antigas */
+function withAnt(rec,old){const a=antOk(old.ant);if(old.at&&ATRE.test(old.at)){const o={at:old.at,r:int(old.r,0,5,0)};if(old.pr!==undefined)o.pr=old.pr;a.push(o)}const u=antUne(a,rec.ant);if(u.length)rec.ant=u;return rec}
+/* releitura que saiu da trilha sem terminar (trilha remontada, trilha pronta): volta pra estante */
+function reSolto(){
+  for(const id of Object.keys(S.re))if(!S.order.includes(id)){const x=S.re[id];delete S.re[id];if(own(B,id)&&!S.done.some(d=>d.id===id)&&!S.nao.includes(id)&&!S.gone.includes(id))S.done.push(deRe(id,x))}
+}
+/* cada leitura terminada com data: as da estante, as anteriores de um relido e a anterior de quem está sendo relido */
+function leituras(){
+  const L=[],old=(id,x)=>{if(x.at)L.push({id,r:x.r||0,at:x.at,pr:x.pr,old:true})};
+  for(const x of S.done){if(x.at)L.push(x);(x.ant||[]).forEach(a=>old(x.id,a))}
+  for(const [id,x] of Object.entries(S.re)){old(id,x);(x.ant||[]).forEach(a=>old(id,a))}
+  return L;
+}
+/* a estante: os lidos e os que estão sendo relidos */
+function shelf(){return S.done.concat(Object.keys(S.re).filter(id=>S.order.includes(id)&&own(B,id)).map(id=>({id,r:S.re[id].r||0,at:S.re[id].at||'',re:true})))}
+/* troca o estado inteiro (desfazer, restaurar, importar) registrando o que entrou e saiu da estante, pra a nuvem saber */
+function trocaS(n){PREVO=n;S=n}
+function onbSolta(id){
+  const o=ONB;if(!o||!o.made||!o.made.has(id)||!own(S.custom,id))return;
+  if(S.order.includes(id)||S.done.some(x=>x.id===id)||own(S.notes,id))return;
+  o.made.delete(id);delete S.custom[id];build(S.custom,S.ed);quiet();
+}
+/* outra janela do app neste aparelho salvou: esta passa a usar o mesmo estado */
+window.addEventListener('storage',e=>{
+  if(e.storageArea!==localStorage)return;
+  if(e.key===KEY&&e.newValue){
+    let d;try{d=JSON.parse(e.newValue)}catch(_){return}
+    if((+obj(d).ts||0)<=(+S.ts||0))return;
+    S=fix(d);UNDO=null;if(!editing()){render();refresh()}
+  }else if(e.key===TKEY)LAST=int(e.newValue,0,1e16,0);
+  else if(e.key===LKEY){try{const n={};for(const [k,v] of Object.entries(obj(JSON.parse(e.newValue||'{}')))){const x=obj(v);if(/^\d{6,16}$/.test(x.v)&&typeof x.d==='string'&&x.d.length<=400000&&IMGRE.test(x.d))n[k]={v:x.v,d:x.d}}LC=n;for(const k of Object.keys(COL))delete COL[k];if(!editing()){render();refresh()}}catch(_){}}
+});
 
 render();
 setTab((location.hash||'').slice(1)||UI.tab,false);
@@ -1747,6 +2002,7 @@ function merge(loc,rem){
   nw.q=Array.isArray(nw.q)?nw.q:[];for(const x of Array.isArray(od.q)?od.q:[])if(x&&!nw.q.some(y=>y&&y.id===x.id&&y.tx===x.tx))nw.q.push(x);
   nw.ses=Array.isArray(nw.ses)?nw.ses:[];for(const x of Array.isArray(od.ses)?od.ses:[])if(x&&!nw.ses.some(y=>y&&y.id===x.id&&y.d===x.d&&y.s===x.s))nw.ses.push(x);
   nw.goal=obj(nw.goal);for(const [k,v] of Object.entries(obj(od.goal)))if(!own(nw.goal,k))nw.goal[k]=v;
+  nw.re=obj(nw.re);for(const [k,v] of Object.entries(obj(od.re)))if(!own(nw.re,k))nw.re[k]=v;
   mergeDone(nw,od);nw.av=Math.max(+nw.av||0,+obj(od).av||0);
   return nw;
 }
@@ -1900,7 +2156,7 @@ function checkOwner(){
 }
 function wipeLocal(){
   for(const k of [KEY,LKEY,TKEY,QKEY,OKEY,DKEY,CKEY])try{localStorage.removeItem(k)}catch(e){}
-  S=fix(START());LC={};LAST=0;FILA=[];UNDO=null;SY.welcome=false;render();
+  S=fix(START());LC={};LAST=0;FILA=[];UNDO=null;SY.welcome=false;UI.run=null;storeUI();clearInterval(TMI);render();
 }
 async function sair(apagar){await Nuvem.logout();if(apagar)wipeLocal()}
 function welcome(){
@@ -1913,7 +2169,7 @@ function openConta(){
   const c=Nuvem.configured,lg=c&&Nuvem.logged();
   const top=lg?`<p class="mute">Conectado como <b>${esc(Nuvem.email())}</b>.</p><p class="meta" id="cst">${esc($('#sync').textContent)}</p><div class="acts"><button class="sec" data-act="sync-agora">Sincronizar agora</button><button class="sec" data-act="hist">Versões guardadas na nuvem</button></div><h4 class="sh">Verificação em duas etapas</h4><div id="mfabox"><p class="mute">Consultando...</p></div>`
     :`<p class="mute">${esc(Nuvem.problem||'A sincronização está desligada: tudo fica salvo só neste aparelho. O PASSO_A_PASSO explica como ligar o login.')}</p>`;
-  modal(`<h3>Conta e backup</h3>${top}<h4 class="sh">Backup</h4><p class="mute">Um arquivo com tudo: trilha, notas, páginas, diário, anotações e capas trocadas. Guarde um de vez em quando.</p><div class="acts"><button class="sec" data-act="exportar">Baixar backup</button><button class="sec" data-act="importar">Importar backup</button></div>${(()=>{const a=copias();return a.length?`<h4 class="sh">Cópias automáticas deste aparelho</h4><p class="mute">Guardadas sozinhas antes de a nuvem trocar ou juntar a trilha daqui.</p><ul class="copias">${a.map((c,i)=>`<li><span>${esc(new Date(c.t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}))} · ${esc(resumoEst(c.s))}</span><button class="sec sm" data-act="copia" data-i="${i}">Restaurar</button></li>`).join('')}</ul>`:''})()}<div class="links">${lg?'<button class="lnk" data-act="sair">Sair deste aparelho</button><button class="lnk" data-act="sair-apagar">Sair e apagar os dados daqui</button>':''}<button class="lnk" data-act="reset">Recomeçar a trilha</button><button class="lnk" data-act="close">Fechar</button></div>`,{type:'conta'});
+  modal(`<h3>Conta e backup</h3><h4 class="sh">Aparência</h4>${temaBox()}<h4 class="sh">Sincronização</h4>${top}<h4 class="sh">Backup</h4><p class="mute">Um arquivo com tudo: trilha, notas, páginas, diário, anotações e capas trocadas. Guarde um de vez em quando.</p><div class="acts"><button class="sec" data-act="exportar">Baixar backup</button><button class="sec" data-act="importar">Importar backup</button></div>${(()=>{const a=copias();return a.length?`<h4 class="sh">Cópias automáticas deste aparelho</h4><p class="mute">Guardadas sozinhas antes de a nuvem trocar ou juntar a trilha daqui.</p><ul class="copias">${a.map((c,i)=>`<li><span>${esc(new Date(c.t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}))} · ${esc(resumoEst(c.s))}</span><button class="sec sm" data-act="copia" data-i="${i}">Restaurar</button></li>`).join('')}</ul>`:''})()}<div class="links">${lg?'<button class="lnk" data-act="sair">Sair deste aparelho</button><button class="lnk" data-act="sair-apagar">Sair e apagar os dados daqui</button>':''}<button class="lnk" data-act="reset">Recomeçar a trilha</button><button class="lnk" data-act="close">Fechar</button></div>`,{type:'conta'});
   if(lg)loadMfa();
 }
 async function loadMfa(){
@@ -1957,7 +2213,7 @@ async function importar(file){
 }
 function applyImport(){
   if(!IMP)return;const {est,capas}=IMP;IMP=null;keep();
-  S=fix(est);
+  trocaS(fix(est));
   for(const [id,c] of Object.entries(capas)){const x=obj(c),v=String(x.v||'');if(own(B,id)&&/^\d{6,16}$/.test(v)&&typeof x.d==='string'&&x.d.length<=400000&&IMGRE.test(x.d)){LC[id]={v,d:x.d};S.cov[id]=v;fila({op:'put',id})}}
   for(const id of Object.keys(S.cov))if(!(LC[id]&&LC[id].v===S.cov[id]))delete S.cov[id];
   storeLC();save();toast('Backup importado.',true);
