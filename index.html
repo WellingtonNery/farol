@@ -19,11 +19,11 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Cinzel:wght@700&family=Creepster&family=Dancing+Script:wght@700&family=Orbitron:wght@700&family=Playfair+Display:wght@700&family=Special+Elite&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=swap" rel="stylesheet">
 <style id="anticj">body{display:none!important}</style>
-<script src="tema.js?v=20"></script>
-<script src="config.js?v=20"></script>
-<script src="nuvem.js?v=20"></script>
+<script src="tema.js?v=22"></script>
+<script src="config.js?v=22"></script>
+<script src="nuvem.js?v=22"></script>
 <style>
 /* VOICE: calmo e literário, um caderno de bordo de leitor
    IDEA: As Ondas: a trilha é um dia inteiro sobre o mar; o sol atravessa o céu conforme você lê, e os livros densos são ondas altas
@@ -115,12 +115,6 @@ body:has(#m:not([hidden])) .toast{bottom:auto;top:calc(12px + env(safe-area-inse
 .cv .fb.gv.pb{justify-content:flex-end;gap:4cqw}
 .cv .fb.gv.pc{justify-content:center;align-items:center;text-align:center;gap:6cqw;padding:12cqw}
 .cv .fb.gv.pc small{border-top:0;padding-top:0}
-.cv .fb.gv.f-creep b{font:400 15cqw/1 Creepster,Newsreader,serif;letter-spacing:.02em}
-.cv .fb.gv.f-cinzel b{font:700 11.5cqw/1.12 Cinzel,Newsreader,serif}
-.cv .fb.gv.f-orb b{font:700 10cqw/1.18 Orbitron,Figtree,sans-serif}
-.cv .fb.gv.f-type b{font:400 12cqw/1.1 'Special Elite',monospace}
-.cv .fb.gv.f-script b{font:700 15cqw/1.05 'Dancing Script',Newsreader,cursive}
-.cv .fb.gv.f-play b{font:700 13cqw/1.08 'Playfair Display',Newsreader,serif}
 .cv .fb.gv.f-serif b{font:600 14cqw/1.05 Newsreader,serif}
 .cv .fb.gv.f-serifi b{font:italic 500 14cqw/1.05 Newsreader,serif}
 .cv .fb.gv.f-sans b{font:800 10.5cqw/1.05 Figtree,sans-serif;text-transform:uppercase}
@@ -232,6 +226,116 @@ button.dchip:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
 .rgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
 .rc{background:var(--soft);border-radius:16px;padding:14px}.rc b{display:block;font:600 30px/1.1 Newsreader,Georgia,serif}.rc span{color:var(--mute);font-size:13px}
 .rtop{display:flex;gap:14px;align-items:center;margin-top:6px}.rtop b{font:600 20px Newsreader,Georgia,serif}.rtop .mini{margin:4px 0 0}
+</style>
+<style>
+/* v22: concluir, resenha, exportar e capas, no visual B (linhas finas, nada de caixa dentro de caixa) */
+.rhead{display:flex;gap:16px;align-items:flex-end;padding-right:44px}
+.rhead .cv-m{width:64px;flex:none}
+.rhead .mute{margin:0;font-size:13px}
+.rhead h3{margin:3px 0 0;font-size:24px;line-height:1.15}
+.rhead .by{margin:4px 0 0}
+.rlab{display:block;margin:22px 0 6px;font-size:13px;font-weight:500;color:var(--mute)}
+.rlab .opt{font-weight:400}
+.dline.rdl{margin-top:14px;border-top:1px solid var(--line)}
+.rsed{display:block;width:100%;box-sizing:border-box;border:0;background:none;padding:0;resize:none;min-height:120px;font:400 19px/1.55 Newsreader,Georgia,serif;color:var(--ink)}
+.rsed::placeholder,.rsbig::placeholder{color:var(--mute)}
+.rsed:focus,.rsbig:focus{outline:none}
+.rsed:focus-visible,.rsbig:focus-visible{outline:none;box-shadow:0 2px 0 -.5px var(--link)}
+
+/* exportar e "pronto" */
+.xfmt{margin:8px 0 0}
+.xpw{display:flex;justify-content:center;margin:12px 0 0}
+.xpw .rprev.xprev{margin:0}
+.xpw:not(.mini) .rprev.xprev.story{width:100%;max-width:420px;height:auto;aspect-ratio:9/16}
+.xpw:not(.mini) .rprev.xprev.quadrado{width:100%;max-width:440px}
+.xpw.mini{margin-top:18px}
+.xpw.mini .rprev.xprev.story{height:min(40vh,384px);width:auto}
+.xpw.mini .rprev.xprev.quadrado{width:min(72%,270px)}
+.xpw.mini+.segc{display:flex;justify-content:center;margin-top:6px}
+.swrow{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;margin-top:16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:15px;cursor:pointer}
+.sw{-webkit-appearance:none;appearance:none;flex:none;width:51px;height:31px;margin:0;border:0;border-radius:16px;background:var(--line);position:relative;cursor:pointer;transition:background-color .2s}
+.sw::after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.sw:checked{background:var(--pri)}
+.sw:checked::after{transform:translateX(20px)}
+.sw:focus-visible{outline:2px solid var(--link);outline-offset:3px}
+.xnors{margin-top:16px}
+.sticky.xbar{gap:10px}
+.xbar .pri,.xbar .sec{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:12px;padding:0 16px}
+.xbar .sec{flex:1;border:0;background:var(--btn2)}
+.xbar .pri{flex:1.35}
+
+/* ficha: a resenha é texto de leitura */
+.rsbox{margin-top:22px}
+.rsbox .rlab{margin:0 0 6px}
+.rsbox .rstx{margin:0;white-space:pre-wrap;font:400 18px/1.55 Newsreader,Georgia,serif;overflow-wrap:anywhere;max-width:62ch}
+.rsbox .rstx.cut{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.rsant ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.rsant li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.rsant .rsold{flex-basis:100%;margin:2px 0 0;white-space:pre-wrap;font-size:14px;line-height:1.5;color:var(--mute);overflow-wrap:anywhere}
+
+/* editor de resenha */
+.rsf{display:flex;flex-direction:column}
+.rsbar{display:flex;justify-content:space-between;align-items:center;margin-top:-8px}
+.rsbar b{font-size:15px;font-weight:600}
+.rsbar .rsno{color:var(--mute);font-weight:500}
+.rsbook{display:flex;gap:12px;align-items:center;padding:10px 0 14px;border-bottom:1px solid var(--line)}
+.rsbook .cv-s{width:32px;flex:none}
+.rsbook p{margin:0 0 2px;font:500 17px/1.2 Newsreader,Georgia,serif}
+.rsbig{display:block;width:100%;box-sizing:border-box;border:0;background:none;padding:18px 0 0;resize:none;min-height:46vh;font:400 20px/1.6 Newsreader,Georgia,serif;color:var(--ink)}
+.rsfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;margin-top:8px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+.rsfoot .rsdel{color:light-dark(#b23a1d,#ff8a6b);font-weight:500;font-size:14px}
+
+/* trocar capa */
+.olg.cvg{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 18px;margin-top:18px}
+.cvg .pick{display:block;cursor:pointer}
+.cvg .pick .cv{display:block;width:100%;border-radius:2px 4px 4px 2px}
+.cvg .pick.on .cv{outline:3px solid var(--pri);outline-offset:3px}
+.cvg .pick small{display:block;margin-top:10px;font-size:13px;line-height:1.35;color:var(--mute);-webkit-line-clamp:3}
+.cvg .pick small b{display:block;font-size:13px;color:var(--ink);font-weight:600}
+.cvg .hint{grid-column:1/-1}
+.links.cvrows{margin-top:26px}
+.links .lnk.cvrow{justify-content:flex-start;gap:14px;padding:10px 0;text-align:left;font-weight:500}
+.cvrow svg{flex:none;color:var(--mute)}
+.cvrow span{display:flex;flex-direction:column;flex:1;color:var(--ink)}
+.cvrow small{margin-top:2px;font-size:13px;font-weight:400;color:var(--mute)}
+.olcq .rlab{margin-top:22px}
+.olcqr{display:flex;gap:8px}
+.olcqr input{flex:1;min-width:0;height:48px;box-sizing:border-box;border:1px solid var(--fld);border-radius:12px;background:var(--card);padding:0 14px;font:16px Figtree,system-ui,sans-serif;color:var(--ink)}
+.olcqr .sec{border-radius:12px;min-height:48px;border:0;background:var(--btn2)}
+
+/* recorte */
+.crw{position:relative;width:fit-content;max-width:100%;margin:14px auto 0;touch-action:none;-webkit-user-select:none;user-select:none}
+.crw img{display:block;max-width:100%;max-height:56vh;width:auto;height:auto}
+.crs{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.crh{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:0;background:none;padding:0;cursor:grab;touch-action:none}
+.crh::after{content:"";position:absolute;left:12px;top:12px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(15,76,92,.9),0 2px 6px rgba(0,0,0,.4);transition:transform .12s}
+.crh.on::after,.crh:focus-visible::after{transform:scale(1.25)}
+.crh:focus-visible{outline:none}
+.crd{margin:12px 0 0}
+
+/* capa tipográfica: uma letra só, cor do gênero, autor sobre uma régua fina */
+.fb.gv.f-tipo{padding:12cqw 10cqw 10cqw 14cqw}
+.fb.gv.f-tipo::before{display:none}
+.fb.gv.f-tipo::after{opacity:.22}
+.fb.gv.f-tipo b{font:600 15.5cqw/1.03 Newsreader,Georgia,serif;letter-spacing:-.01em;-webkit-line-clamp:6;text-shadow:none}
+.fb.gv.f-tipo.lw b{font-size:12.5cqw}
+.cv .fb.gv.f-tipo small{text-shadow:none;font:500 7.5cqw/1.25 Figtree,system-ui,sans-serif;border-top:1px solid color-mix(in srgb,currentColor 38%,transparent);padding-top:4cqw;opacity:.9}
+.fb.gv.f-tipo.sd b,.cv .fb.gv.f-tipo.sd small,.fb.gv.f-tipo.sl b,.cv .fb.gv.f-tipo.sl small{text-shadow:none}
+
+/* folhas altas com pouca coisa: a barra de ação fica no pé */
+.vcol{display:flex;flex-direction:column;min-height:100%}
+.vcol>.sticky{margin-top:auto}
+.vcol>:nth-last-child(2){margin-bottom:16px}
+.rbar>.pri{flex:1}
+.xund{min-height:32px;font-size:15px;margin-left:2px}
+.rsf{min-height:100%}
+.rsf .rsbig{flex:1}
+.rsfoot{margin-top:auto}
+.rsfoot span{flex:1}
+.rsfoot .rsdel{white-space:nowrap}
+/* avisos: ações em cor, sem sublinhado */
+.toast button{text-decoration:none;color:light-dark(#9fdfe1,#0f4c5c);font-weight:700;padding:0 4px}
+
 </style>
 </head>
 <body>
@@ -510,6 +614,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:44px;d
 <div class="modal" id="m" hidden><div class="sheet" role="dialog" aria-modal="true" id="mbody"></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
 <input type="file" id="cvin" accept="image/*" hidden>
+<input type="file" id="cvcam" accept="image/*" capture="environment" hidden>
 <input type="file" id="bkin" accept="application/json,.json" hidden>
 <div class="gate" id="gate" hidden>
   <div class="gcard" role="dialog" aria-modal="true" aria-labelledby="gt">
@@ -545,7 +650,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:44px;d
   </div>
 </div>
 
-<script src="app.js?v=20"></script>
+<script src="app.js?v=22"></script>
 <style>
 /* v17: sem cara de template.
    - Onda só onde ela significa algo: a borda do céu, o caminho do sol e o gráfico da maré. O resto separa por espaço e linha reta fina.
@@ -949,6 +1054,17 @@ footer{display:none}
 .frd{stroke:var(--sea2);stroke-width:1.3}.frn{stroke:var(--leader);stroke-width:1.3}.frc{stroke:var(--coral);stroke-width:2;stroke-linecap:round}.frm{fill:var(--ink);transition:cx .2s}
 .frl{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:2px}
 @media (prefers-reduced-motion:reduce){.fsi,.fsi .cv,.hz .sun,.frm{transition:none}}
+</style>
+<style>
+/* v21: resenha e exportar leitura */
+.rsbox .rstx{margin:8px 0 0;white-space:pre-wrap;font:400 16px/1.6 Newsreader,Georgia,serif;max-width:62ch;overflow-wrap:anywhere}
+.rsbox .rsold{margin:12px 0 0;white-space:pre-wrap;font-size:14px;line-height:1.5;color:var(--mute);overflow-wrap:anywhere}
+.rsbox .rsold small{display:block;font-size:12px;margin-bottom:2px}
+#rsf textarea{min-height:220px}
+.pickg>li.mute{grid-column:1/-1}
+.rprev.xprev{margin:14px auto 0}
+.rprev.xprev.story{width:auto;max-width:100%;height:min(58vh,520px);aspect-ratio:9/16}
+.rprev.xprev.quadrado{width:min(100%,360px);height:auto;aspect-ratio:1}
 </style>
 </body>
 </html>

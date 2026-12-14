@@ -188,7 +188,7 @@ function fix(d){
   for(const [id,x] of Object.entries(obj(d.ed)))if(own(BASE,id)){const c=cleanBook(x,BASE[id]);if(c)ed[id]=c}
   build(custom,ed);
   const seen=new Set(),ok=id=>typeof id==='string'&&own(B,id)&&!seen.has(id);
-  const done=(Array.isArray(d.done)?d.done:[]).filter(x=>x&&ok(x.id)&&seen.add(x.id)).map(x=>{const o={id:x.id,r:int(x.r,0,5,0),at:ATRE.test(str(x.at,10))?str(x.at,10):'',m:int(x.m,0,9e15,0)};if(x.pr!==undefined&&x.pr!==null&&x.pr!==''&&isFinite(+x.pr))o.pr=int(x.pr,0,20000,0);const an=antOk(x.ant);if(an.length)o.ant=an;return o});
+  const done=(Array.isArray(d.done)?d.done:[]).filter(x=>x&&ok(x.id)&&seen.add(x.id)).map(x=>{const o={id:x.id,r:int(x.r,0,5,0),at:ATRE.test(str(x.at,10))?str(x.at,10):'',m:int(x.m,0,9e15,0)};if(x.pr!==undefined&&x.pr!==null&&x.pr!==''&&isFinite(+x.pr))o.pr=int(x.pr,0,20000,0);const an=antOk(x.ant);if(an.length)o.ant=an;const rv=rsOk(x.rs);if(rv)o.rs=rv;return o});
   const order=(Array.isArray(d.order)?d.order:[]).filter(id=>ok(id)&&seen.add(id));
   const nao=(Array.isArray(d.nao)?d.nao:[]).filter(id=>ok(id)&&seen.add(id));
   const gone=(Array.isArray(d.gone)?d.gone:[]).filter(id=>ok(id)&&seen.add(id));
@@ -220,7 +220,7 @@ function fix(d){
   for(const [k,v] of Object.entries(obj(d.re))){
     if(!own(B,k))continue;const o=obj(v),x={r:int(o.r,0,5,0),at:ATRE.test(str(o.at,10))?str(o.at,10):''};
     if(o.pr!==undefined&&o.pr!==null&&o.pr!==''&&isFinite(+o.pr))x.pr=int(o.pr,0,20000,0);
-    const an=antOk(o.ant);if(an.length)x.ant=an;
+    const an=antOk(o.ant);if(an.length)x.ant=an;{const rv=rsOk(o.rs);if(rv)x.rs=rv}
     if(order.includes(k))re[k]=x;else if(!seen.has(k)){seen.add(k);done.push(deRe(k,x,Date.now()));delete rm[k]}
   }
   const out={v:4,m1:true,q,ses,goal,lg,setup:lg||!!d.setup,pace:int(d.pace,0,12,0),ts:+d.ts||0,touched:!!d.touched,done,order,nao,gone,blk,bl,paused,re,cov,custom,ed,pg,log,st,notes,rm,av:int(d.av,0,1e6,0)};
@@ -313,7 +313,7 @@ function detach(id){
 function toTrail(id,where){
   keep();const d=detach(id);delete S.re[id];
   /* releitura: guarda a leitura anterior (data, nota e páginas) e zera o marcador de página */
-  if(d){const o={r:d.r,at:d.at},tot=pagesOf(id);if(d.at&&tot)o.pr=offLog(d);if(d.ant&&d.ant.length)o.ant=d.ant;S.re[id]=o;delete S.st[id];delete S.paused[id];if(S.pg[id])S.pg[id].c=0}
+  if(d){const o={r:d.r,at:d.at},tot=pagesOf(id);if(d.at&&tot)o.pr=offLog(d);if(d.ant&&d.ant.length)o.ant=d.ant;if(d.rs)o.rs=d.rs;S.re[id]=o;delete S.st[id];delete S.paused[id];if(S.pg[id])S.pg[id].c=0}
   const cur=S.order[0];
   if(where==='now'){S.order.unshift(id);if(cur&&!own(S.re,cur))S.paused[cur]=true;if(S.order[1])setBlock(id,blockOf(S.order[1]))}
   else if(where==='next'&&S.order.length){S.order.splice(1,0,id);setBlock(id,blockOf(S.order[0]));rebalance(2)}
@@ -328,16 +328,16 @@ function toLib(id){
   if(S.lg&&!B[id].lib&&!S.gone.includes(id))S.gone.push(id);save();toast(B[id].t+' voltou pra biblioteca.',true);
 }
 function notRead(id){if(own(S.re,id)){toLib(id);return}keep();detach(id);S.nao.push(id);save();toast(B[id].t+' foi pra "não vou ler".',true)}
-function markRead(id,r,at){
+function markRead(id,r,at,rs){
   keep();const inOrder=S.order.includes(id),old=S.re[id];detach(id);delete S.re[id];delete S.paused[id];
   if(!r&&old&&old.r)r=old.r;
   const when=at===undefined?(inOrder?today():''):(okAt(at)?at:'');
-  const rec={id,r:r||0,at:when},tot=pagesOf(id);
-  if(S.st[id]&&tot)rec.pr=Math.max(0,tot-((S.pg[id]&&S.pg[id].c)||0));
+  const rec={id,r:r||0,at:when};
+  {const pr=prDe(id);if(pr!==undefined)rec.pr=pr}{const v=rsOk(rs);if(v)rec.rs=v}
   if(old)withAnt(rec,old);
   S.done.push(rec);
   if(inOrder){if(S.pg[id]&&S.pg[id].t)S.pg[id].c=S.pg[id].t;if(when===today()&&!own(S.log,today()))S.log[today()]=0}
-  save();toast(B[id].t+(inOrder?' concluído.':' foi pra estante.')+(r?' '+'★'.repeat(r):''),true);
+  save();toast(B[id].t+(inOrder?' concluído.':' foi pra estante.')+(r?' '+'★'.repeat(r):''),true,{act:'exp',id,label:'Exportar'});
 }
 
 /* ---------- Montar a trilha ----------
@@ -395,7 +395,7 @@ function onbRender(){
 <p class="hint" style="margin-top:14px">Antes, vou te perguntar quais livros você já leu. Dá pra mudar tudo depois.</p>
 <div class="links">${!o.reset&&cloud?'<button class="lnk" data-act="importar">Tenho um backup</button>':''}${o.reset?'<button class="lnk" data-act="close">Cancelar</button>':''}</div>`;
   }else if(o.step==='lidos'){
-    h=onbPick(o.lidos,onbLidosIds(o),'Quais desses você já leu?','Toque nas capas',o.mode==='montar'?'quero':'fim',o.mode==='review'?'':'inicio',o.dates).replace('<ol class="pickg"',onbFilters(o)+'<p class="hint" style="margin:6px 0 0">'+(o.mode==='review'?'Toque na capa de um livro que você leu: ele vai pra estante e já pergunta o mês. Tudo fica salvo na hora.':'Toque na capa de um livro que você leu e diga o mês em que terminou. Não lembra? É só pular.')+'</p><ol class="pickg"');
+    h=onbPick(o.lidos,onbLidosIds(o),'Quais desses você já leu?','Toque nas capas',o.mode==='montar'?'quero':'fim',o.mode==='review'?'':'inicio',o.dates).replace('<ol class="pickg"',onbFilters(o)+'<p class="hint" style="margin:6px 0 0">'+(o.mode==='review'?'Toque na capa de um livro que você leu: ele vai pra estante e já pergunta o mês. Tudo fica salvo na hora.':'Toque na capa de um livro que você leu e diga o mês em que terminou. Não lembra? É só pular.')+'</p><ol class="pickg"').replace('</ol>\n<div class="sticky">','</ol>'+onbOlLidos(o)+'\n<div class="sticky">').replace('placeholder="Buscar título ou autor"','placeholder="Buscar qualquer livro"');
   }else if(o.step==='quero'){
     const ids=catalogIds().filter(id=>!o.lidos.has(id)).sort(byTitle);
     h=onbPick(o.quero,ids,'O que você quer ler?','Busque qualquer livro ou escolha entre as sugestões. Eu ordeno tudo no próximo passo.','ritmo','lidos').replace('<input class="search" id="oq" type="search" placeholder="Buscar título ou autor"','<input class="search" id="oq" type="search" placeholder="Buscar qualquer livro"').replace('<ol class="pickg"',onbQueroTop(o)+'<h4 class="sh">Sugestões, de A a Z</h4><ol class="pickg"');
@@ -421,7 +421,7 @@ function onbFinish(){
   const old=new Map(S.done.map(x=>[x.id,x]));
   const lidos=[...o.lidos].filter(id=>own(B,id));
   /* desmarcados voltam pra biblioteca; marcados saem da trilha e vão pra estante */
-  S.done=S.done.filter(x=>o.lidos.has(x.id)).concat(lidos.filter(id=>!old.has(id)).map(id=>({id,r:0,at:''})));
+  S.done=S.done.filter(x=>o.lidos.has(x.id)).concat(lidos.filter(id=>!old.has(id)).map(id=>{const o={id,r:0,at:''},pr=prDe(id);if(pr!==undefined)o.pr=pr;return o}));
   for(const x of S.done)if(o.dates.has(x.id)){const v=o.dates.get(x.id);x.at=okAt(v)?v:''}
   for(const id of lidos){S.order=S.order.filter(x=>x!==id);S.nao=S.nao.filter(x=>x!==id);if(own(S.re,id)){const x=S.done.find(d=>d.id===id);if(x)withAnt(x,S.re[id])}delete S.re[id]}
   if(o.mode==='pronta')usarPronta();
@@ -477,22 +477,13 @@ function olForm(){
 }
 function olPick(k){
   const x=M&&M.ol&&M.ol[k],f=$('#bf');if(!x||!f)return;
-  M.olLock=true;f.elements.namedItem('t').value=x.t;if(x.a)f.elements.namedItem('a').value=x.a;
-  M.cu=x.c?olCover(x.c,'L'):'';M.pages=x.p||0;$('#olr').hidden=true;{const pe=f.elements.namedItem('pp');if(pe&&x.p)pe.value=x.p;const ge=f.elements.namedItem('g');if(ge&&x.g&&!ge.value)ge.value=x.g}
+  M.olLock=true;const te=f.elements.namedItem('t'),dig=te.value.trim(),mant=dig.length>=3&&!tituloParece(dig,x.t),cc=capaIrma(x,M.ol);
+  te.value=mant?dig.charAt(0).toUpperCase()+dig.slice(1):x.t;if(x.a)f.elements.namedItem('a').value=x.a;
+  M.cu=cc?olCover(cc,'L'):'';M.pages=x.p||0;$('#olr').hidden=true;{const pe=f.elements.namedItem('pp');if(pe&&x.p)pe.value=x.p;const ge=f.elements.namedItem('g');if(ge&&x.g&&!ge.value)ge.value=x.g}
   const fl=f.elements.namedItem('cv');if(fl)fl.value='';
   formPreview();
-  $('#fcvn').textContent=x.c?'Capa da Open Library'+(x.p?' · '+x.p+' páginas':''):'Sem capa na Open Library: o app desenha uma.';
+  $('#fcvn').textContent=cc?(mant?'Capa da edição "'+x.t+'" (Open Library)':'Capa da Open Library')+(x.p?' · '+x.p+' páginas':''):'Sem capa na Open Library: o app usa a capa tipográfica.';
   setTimeout(()=>{if(M)M.olLock=false},600);
-}
-async function olCoverSearch(id){
-  const b=B[id];
-  modal(`<h3>Buscar capa</h3><p class="mute">${esc(b.t)}${b.a?', '+esc(b.a):''}</p><ol class="olg" id="olg"><li class="hint">Procurando na Open Library...</li></ol><div class="links"><button class="lnk" data-act="book" data-id="${id}">Voltar</button></div>`,{type:'olc',id});
-  try{
-    const R=(await olSearch(b.t+' '+(b.a||''))).filter(x=>x.c);
-    if(!M||M.type!=='olc'||M.id!==id)return;
-    M.ol=R;
-    $('#olg').innerHTML=R.length?R.map((x,k)=>`<li><button class="pick" data-act="olc-pick" data-k="${k}"><span class="cv cv-f"><img src="${olCover(x.c,'M')}" alt="" loading="lazy" referrerpolicy="no-referrer"></span><small>${esc([x.y||'',x.p?x.p+' p.':''].filter(Boolean).join(' · '))}</small></button></li>`).join(''):'<li class="hint">Nenhuma capa encontrada. Dá pra enviar uma foto pelo "Enviar uma capa".</li>';
-  }catch(e){const g=$('#olg');if(g)g.innerHTML='<li class="hint">Sem conexão com a Open Library agora.</li>'}
 }
 function setCu(id,url){
   if(!own(B,id)||(url&&!CURE.test(url)))return;keep();
@@ -630,7 +621,7 @@ function mpSet(v){
   if(k==='onb'&&ONB&&own(B,id))onbDate(id,v);
   else if(k==='book'&&own(B,id))setDoneAt(id,v);
 }
-document.addEventListener('change',e=>{if(e.target.id==='mpys'&&MP){MP.y=+e.target.value;mpSync()}});
+document.addEventListener('change',e=>{if(e.target.id==='mpys'&&MP){MP.y=+e.target.value;mpSync()}if(e.target.id==='xrs'&&M&&M.type==='exp'){M.rs=e.target.checked;UI.xr=M.rs;storeUI();expPrev()}});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&MP){e.stopImmediatePropagation();e.preventDefault();mpClose()}},true);
 function mpAct(a,el){
   if(a==='mp-open')mpOpen(el);
@@ -654,7 +645,7 @@ function reviewApply(id,on){
   const i=S.done.findIndex(x=>x.id===id);
   if(on&&i<0){
     const old=ONB.removed&&ONB.removed[id],v=ONB.dates.get(id)||'';
-    const rec=old?Object.assign({},old,{at:okAt(v)?v:old.at||''}):{id,r:0,at:okAt(v)?v:''};if(own(S.re,id))withAnt(rec,S.re[id]);S.done.push(rec);
+    const rec=old?Object.assign({},old,{at:okAt(v)?v:old.at||''}):{id,r:0,at:okAt(v)?v:''};if(rec.pr===undefined){const pr=prDe(id);if(pr!==undefined)rec.pr=pr}if(own(S.re,id))withAnt(rec,S.re[id]);S.done.push(rec);
     S.order=S.order.filter(x=>x!==id);S.nao=S.nao.filter(x=>x!==id);delete S.re[id];delete S.paused[id];
   }else if(!on&&i>=0){(ONB.removed=ONB.removed||{})[id]=S.done[i];S.done.splice(i,1)}
   else return;
@@ -722,6 +713,8 @@ function offLog(x){
   if(x.old)return x.pr!==undefined?Math.min(x.pr,tot||x.pr):tot;
   if(!S.st[x.id])return tot;
   if(x.pr!==undefined)return Math.min(x.pr,tot||x.pr);
+  /* marcado como lido pela lista antes da v21: o marcador parou antes do fim, então vale o que faltava */
+  {const p=S.pg[x.id];if(p&&p.t&&p.c<p.t)return Math.max(0,tot-p.c)}
   /* terminado antes da v18: desconta o que o diário registrou entre o começo e o fim */
   const a=S.st[x.id],z=x.at?(x.at.length===10?x.at:x.at+'-31'):today();
   let lg=0;for(const [k,v] of Object.entries(S.log))if(k>=a&&k<=z)lg+=+v||0;
@@ -828,201 +821,20 @@ function genreOf(b){
 }
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const rr=(r,a,b)=>a+(b-a)*r(),ri=(r,a,b)=>Math.floor(rr(r,a,b+1)),pick=(r,a)=>a[Math.floor(r()*a.length)],f1=n=>Math.round(n*10)/10;
-const GPALS={
-  t:[['#0d0d0d','#2b0f12','#b3121b','#f2e9e4'],['#0b1a12','#16301f','#8fd14f','#e8f5d0'],['#1a1423','#3d2c4a','#e0c35f','#f5efe0'],['#14171f','#2c3442','#c9d6df','#eef2f5'],['#200b0b','#5c1a1a','#ff6b35','#ffe8d6']],
-  s:[['#111111','#262626','#f2c200','#f5f5f5'],['#0f1b2d','#1c2e4a','#e63946','#f1faee'],['#2b2b2b','#424242','#d00000','#eaeaea'],['#f2efe6','#d9d4c7','#b80c09','#1a1a1a']],
-  r:[['#ffd6e0','#ffb3c6','#e5383b','#5a1a2b'],['#fde2e4','#fad2e1','#c9184a','#3d0c1a'],['#ffe5d9','#ffcad4','#9d4edd','#3c096c'],['#2d1e2f','#5a3a5d','#f4acb7','#ffe5ec'],['#fff1e6','#f8edeb','#e07a5f','#3d405b']],
-  f:[['#0b132b','#1c2541','#f4d35e','#f5f5f5'],['#240046','#3c096c','#ff9e00','#f8edff'],['#081c15','#1b4332','#95d5b2','#f1faee'],['#03045e','#0077b6','#90e0ef','#e9fbff'],['#3a0ca3','#7209b7','#f72585','#fdf0ff']],
-  x:[['#0d1b2a','#1b263b','#00f5d4','#e0fbfc'],['#10002b','#240046','#ff00c8','#f8f0ff'],['#001219','#005f73','#ee9b00','#e9d8a6'],['#f1f1f1','#d9d9d9','#ff4d00','#111111'],['#05050a','#1a1a2e','#e94560','#eeeeee']],
-  l:[['#f3ede2','#e3d9c6','#7b2d26','#1f1f1f'],['#1d3557','#24406a','#e9c46a','#f1faee'],['#283618','#3a5a40','#dda15e','#fefae0'],['#e8e3d3','#cfc6ae','#2f3e46','#1b1b1b'],['#6d2e46','#8a4a62','#ecd9c6','#fbf5ef'],['#ee7b30','#f4f1ea','#1f1f1f','#1f1f1f']],
-  p:[['#f6f1eb','#e9dfd3','#b56576','#2b2d42'],['#eaf4f4','#cce3de','#6b9080','#1b3a34'],['#fdf0d5','#f5dfbb','#c1121f','#3a2e39'],['#e0e1dd','#c9cbc6','#415a77','#0d1b2a']],
-  n:[['#f8f9fa','#e9ecef','#e63946','#212529'],['#212529','#343a40','#ffd166','#f8f9fa'],['#e9f5db','#cfe1b9','#2d6a4f','#1b4332'],['#edf2fb','#d7e3fc','#3a86ff','#0b2545']]
-};
-const bgv=(p,dir)=>`<defs><linearGradient id="g" x1="0" y1="0" x2="${dir?1:0}" y2="1"><stop offset="0" stop-color="${p[0]}"/><stop offset="1" stop-color="${p[1]}"/></linearGradient></defs><rect width="200" height="300" fill="url(#g)"/>`;
-function stars(r,n,col,y0,y1,op){let s='';for(let i=0;i<n;i++)s+=`<circle cx="${f1(rr(r,4,196))}" cy="${f1(rr(r,y0,y1))}" r="${f1(rr(r,.4,1.4))}" fill="${col}" opacity="${f1(rr(r,op||.4,1))}"/>`;return s}
-function branch(r,x,y,a,len,w,d,out){if(d===0||len<4)return;const x2=x+Math.cos(a)*len,y2=y+Math.sin(a)*len;out.push(`<path d="M${f1(x)} ${f1(y)}L${f1(x2)} ${f1(y2)}" stroke-width="${f1(w)}"/>`);const n=ri(r,2,3);for(let i=0;i<n;i++)branch(r,x2,y2,a+rr(r,-.75,.75),len*rr(r,.58,.78),w*.62,d-1,out)}
-function tentacle(x,y,h,w,c,sway){return `<path d="M${f1(x-w)} ${f1(y)} C ${f1(x-w+sway)} ${f1(y-h*.4)}, ${f1(x-sway)} ${f1(y-h*.7)}, ${f1(x+sway*.6)} ${f1(y-h)} C ${f1(x-sway*.2+w*.3)} ${f1(y-h*.7)}, ${f1(x+w+sway*.5)} ${f1(y-h*.4)}, ${f1(x+w)} ${f1(y)} Z" fill="${c}"/>`}
-const leaf=(x,y,s,a,c,o)=>`<path transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(a)}) scale(${f1(s)})" d="M0 0 C 6 -6, 14 -4, 18 0 C 14 4, 6 6, 0 0Z" fill="${c}" opacity="${o||1}"/>`;
-const TPL={
-  t:[
-    (r,p)=>{const o=[];branch(r,rr(r,10,40),300,-1.45,70,9,6,o);branch(r,rr(r,160,190),300,-1.7,62,8,6,o);let bats='';for(let i=0;i<ri(r,3,6);i++){const x=rr(r,30,170),y=rr(r,40,130),s=rr(r,.5,1.1);bats+=`<path transform="translate(${f1(x)} ${f1(y)}) scale(${f1(s)})" d="M0 0 C -4 -5,-9 -4,-12 -1 C -9 -1,-7 1,-6 3 C -4 0,-2 1,0 3 C 2 1,4 0,6 3 C 7 1,9 -1,12 -1 C 9 -4,4 -5,0 0Z" fill="#000"/>`}
-      return {s:bgv(p)+`<circle cx="${f1(rr(r,70,130))}" cy="${f1(rr(r,70,100))}" r="${f1(rr(r,38,52))}" fill="${p[3]}" opacity=".92"/><g stroke="#000" stroke-linecap="round" fill="none">${o.join('')}</g>${bats}<rect y="268" width="200" height="32" fill="#000"/>`,pos:'pb',f:'creep',ink:p[3]}},
-    (r,p)=>{let t='';for(let i=0;i<ri(r,5,8);i++)t+=tentacle(rr(r,10,190),305,rr(r,90,170),rr(r,6,11),i%2?p[1]:'#000',rr(r,-30,30));
-      const cy=rr(r,150,175);return {s:bgv(p)+stars(r,40,p[3],0,140)+`<ellipse cx="100" cy="${f1(cy)}" rx="58" ry="30" fill="${p[3]}"/><circle cx="100" cy="${f1(cy)}" r="24" fill="${p[2]}"/><ellipse cx="100" cy="${f1(cy)}" rx="5" ry="20" fill="#000"/><path d="M42 ${f1(cy)} Q100 ${f1(cy-52)} 158 ${f1(cy)}" fill="none" stroke="#000" stroke-width="3"/>`+t,pos:'pt',f:'cinzel',ink:p[3]}},
-    (r,p)=>{const hx=rr(r,60,140);let win='';for(let i=0;i<4;i++)win+=`<rect x="${f1(hx-26+i*14)}" y="${f1(196)}" width="7" height="11" fill="${i===ri(r,0,3)?p[2]:'#000'}" opacity="${i===1?1:.9}"/>`;
-      return {s:bgv(p)+stars(r,25,p[3],0,120)+`<circle cx="${f1(rr(r,30,170))}" cy="60" r="18" fill="${p[3]}" opacity=".85"/><path d="M0 240 Q60 ${f1(rr(r,195,215))} 100 222 T200 230 V300 H0Z" fill="#000"/><path d="M${f1(hx-36)} 232 V196 L${f1(hx-24)} 170 L${f1(hx-12)} 196 V188 L${f1(hx+4)} 150 L${f1(hx+20)} 188 V196 L${f1(hx+30)} 176 L${f1(hx+40)} 196 V232Z" fill="#000"/>`+win+`<ellipse cx="100" cy="250" rx="140" ry="14" fill="${p[3]}" opacity=".12"/><ellipse cx="60" cy="262" rx="90" ry="9" fill="${p[3]}" opacity=".1"/>`,pos:'pt',f:'creep',ink:p[3]}},
-    (r,p)=>{let d='';for(let x=0;x<=200;x+=rr(r,12,22)){const h=rr(r,20,120);d+=`<path d="M${f1(x-5)} 0 V${f1(h)} a5 5 0 0 0 10 0 V0Z" fill="${p[2]}"/>`}
-      return {s:`<rect width="200" height="300" fill="${p[0]}"/><rect width="200" height="34" fill="${p[2]}"/>`+d+`<rect y="260" width="200" height="40" fill="${p[1]}"/>`,pos:'pb',f:'creep',ink:p[3]}},
-    (r,p)=>{let tr='';for(let l=0;l<3;l++)for(let x=-10;x<210;x+=rr(r,16,30)){const h=rr(r,70,140)-l*20,y=300-l*14;tr+=`<path d="M${f1(x)} ${f1(y)} L${f1(x+11)} ${f1(y-h)} L${f1(x+22)} ${f1(y)}Z" fill="${l===2?'#000':p[1]}" opacity="${l===0?.5:l===1?.8:1}"/>`}
-      let ey='';for(let i=0;i<ri(r,3,6);i++){const x=rr(r,25,175),y=rr(r,200,265);ey+=`<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="3" ry="1.6" fill="${p[2]}"/><ellipse cx="${f1(x+9)}" cy="${f1(y)}" rx="3" ry="1.6" fill="${p[2]}"/>`}
-      return {s:bgv(p)+stars(r,15,p[3],0,100,.2)+tr+ey,pos:'pt',f:'creep',ink:p[3]}}
-  ],
-  s:[
-    (r,p)=>{const tape=(y,a)=>`<g transform="translate(100 ${y}) rotate(${a})"><rect x="-170" y="-11" width="340" height="22" fill="#f2c200"/><text x="0" y="5" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="11" fill="#111" letter-spacing="1">NÃO ULTRAPASSE · CENA DO CRIME · NÃO ULTRAPASSE · CENA DO CRIME</text></g>`;
-      return {s:`<rect width="200" height="300" fill="${p[0]}"/>`+tape(f1(rr(r,150,175)),f1(rr(r,-24,-12)))+tape(f1(rr(r,190,215)),f1(rr(r,10,22))),pos:'pt',f:'type',ink:p[3]}},
-    (r,p)=>{const cx=rr(r,70,130),cy=rr(r,95,130);let c='';for(let i=1;i<=4;i++)c+=`<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${i*16}" fill="none" stroke="${p[3]}" stroke-width="${i===4?2:1}" opacity=".7"/>`;
-      return {s:`<rect width="200" height="300" fill="${p[0]}"/>`+c+`<path d="M${f1(cx)} ${f1(cy-80)}V${f1(cy+80)}M${f1(cx-80)} ${f1(cy)}H${f1(cx+80)}" stroke="${p[3]}" stroke-width="1"/><circle cx="${f1(cx+rr(r,-10,10))}" cy="${f1(cy+rr(r,-10,10))}" r="4" fill="${p[2]}"/>`,pos:'pb',f:'type',ink:p[3]}},
-    (r,p)=>{let d='';const cx=rr(r,80,120),cy=rr(r,120,150);for(let i=1;i<=13;i++){const rx=i*6,ry=i*8.5,w=rr(r,-2,2);d+=`<path d="M${f1(cx-rx)} ${f1(cy+w)} C ${f1(cx-rx)} ${f1(cy-ry)}, ${f1(cx+rx)} ${f1(cy-ry)}, ${f1(cx+rx)} ${f1(cy+w*2)} S ${f1(cx+rx*.3)} ${f1(cy+ry*.9)}, ${f1(cx-rx*.4)} ${f1(cy+ry*.7)}" fill="none" stroke="${p[2]}" stroke-width="1.6" opacity=".75"/>`}
-      return {s:`<rect width="200" height="300" fill="${p[0]}"/>`+d,pos:'pt',f:'type',ink:p[3]}},
-    (r,p)=>{const lx=rr(r,120,160);let rain='';for(let i=0;i<70;i++){const x=rr(r,0,210),y=rr(r,0,300);rain+=`<path d="M${f1(x)} ${f1(y)}l-4 12" stroke="${p[3]}" stroke-width=".6" opacity=".35"/>`}
-      return {s:`<rect width="200" height="300" fill="${p[0]}"/><path d="M${f1(lx)} 120 L${f1(lx-60)} 300 H${f1(lx+60)}Z" fill="${p[2]}" opacity=".18"/><rect x="${f1(lx-2)}" y="112" width="4" height="188" fill="#000"/><path d="M${f1(lx-12)} 112 h24 l-5 -10 h-14z" fill="#000"/><circle cx="${f1(lx)}" cy="116" r="4" fill="${p[2]}"/><path d="M${f1(lx-50)} 300 v-46 q0 -8 8 -9 l6 -1 l1 -6 a6 6 0 1 1 9 0 l1 6 l6 1 q8 1 8 9 v46z" fill="#000"/><rect x="${f1(lx-46)}" y="226" width="22" height="3" fill="#000"/>`+rain,pos:'pt',f:'play',ink:p[3]}},
-    (r,p)=>{let ln='';for(let y=40;y<240;y+=9)ln+=`<rect x="20" y="${y}" width="${f1(rr(r,90,160))}" height="3" fill="${p[1]}"/>`;
-      return {s:`<rect width="200" height="300" fill="${p[0]}"/>`+ln+`<g transform="translate(${f1(rr(r,90,120))} ${f1(rr(r,120,160))}) rotate(${f1(rr(r,-22,-10))})"><rect x="-62" y="-16" width="124" height="32" rx="3" fill="none" stroke="${p[2]}" stroke-width="3"/><text x="0" y="7" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="17" letter-spacing="2" fill="${p[2]}">CONFIDENCIAL</text></g>`,pos:'pb',f:'type',ink:p[3]}}
-  ],
-  f:[
-    (r,p)=>{const cx=rr(r,70,130);return {s:bgv(p)+stars(r,60,p[3],0,180)+`<path d="M0 250 L40 ${f1(rr(r,190,215))} L80 240 L120 ${f1(rr(r,180,205))} L160 235 L200 ${f1(rr(r,195,215))} V300 H0Z" fill="${p[1]}"/><path d="M${f1(cx-30)} 262 V226 h8 v-14 l6 -10 l6 10 v14 h6 V200 l8 -14 l8 14 v26 h6 v-14 l6 -10 l6 10 v14 h8 V262Z" fill="#000"/><path d="M${f1(cx)} 186 v-12 l10 4 -10 4" fill="${p[2]}"/><path d="M0 262 Q100 245 200 262 V300 H0Z" fill="#000"/>`,pos:'pt',f:'cinzel',ink:p[3]}},
-    (r,p)=>{const x=rr(r,70,130),y=rr(r,70,110);let c='',pts=[];for(let i=0;i<6;i++)pts.push([rr(r,25,175),rr(r,150,250)]);c+=`<path d="M${pts.map(q=>f1(q[0])+' '+f1(q[1])).join(' L')}" fill="none" stroke="${p[3]}" stroke-width=".7" opacity=".6"/>`+pts.map(q=>`<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="2.2" fill="${p[2]}"/>`).join('');
-      return {s:bgv(p)+stars(r,40,p[3],0,300,.3)+`<circle cx="${f1(x)}" cy="${f1(y)}" r="34" fill="${p[2]}"/><circle cx="${f1(x+14)}" cy="${f1(y-8)}" r="30" fill="${p[0]}"/>`+c,pos:'pb',f:'cinzel',ink:p[3]}},
-    (r,p)=>({s:bgv(p)+stars(r,30,p[3],0,300,.3)+`<defs><radialGradient id="pg" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="${p[2]}"/><stop offset="1" stop-color="${p[2]}" stop-opacity="0"/></radialGradient></defs><ellipse cx="100" cy="190" rx="80" ry="100" fill="url(#pg)" opacity=".7"/><path d="M60 270 V170 a40 40 0 0 1 80 0 V270" fill="none" stroke="${p[3]}" stroke-width="5"/><path d="M50 270 h100 M40 280 h120 M30 290 h140" stroke="${p[3]}" stroke-width="3" opacity=".7"/>`,pos:'pt',f:'cinzel',ink:p[3]}),
-    (r,p)=>{let tr='',fl='';for(let x=-10;x<210;x+=rr(r,18,30)){const h=rr(r,100,180);tr+=`<path d="M${f1(x)} 300 L${f1(x+13)} ${f1(300-h)} L${f1(x+26)} 300Z" fill="#000" opacity=".85"/>`}for(let i=0;i<26;i++)fl+=`<circle cx="${f1(rr(r,10,190))}" cy="${f1(rr(r,150,290))}" r="${f1(rr(r,1,2.4))}" fill="${p[2]}" opacity="${f1(rr(r,.5,1))}"/>`;
-      return {s:bgv(p)+tr+fl,pos:'pt',f:'cinzel',ink:p[3]}},
-    (r,p)=>({s:bgv(p)+`<circle cx="100" cy="150" r="62" fill="none" stroke="${p[2]}" stroke-width="2" stroke-dasharray="2 5" opacity=".8"/><circle cx="100" cy="150" r="52" fill="none" stroke="${p[3]}" stroke-width=".8" opacity=".5"/><path d="M100 62 L108 90 V200 L100 214 L92 200 V90Z" fill="${p[3]}"/><rect x="78" y="196" width="44" height="6" rx="2" fill="${p[2]}"/><rect x="96" y="202" width="8" height="30" fill="${p[2]}"/><circle cx="100" cy="238" r="7" fill="${p[2]}"/>`,pos:'pb',f:'cinzel',ink:p[3]})
-  ],
-  x:[
-    (r,p)=>{let c='';let x=rr(r,20,60),y=rr(r,120,160);for(let i=0;i<9;i++){const nx=r()<.5?x+rr(r,15,40):x,ny=nx===x?y+rr(r,-30,30):y;c+=`<path d="M${f1(x)} ${f1(y)}H${f1(nx)}V${f1(ny)}" fill="none" stroke="${p[2]}" stroke-width="1.6"/><circle cx="${f1(nx)}" cy="${f1(ny)}" r="3" fill="${p[0]}" stroke="${p[2]}" stroke-width="1.4"/>`;x=Math.min(185,nx);y=Math.max(70,Math.min(260,ny))}
-      for(let i=0;i<14;i++)c+=`<path d="M${f1(rr(r,0,200))} ${f1(rr(r,60,280))}h${f1(rr(r,10,40))}" stroke="${p[3]}" stroke-width=".7" opacity=".35"/>`;
-      return {s:`<rect width="200" height="300" fill="${p[0]}"/>`+c,pos:'pb',f:'orb',ink:p[3]}}
-  ],
-  l:[
-    (r,p)=>({s:`<rect width="200" height="300" fill="${p[0]}"/><rect width="200" height="92" fill="${p[2]}"/><rect y="226" width="200" height="74" fill="${p[2]}"/><rect x="60" y="250" width="80" height="26" rx="13" fill="${p[0]}" opacity=".9"/>`,pos:'pc',f:'play',ink:p[3],band:1}),
-    (r,p)=>{const o=`<path d="M0 -6 L6 0 L0 6 L-6 0Z" fill="${p[2]}"/>`;return {s:`<rect width="200" height="300" fill="${p[0]}"/><rect x="12" y="12" width="176" height="276" fill="none" stroke="${p[2]}" stroke-width="2"/><rect x="18" y="18" width="164" height="264" fill="none" stroke="${p[2]}" stroke-width=".8"/>`+[[18,18],[182,18],[18,282],[182,282]].map(([x,y])=>`<g transform="translate(${x} ${y})">${o}</g>`).join('')+`<path d="M70 236 h24 M106 236 h24" stroke="${p[2]}" stroke-width="1"/><circle cx="100" cy="236" r="3" fill="${p[2]}"/>`,pos:'pc',f:'play',ink:p[3]}},
-    (r,p)=>{let l='';const cx=rr(r,60,140),cy=rr(r,100,140),R=rr(r,34,46);for(let y=24;y<276;y+=4){const dy=Math.abs(y-cy);const half=dy<R?Math.sqrt(R*R-dy*dy):0;l+=half?`<path d="M20 ${y}H${f1(cx-half)}M${f1(cx+half)} ${y}H180" stroke="${p[2]}" stroke-width="1.2"/>`:`<path d="M20 ${y}H180" stroke="${p[2]}" stroke-width="1.2"/>`}
-      return {s:`<rect width="200" height="300" fill="${p[0]}"/><g opacity=".55">${l}</g>`,pos:'pt',f:'serif',ink:p[3]}},
-    (r,p,b)=>{const ini=(String(b.t||'?').replace(/^(O|A|Os|As|Um|Uma)\s+/i,'').trim()[0]||'?').toUpperCase();let lr='';for(let i=0;i<9;i++){const a=(200+i*13)*Math.PI/180,a2=(-20-i*13)*Math.PI/180;lr+=leaf(100+Math.cos(a)*56,150+Math.sin(a)*56,.9,i*13+110,p[2],.8)+leaf(100+Math.cos(a2)*56,150+Math.sin(a2)*56,.9,-i*13+70,p[2],.8)}
-      return {s:`<rect width="200" height="300" fill="${p[0]}"/><circle cx="100" cy="150" r="44" fill="none" stroke="${p[2]}" stroke-width="2"/><circle cx="100" cy="150" r="38" fill="${p[1]}"/><text x="100" y="166" text-anchor="middle" font-family="'Playfair Display',Georgia,serif" font-weight="700" font-size="44" fill="${p[3]}">${esc(ini)}</text>`+lr,pos:'pt',f:'play',ink:p[3]}}
-  ],
-  p:[
-    (r,p)=>{let l='';for(let i=0;i<ri(r,7,12);i++)l+=leaf(rr(r,10,190),rr(r,120,290),rr(r,.8,1.6),rr(r,0,360),i%2?p[2]:p[1],f1(rr(r,.5,.95)));return {s:`<rect width="200" height="300" fill="${p[0]}"/>`+l,pos:'pt',f:'serifi',ink:p[3]}}
-  ],
-  n:[
-    (r,p)=>{let c='';const cx=rr(r,70,130),cy=rr(r,90,130);for(let i=1;i<=9;i++){let d='';for(let k=0;k<=24;k++){const a=k/24*Math.PI*2,R=i*9*(1+.18*Math.sin(a*3+i));d+=(k?'L':'M')+f1(cx+Math.cos(a)*R*1.1)+' '+f1(cy+Math.sin(a)*R)}c+=`<path d="${d}Z" fill="none" stroke="${i%3?p[3]:p[2]}" stroke-width="${i%3?.7:1.4}" opacity=".7"/>`}return {s:`<rect width="200" height="300" fill="${p[0]}"/>`+c,pos:'pb',f:'sans',ink:p[3]}}
-  ]
-};
-/* v16: acabamento das capas desenhadas. Fundo em degradê suave, luz vinda do alto e sombra leve embaixo;
-   o grão de papel vem do CSS (.fb.gv::after), uma textura só para todas as capas. */
 function hx2(h){h=String(h).replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)||0)}
-function mixHex(a,b,t){const A=hx2(a),B=hx2(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
-function finishSvg(s){
-  let d='';
-  s=s.replace(/<rect width="200" height="300" fill="(#[0-9a-fA-F]{3,6})"\/>/,(m,c)=>{d+=`<linearGradient id="fg" x1="0" y1="0" x2=".55" y2="1"><stop offset="0" stop-color="${mixHex(c,'#fff6e8',.09)}"/><stop offset="1" stop-color="${mixHex(c,'#1a1208',.09)}"/></linearGradient>`;return '<rect width="200" height="300" fill="url(#fg)"/>'});
-  d+='<radialGradient id="fl" cx=".2" cy=".06" r="1"><stop offset="0" stop-color="#fff3dc" stop-opacity=".16"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="fs" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient>';
-  return `<defs>${d}</defs>`+s+'<rect width="200" height="300" fill="url(#fl)"/><rect width="200" height="300" fill="url(#fs)"/>';
-}
-function smooth(pts,closed){
-  const n=pts.length,P=i=>pts[closed?(i+n)%n:Math.max(0,Math.min(n-1,i))];let d=`M${f1(pts[0][0])} ${f1(pts[0][1])}`;
-  for(let i=0;i<(closed?n:n-1);i++){const p0=P(i-1),p1=P(i),p2=P(i+1),p3=P(i+2);d+=` C${f1(p1[0]+(p2[0]-p0[0])/6)} ${f1(p1[1]+(p2[1]-p0[1])/6)} ${f1(p2[0]-(p3[0]-p1[0])/6)} ${f1(p2[1]-(p3[1]-p1[1])/6)} ${f1(p2[0])} ${f1(p2[1])}`}
-  return d+(closed?'Z':'');
-}
-const NPALS={
-  r:[['#f4ece2','#e8d5c4','#c0392b','#2b1b17'],['#1f2a44','#2f3e5c','#f2b134','#f7f1e3'],['#f6d5c3','#ee9b7a','#7a1f2b','#2a1512'],['#e9f1ee','#bcd8d2','#d1495b','#1d3b3a'],['#fff4df','#ffd9a0','#e85d3f','#1f2a44']],
-  x:[['#f1efe9','#d9d4c7','#111111','#111111'],['#0b0b0b','#1a1a1a','#ff5a1f','#f5f5f5'],['#e8e2d0','#c9c1a8','#1d4e89','#111111'],['#0e2a47','#154a7a','#ffd23f','#f4f4f4'],['#f25c05','#f28705','#0d0d0d','#0d0d0d']],
-  l:[['#f3ede2','#1f3b57','#b5452b','#1d1d1d'],['#efe6d6','#2f5d50','#c9a227','#1b1b1b'],['#1d2b3a','#e9dcc3','#c0392b','#f3ede2']],
-  p:[['#f5f1e8','#e9e2d3','#b22222','#1b1b1b'],['#efe9dd','#ddd3bf','#1f3b73','#1b1b1b'],['#f7f3ea','#efe5cf','#d1495b','#2b2b2b']],
-  n:[['#efe6d2','#e2d5b8','#8a3b12','#2b2118'],['#1c4e80','#2a63a0','#ffffff','#ffffff'],['#f2f0ea','#e3ded2','#e4572e','#1b1b1b'],['#e8efe9','#cfdcd2','#2d6a4f','#1b2b22']]
-};
-const NTPL={
-  r:[
-    /* vaso de Rubin: dois perfis frente a frente desenhados pelo espaço vazio */
-    (r,p)=>{const ys=[104,124,138,147,156,164,171,178,185,194,204,216,236,256],ws=[46,38,31,33,13,25,19,24,18,29,21,34,38,44].map(w=>w+rr(r,-1.5,1.5));
-      const L=ys.map((y,i)=>[100-ws[i],y]),R=ys.map((y,i)=>[100+ws[i],y]).reverse();
-      return {s:`<rect width="200" height="300" fill="${p[0]}"/><path d="${smooth(L,false)} L${f1(R[0][0])} ${f1(R[0][1])} ${smooth(R,false).slice(1).replace(/^[^C]*/,'')} Z" fill="${p[2]}"/><rect x="40" y="256" width="120" height="2" fill="${p[2]}"/>`,pos:'pt',f:'play',ink:p[3],sub:'Perfis'}},
-    /* bordado no bastidor: dois fios que se cruzam uma vez, com um nó e a agulha ainda presa */
-    (r,p)=>{const L=pick(r,['#efe7da','#e9e4d8','#f3ece4']),c1=p[2],c2=pick(r,['#1f3b57','#2f5d50','#24425a','#6d4c41']),cx=100,cy=rr(r,178,182),R=52,X=rr(r,94,106),Y=cy+rr(r,-4,4);
-      const a=[[cx-R-6,cy-rr(r,26,36)],[cx-30,cy-rr(r,14,22)],[X,Y],[cx+28,cy+rr(r,14,22)],[cx+rr(r,34,40),cy+rr(r,34,40)]];
-      const b=[[cx-R-6,cy+rr(r,26,36)],[cx-28,cy+rr(r,14,20)],[X,Y],[cx+26,cy-rr(r,16,22)],[cx+rr(r,34,40),cy-rr(r,30,36)]];
-      const E=b[4],ang=Math.atan2(E[1]-b[3][1],E[0]-b[3][0])*180/Math.PI,A=a[4],an0=Math.atan2(A[1]-a[3][1],A[0]-a[3][0]);
-      const fr=[-.55,0,.55].map(t=>`M${f1(A[0])} ${f1(A[1])}l${f1(Math.cos(an0+t)*5)} ${f1(Math.sin(an0+t)*5)}`).join('');
-      const th=(pts,c)=>{const d=smooth(pts);return `<path d="${d}" fill="none" stroke="#000" stroke-opacity=".14" stroke-width="2.8" transform="translate(.7 1)" stroke-dasharray="4.6 2.4" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="2.6" stroke-dasharray="4.6 2.4" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".32" stroke-width=".8" stroke-dasharray="4.6 2.4" stroke-linecap="round"/>`};
-      return {s:`<defs><pattern id="ln" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 1.5H3" stroke="#000" stroke-opacity=".07" stroke-width=".9"/><path d="M1.5 0V3" stroke="#fff" stroke-opacity=".08" stroke-width=".9"/></pattern><clipPath id="hc"><circle cx="${cx}" cy="${f1(cy)}" r="${R}"/></clipPath><linearGradient id="hw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3c39a"/><stop offset="1" stop-color="#b98a5a"/></linearGradient></defs><rect width="200" height="300" fill="${p[0]}"/><ellipse cx="${cx+3}" cy="${f1(cy+5)}" rx="${R+8}" ry="${R+7}" fill="#000" opacity=".12"/><circle cx="${cx}" cy="${f1(cy)}" r="${R}" fill="${L}"/><g clip-path="url(#hc)"><rect width="200" height="300" fill="url(#ln)"/>`+th(a,c1)+th(b,c2)+`<circle cx="${f1(X)}" cy="${f1(Y)}" r="3.8" fill="none" stroke="${c1}" stroke-width="2"/><path d="${fr}" stroke="${c1}" stroke-width="1.1" stroke-linecap="round"/><g transform="translate(${f1(E[0])} ${f1(E[1])}) rotate(${f1(ang)})"><path d="M-2 0L30 0" stroke="#000" stroke-opacity=".15" stroke-width="2.6" stroke-linecap="round" transform="translate(.8 1.4)"/><path d="M-2 -1.4L26 -.45L32 0L26 .45L-2 1.4Z" fill="#cfd3d6"/><path d="M-2 -1.4L26 -.45L32 0" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width=".5"/><ellipse cx="3" cy="0" rx="3" ry=".7" fill="${L}"/></g></g><circle cx="${cx}" cy="${f1(cy)}" r="${R+3}" fill="none" stroke="url(#hw)" stroke-width="6"/><circle cx="${cx}" cy="${f1(cy)}" r="${R+5.4}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".8"/><rect x="${cx-5}" y="${f1(cy-R-12)}" width="10" height="10" rx="2" fill="#b98a5a"/><rect x="${cx-2}" y="${f1(cy-R-16)}" width="4" height="6" rx="1.5" fill="#9aa0a4"/>`,pos:'pt',f:'serifi',ink:p[3]}},
-    /* dois círculos que se sobrepõem: o encontro ganha uma terceira cor */
-    (r,p)=>{const cy=rr(r,178,184),d=rr(r,16,23),R=48,c1=p[2],c2=pick(r,['#2a9d8f','#1f4e9c','#e07a5f','#3d9aa6']),A=hx2(c1),B=hx2(c2),m='#'+A.map((v,i)=>Math.round(v*B[i]/255).toString(16).padStart(2,'0')).join('');
-      const g=(id,c)=>`<radialGradient id="${id}" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="${mixHex(c,'#ffffff',.24)}"/><stop offset="1" stop-color="${c}"/></radialGradient>`;
-      return {s:`<defs>${g('ga',c1)}${g('gb',c2)}${g('gm',m)}<clipPath id="ca"><circle cx="${f1(100-d)}" cy="${f1(cy)}" r="${R}"/></clipPath></defs><rect width="200" height="300" fill="${p[0]}"/><circle cx="${f1(100-d)}" cy="${f1(cy)}" r="${R}" fill="url(#ga)"/><circle cx="${f1(100+d)}" cy="${f1(cy)}" r="${R}" fill="url(#gb)"/><circle cx="${f1(100+d)}" cy="${f1(cy)}" r="${R}" fill="url(#gm)" clip-path="url(#ca)"/>`,pos:'pt',f:'play',ink:p[3]}},
-    /* flor prensada: pétalas translúcidas com nervuras, caule em diagonal e fita washi */
-    (r,p)=>{const cx=rr(r,108,118),cy=rr(r,158,164),n=ri(r,5,6),pc=pick(r,['#d98a8a','#c9705f','#e0a948','#e39a8f','#c25b4e']),lf='#7d8f5a',sc=mixHex(pc,'#000000',.3);
-      let s=`<defs><radialGradient id="pg" cx="0" cy="0" r="34" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${mixHex(pc,'#000000',.12)}"/><stop offset="1" stop-color="${mixHex(pc,'#ffffff',.38)}"/></radialGradient><linearGradient id="lg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${mixHex(lf,'#000000',.12)}"/><stop offset="1" stop-color="${mixHex(lf,'#ffffff',.28)}"/></linearGradient><pattern id="wt" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.5" height="5" fill="#fff" opacity=".4"/></pattern></defs><rect width="200" height="300" fill="${p[0]}"/>`;
-      s+=``;
-      const S0=[cx,cy+3],C=[cx-4,cy+56],ex=cx-rr(r,38,48),S2=[ex,236],B=t=>[0,1].map(i=>(1-t)*(1-t)*S0[i]+2*(1-t)*t*C[i]+t*t*S2[i]),Dv=t=>[0,1].map(i=>2*(1-t)*(C[i]-S0[i])+2*t*(S2[i]-C[i]));
-      s+=`<path d="M${f1(S0[0])} ${f1(S0[1])} Q${f1(C[0])} ${f1(C[1])} ${f1(S2[0])} ${f1(S2[1])}" fill="none" stroke="${lf}" stroke-width="2" stroke-linecap="round"/><path d="M${f1(S0[0]+.6)} ${f1(S0[1])} Q${f1(C[0]+.6)} ${f1(C[1])} ${f1(S2[0]+.6)} ${f1(S2[1])}" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width=".6"/>`;
-      const leaf=(t,side,sz)=>{const P=B(t),D=Dv(t),a=Math.atan2(D[1],D[0])*180/Math.PI+side*rr(r,50,70),L=28*sz,W=8*sz,pts=[[0,0]];for(let k=1;k<8;k++){const u=k/8;pts.push([L*u,-W*Math.sin(Math.PI*Math.pow(u,.8))])}pts.push([L,0]);for(let k=7;k>=1;k--){const u=k/8;pts.push([L*u,W*Math.sin(Math.PI*Math.pow(u,.8))*.9])}
-        return `<g transform="translate(${f1(P[0])} ${f1(P[1])}) rotate(${f1(a)})"><path d="${smooth(pts,true)}" fill="url(#lg)" opacity=".88"/><path d="M1 0L${f1(L*.92)} 0" stroke="${mixHex(lf,'#000000',.3)}" stroke-opacity=".5" stroke-width=".5"/>${[.3,.5,.7].map(u=>`<path d="M${f1(L*u)} 0l${f1(L*.1)} ${f1(-W*.55)}M${f1(L*u)} 0l${f1(L*.1)} ${f1(W*.5)}" stroke="${mixHex(lf,'#000000',.3)}" stroke-opacity=".35" stroke-width=".4"/>`).join('')}</g>`};
-      s+=leaf(.42,-1,1)+leaf(.66,1,.85);
-      const bp=B(.34),bd=[bp[0]-rr(r,20,26),bp[1]-rr(r,8,14)];
-      s+=`<path d="M${f1(bp[0])} ${f1(bp[1])} Q${f1(bp[0]-12)} ${f1(bp[1]+1)} ${f1(bd[0])} ${f1(bd[1])}" fill="none" stroke="${lf}" stroke-width="1.3" stroke-linecap="round"/><g transform="translate(${f1(bd[0])} ${f1(bd[1])}) rotate(-55)"><path d="M0 1 C 4 -1, 4 -8, 0 -12 C -4 -8, -4 -1, 0 1Z" fill="${mixHex(pc,'#000000',.08)}" opacity=".9"/><path d="M0 2 C 3 0, 3.5 -3, 2.5 -5 M0 2 C -3 0, -3.5 -3, -2.5 -5" fill="none" stroke="${lf}" stroke-width="1.1"/></g>`;
-      for(let k=0;k<n;k++){const L=rr(r,30,35),W=rr(r,13,16),pts=[[0,0]];for(let j=1;j<=8;j++){const t=j/9;pts.push([W*Math.sin(Math.PI*Math.pow(t,1.36))*rr(r,.94,1.05),-L*t])}pts.push([W*.22,-L*1.01],[0,-L*.94],[-W*.22,-L*1.01]);for(let j=8;j>=1;j--){const t=j/9;pts.push([-W*Math.sin(Math.PI*Math.pow(t,1.36))*rr(r,.94,1.05),-L*t])}
-        const T=`translate(${f1(cx)} ${f1(cy)}) rotate(${f1(k/n*360+rr(r,-10,10))})`;
-        s+=`<g transform="${T}"><path d="${smooth(pts,true)}" fill="url(#pg)" opacity=".8"/>${[-.28,0,.28].map(a=>`<path d="M0 -3L${f1(Math.sin(a)*L*.78)} ${f1(-Math.cos(a)*L*.78)}" stroke="${sc}" stroke-opacity=".3" stroke-width=".45"/>`).join('')}</g>`}
-      for(let k=0;k<11;k++){const a=k/11*Math.PI*2+rr(r,-.1,.1),R=rr(r,6.5,8.5);s+=`<path d="M${f1(cx+Math.cos(a)*3)} ${f1(cy+Math.sin(a)*3)}L${f1(cx+Math.cos(a)*R)} ${f1(cy+Math.sin(a)*R)}" stroke="#8a6a2f" stroke-width=".55"/><circle cx="${f1(cx+Math.cos(a)*R)}" cy="${f1(cy+Math.sin(a)*R)}" r="1" fill="#b08a3e"/>`}
-      s+=`<circle cx="${f1(cx)}" cy="${f1(cy)}" r="3.6" fill="#a07a35"/><circle cx="${f1(cx-1)}" cy="${f1(cy-1)}" r="1.2" fill="#e6c77a" opacity=".8"/>`;
-      const tape=(P,a,w)=>{const h=10,zz=(x)=>{let d='';for(let y=0;y<=h;y+=2)d+=`L${f1(x+((y/2)%2?1.4:-1.4))} ${y}`;return d};return `<g transform="translate(${f1(P[0])} ${f1(P[1])}) rotate(${f1(a)}) translate(${f1(-w/2)} ${-h/2})"><path d="M0 0H${w}${zz(w).replace('L','L')}H0${zz(0).split('L').reverse().join('L').replace(/L$/,'')}Z" fill="#f3e6cf" opacity=".72"/><path d="M0 0H${w}${zz(w)}H0Z" fill="url(#wt)" opacity=".5"/></g>`};
-      s+=tape(B(.62),rr(r,-28,-14),38)+tape(B(.96),rr(r,8,18),26);
-      return {s,pos:'pt',f:'serifi',ink:p[3]}},
-    /* duas escovas de dente em close, encostadas pela ponta, com uma tira de pasta ligando as duas */
-    (r,p)=>{const ax=100,ay=rr(r,184,190),th=rr(r,12,16),c1=p[2],c2=pick(r,['#2a9d8f','#3d6f8f','#e9b44c','#7fa889'].filter(c=>hx2(c).reduce((a,v,i)=>a+Math.abs(v-hx2(c1)[i]),0)>90)),tf=pick(r,['#d8f1ec','#fde3d8','#e3eefb']);
-      const gr=(id,c)=>`<linearGradient id="${id}" x1="0" y1="-9" x2="0" y2="9" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${mixHex(c,'#ffffff',.35)}"/><stop offset=".4" stop-color="${c}"/><stop offset="1" stop-color="${mixHex(c,'#000000',.25)}"/></linearGradient>`;
-      const tufts=()=>{let t='';for(let k=0;k<7;k++){const x=-34+k*4.1,h=12+Math.abs(k-3)*.9;t+=`<rect x="${f1(x)}" y="${f1(-6-h)}" width="3.5" height="${f1(h+1)}" rx="1.6" fill="${k%2?tf:'#fbfbf8'}"/><rect x="${f1(x+.5)}" y="${f1(-5.5-h)}" width="1" height="${f1(h-1)}" rx=".5" fill="#fff" opacity=".7"/>`}return t};
-      const brush=g=>`<path d="M-200 -8.5L-58 -7.5Q-50 -7 -46 -3.6L-40 -3.6Q-38 -7 -33 -7L-3 -7Q1 -7 1 -3L1 3Q1 7 -3 7L-33 7Q-38 7 -40 3.6L-46 3.6Q-50 7 -58 7.5L-200 8.5Z" fill="url(#${g})"/><rect x="-140" y="-5.2" width="62" height="10.4" rx="5.2" fill="#fff" opacity=".18"/><path d="M-200 -6L-60 -5.2" stroke="#fff" stroke-opacity=".45" stroke-width="1.1" stroke-linecap="round"/>`+tufts();
-      const one=(g,mir)=>`<g transform="translate(${mir?ax+1:ax-1} ${f1(ay)})${mir?' scale(-1 1)':''} rotate(${f1(-th)}) scale(1.22)">${brush(g)}</g>`;
-      const sh=(mir)=>`<g transform="translate(${mir?ax+3:ax+1} ${f1(ay+8)})${mir?' scale(-1 1)':''} rotate(${f1(-th)}) scale(1.22)"><path d="M-200 -8L-3 -7Q1 -7 1 -3L1 3Q1 7 -3 7L-200 8Z" fill="#000" opacity=".1"/></g>`;
-      const T=th*Math.PI/180,P=(lx,ly,m)=>{lx*=1.22;ly*=1.22;const x=lx*Math.cos(T)+ly*Math.sin(T),y=-lx*Math.sin(T)+ly*Math.cos(T);return [ax+(m?-x:x),ay+y]},L=P(-21,-20,0),R=P(-21,-20,1),my=Math.min(L[1],R[1]);
-      const rib=`M${f1(L[0]-6)} ${f1(L[1]+1)} C ${f1(L[0]+6)} ${f1(my-12)}, ${f1(ax-8)} ${f1(my-12)}, ${f1(ax)} ${f1(my-6)} S ${f1(R[0]-6)} ${f1(my+2)}, ${f1(R[0]+6)} ${f1(R[1]-2)}`;
-      return {s:`<defs>${gr('k1',c1)}${gr('k2',c2)}<radialGradient id="gw" cx=".5" cy="${f1(ay/300)}" r=".45"><stop offset="0" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="200" height="300" fill="${p[0]}"/><rect width="200" height="300" fill="url(#gw)"/>`+sh(0)+sh(1)+one('k1',0)+one('k2',1)+`<path d="${rib}" fill="none" stroke="#000" stroke-opacity=".1" stroke-width="7.5" stroke-linecap="round" transform="translate(.6 2)"/><path d="${rib}" fill="none" stroke="#fdfdfb" stroke-width="8" stroke-linecap="round"/><path d="${rib}" fill="none" stroke="#7fd1c7" stroke-width="1.6" stroke-linecap="round" transform="translate(0 -1.8)"/><path d="${rib}" fill="none" stroke="#ef8a7a" stroke-width="1.4" stroke-linecap="round" transform="translate(0 1.9)"/><path d="${rib}" fill="none" stroke="#fff" stroke-width="1" stroke-opacity=".9" stroke-linecap="round" transform="translate(-.5 -2.9)"/>`,pos:'pt',f:'play',ink:p[3]}}
-  ],
-  x:[
-    /* eclipse em retícula (meio-tom) */
-    (r,p)=>{let d='';const cx=100,cy=rr(r,172,182),R=66,lx=cx-30,ly=cy-34;for(let y=cy-R;y<=cy+R;y+=7)for(let x=cx-R;x<=cx+R;x+=7){const q=Math.hypot(x-cx,y-cy);if(q>R)continue;const t=Math.min(1,Math.hypot(x-lx,y-ly)/(R*1.5));d+=`<circle cx="${x}" cy="${f1(y)}" r="${f1(.4+t*3.1)}"/>`}
-      return {s:`<rect width="200" height="300" fill="${p[0]}"/><g fill="${p[2]}">${d}</g><ellipse cx="100" cy="${f1(cy)}" rx="96" ry="18" fill="none" stroke="${p[2]}" stroke-width="1.4" transform="rotate(-14 100 ${f1(cy)})"/>`,pos:'pt',f:'orb',ink:p[3]}},
-    /* emblema geométrico (Pelham) */
-    (r,p)=>{const c=p[2],k=ri(r,0,1);return {s:`<rect width="200" height="300" fill="${p[0]}"/><g transform="translate(100 ${f1(rr(r,180,195))})"><circle r="70" fill="${p[1]}"/><path d="M-70 0 A70 70 0 0 1 70 0Z" fill="${c}"/>${[0,1,2,3,4,5].map(i=>`<rect x="-70" y="${6+i*10}" width="140" height="5" fill="${c}"/>`).join('')}<circle r="22" fill="${p[0]}"/><circle r="${k?9:13}" fill="${c}"/><rect x="-4" y="-84" width="8" height="20" fill="${c}"/></g>`,pos:'pt',f:'orb',ink:p[3]}}
-  ],
-  l:[
-    /* a palavra mais longa do título, em pé e vazada, cortada pela borda */
-    (r,p,b)=>{const w=(String(b.t||'').split(/\s+/).sort((a,c)=>c.length-a.length)[0]||'').toUpperCase().replace(/[^\p{L}\p{N}]/gu,'').slice(0,14),fs=92,x=200-fs*.6;
-      return {s:`<defs><clipPath id="pc"><rect x="0" y="0" width="200" height="250"/></clipPath></defs><rect width="200" height="300" fill="${p[0]}"/><g clip-path="url(#pc)"><text transform="translate(${f1(x)} 124) rotate(90)" font-family="Newsreader,Georgia,serif" font-weight="600" font-size="${fs}" letter-spacing="1" fill="${p[3]}" fill-opacity=".06" stroke="${p[3]}" stroke-opacity=".7" stroke-width="1.1"><tspan fill="${p[2]}" fill-opacity="1" stroke="none">${esc(w.slice(0,1))}</tspan>${esc(w.slice(1))}</text></g><circle cx="${f1(x-16)}" cy="130" r="2" fill="${p[2]}"/><path d="M${f1(x-16)} 138V246" stroke="${p[3]}" stroke-opacity=".35" stroke-width=".6"/>`,pos:'pt',f:'play',ink:p[3]}}
-  ],
-  p:[
-    /* haicai: uma linha vertical, uma lua e um carimbo */
-    (r,p)=>{const x=rr(r,130,160);return {s:`<rect width="200" height="300" fill="${p[0]}"/><path d="M${f1(x)} 136 V240" stroke="${p[3]}" stroke-width="1.2"/><circle cx="${f1(x)}" cy="${f1(rr(r,120,126))}" r="7" fill="none" stroke="${p[3]}" stroke-width="1"/><rect x="${f1(x-7)}" y="248" width="14" height="14" fill="${p[2]}"/><path d="M${f1(x-4)} 252 h8 M${f1(x-4)} 256 h8 M${f1(x)} 252 v8" stroke="${p[0]}" stroke-width="1"/>`,pos:'pt',f:'serifi',ink:p[3]}},
-    /* recortes de papel, no espírito dos recortes de Matisse */
-    (r,p)=>{const fr=(x,y,s,a,c)=>{const pts=[];for(let k=0;k<=10;k++){const t=k/10,w=Math.sin(t*Math.PI)*16*(k%2?1.35:.7);pts.push([w,-t*80])}for(let k=10;k>=0;k--){const t=k/10,w=Math.sin(t*Math.PI)*16*(k%2?.7:1.35);pts.push([-w,-t*80])}return `<path transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(a)}) scale(${f1(s)})" d="${smooth(pts,true)}" fill="${c}"/>`};
-      const cs=['#1f4e9c','#e4572e','#f2b134','#2a9d8f',p[2]];let s='';for(let i=0;i<ri(r,4,6);i++)s+=fr(rr(r,25,175),rr(r,195,250),rr(r,.7,1.1),rr(r,-40,40),cs[i%cs.length]);
-      return {s:`<rect width="200" height="300" fill="${p[0]}"/>`+s,pos:'pt',f:'serifi',ink:p[3]}}
-  ],
-  n:[
-    /* prancha de espécime: uma folha com nervuras e legenda */
-    (r,p)=>{const cx=100,cy=rr(r,180,195),L=rr(r,70,85);const lf=`M${cx} ${f1(cy-L)} C ${cx+46} ${f1(cy-L*.4)}, ${cx+38} ${f1(cy+L*.6)}, ${cx} ${f1(cy+L)} C ${cx-38} ${f1(cy+L*.6)}, ${cx-46} ${f1(cy-L*.4)}, ${cx} ${f1(cy-L)}Z`;let v='';for(let k=1;k<7;k++){const y=cy-L+k*L*2/7;v+=`<path d="M${cx} ${f1(y)} Q${cx+16} ${f1(y-10)} ${cx+30-k*2} ${f1(y-16)} M${cx} ${f1(y)} Q${cx-16} ${f1(y-10)} ${cx-30+k*2} ${f1(y-16)}" fill="none" stroke="${p[3]}" stroke-width=".7"/>`}
-      return {s:`<rect width="200" height="300" fill="${p[0]}"/><rect x="14" y="14" width="172" height="272" fill="none" stroke="${p[3]}" stroke-width=".6"/><path d="${lf}" fill="${p[2]}" opacity=".85"/><path d="M${cx} ${f1(cy-L)} V${f1(cy+L+24)}" stroke="${p[3]}" stroke-width="1"/>`+v+`<path d="M${cx+34} ${f1(cy-10)} L172 ${f1(cy-30)}" stroke="${p[3]}" stroke-width=".5"/><text x="172" y="${f1(cy-34)}" text-anchor="end" font-family="'Playfair Display',Georgia,serif" font-style="italic" font-size="9" fill="${p[3]}">fig. ${ri(r,1,24)}</text>`,pos:'pt',f:'play',ink:p[3]}},
-    /* mapa antigo com rota */
-    (r,p)=>{const isl=(cx,cy,R)=>{const pts=[];for(let k=0;k<9;k++){const a=k/9*Math.PI*2;pts.push([cx+Math.cos(a)*R*rr(r,.6,1.2),cy+Math.sin(a)*R*rr(r,.6,1.2)])}return smooth(pts,true)};
-      const a=[rr(r,40,70),rr(r,140,170)],b=[rr(r,130,160),rr(r,240,265)];let st='';for(let k=0;k<8;k++){const an=k*Math.PI/4,L=k%2?7:16;st+=`<path d="M0 0 L${f1(Math.cos(an-.18)*4)} ${f1(Math.sin(an-.18)*4)} L${f1(Math.cos(an)*L)} ${f1(Math.sin(an)*L)} L${f1(Math.cos(an+.18)*4)} ${f1(Math.sin(an+.18)*4)}Z" fill="${p[3]}"/>`}
-      return {s:`<rect width="200" height="300" fill="${p[0]}"/><path d="${isl(a[0],a[1],34)}" fill="${p[1]}" stroke="${p[3]}" stroke-width=".8"/><path d="${isl(b[0],b[1],38)}" fill="${p[1]}" stroke="${p[3]}" stroke-width=".8"/><path d="${smooth([[a[0]+10,a[1]+10],[100,rr(r,190,215)],[b[0]-12,b[1]-14]])}" fill="none" stroke="${p[2]}" stroke-width="1.4" stroke-dasharray="3 3"/><path d="M${f1(b[0]-17)} ${f1(b[1]-19)}l8 8m0 -8l-8 8" stroke="${p[2]}" stroke-width="2"/><g transform="translate(${f1(rr(r,150,170))} 128)">${st}<circle r="2" fill="${p[0]}"/></g>`,pos:'pt',f:'play',ink:p[3]}}
-  ]
-};
-
-/* fruta partida ao meio */
-const CAPA_FRUTA=(r,p)=>{const cx=rr(r,105,120),cy=rr(r,198,204);return {s:`<rect width="200" height="300" fill="${p[0]}"/><path d="M${f1(cx-4)} ${f1(cy-57)} q-16 -20 -35 -12 q15 11 35 12Z" fill="#4f772d"/><circle cx="${f1(cx)}" cy="${f1(cy)}" r="60" fill="${p[1]}"/><circle cx="${f1(cx)}" cy="${f1(cy)}" r="53" fill="#ffb36b"/><circle cx="${f1(cx)}" cy="${f1(cy)}" r="31" fill="${p[2]}" opacity=".45"/><path d="M${f1(cx)} ${f1(cy-24)} C ${f1(cx+18)} ${f1(cy-14)}, ${f1(cx+15)} ${f1(cy+21)}, ${f1(cx)} ${f1(cy+26)} C ${f1(cx-15)} ${f1(cy+21)}, ${f1(cx-18)} ${f1(cy-14)}, ${f1(cx)} ${f1(cy-24)}Z" fill="${p[2]}"/>`,pos:'pt',f:'play',ink:p[3]}};
-/* grade suíça com um número grande */
-const CAPA_NUM=(r,p,b)=>{const m=String((b&&b.t)||'').match(/\d+/),n=m?m[0].slice(0,4):String(ri(r,1,99)).padStart(2,'0'),fs=n.length<=2?104:n.length===3?80:62;let c='';for(let x=50;x<200;x+=50)c+=`<path d="M${x} 110V300" stroke="${p[3]}" stroke-width=".5" opacity=".35"/>`;c+=`<rect x="154" y="124" width="${f1(rr(r,18,34))}" height="3" fill="${p[3]}" opacity=".6"/><rect x="154" y="132" width="${f1(rr(r,12,30))}" height="3" fill="${p[3]}" opacity=".6"/>`;
-      return {s:`<rect width="200" height="300" fill="${p[0]}"/>`+c+`<text x="8" y="208" font-family="Figtree,sans-serif" font-weight="800" font-size="${fs}" letter-spacing="${f1(-fs*.055)}" fill="${p[2]}">${n}</text><rect x="0" y="104" width="200" height="2" fill="${p[3]}"/>`,pos:'pt',f:'sans',ink:p[3]}};
-/* v16: cada modelo carrega as próprias paletas (os antigos usam GPALS, os novos NPALS) */
-const CT={};Object.keys(GENL).forEach(g=>{CT[g]=[...(TPL[g]||[]).map(f=>({f,p:GPALS[g]})),...(NTPL[g]||[]).map(f=>({f,p:NPALS[g]}))]});
-CT.x[1].p=NPALS.x.filter(q=>q[0]!=='#f25c05');
-let GSEQ=0;
 /* v16: a escolha do modelo e da paleta fica num lugar só, para a capa e a cor da lombada sempre baterem.
    Me Chame pelo Seu Nome tem capa fixa (a fruta); título com número em não ficção, literatura ou ficção científica usa a grade com o número. */
-function coverPick(b){
-  const g=genreOf(b),r=rng(hsh(norm(b.t||'')+'|'+norm(b.a||''))),t=norm(b.t||'');let e;
-  if(b.id==='cmbyn'||/\b(me chame pelo seu nome|call me by your name)\b/.test(t))e={f:CAPA_FRUTA,p:NPALS.r};
-  else if('nlx'.includes(g)&&/\d/.test(b.t||''))e={f:CAPA_NUM,p:NPALS.n};
-  else{let L=CT[g]||CT.l;if(g==='t'&&/lovecraft/i.test(b.a||'')&&r()<.6)L=[CT.t[1],CT.t[1],CT.t[4]];e=pick(r,L)}
-  return {g,r,e,pal:pick(r,e.p)};
-}
+/* ---------- capa tipográfica ----------
+   Uma família só (Newsreader), cor pelo gênero (três tons por gênero, sorteio fixo pelo título e autor)
+   e o autor embaixo, sobre uma régua fina. Substitui os desenhos de antes, que destoavam na retrospectiva. */
+const TIPO={t:['#2a2236','#1f2b2b','#3a2026'],s:['#2f3a40','#45372a','#233544'],r:['#6e2738','#86394a','#5c2f48'],f:['#2d4a3e','#4a3f22','#2e3e5c'],x:['#1f3f4f','#2b3140','#24484f'],l:['#1d4b57','#6b3a2e','#3e5a3a'],p:['#7a4a2a','#55653a','#6b3a4a'],n:['#2f3d58','#3d4a3a','#5a4a2f']};
+const TIPO_INK='#f3f1eb';
+function coverPick(b){const g=genreOf(b),r=rng(hsh(norm(b.t||'')+'|'+norm(b.a||'')));return {g,r,pal:[pick(r,TIPO[g]||TIPO.l),TIPO_INK]}}
 function coverArt(b){
-  const {g,r,e,pal}=coverPick(b),t=e.f(r,pal,b),id='a'+(++GSEQ);
-  return {g,pos:t.pos,f:t.f,ink:t.ink,band:t.band,svg:`<svg class="art" viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${finishSvg(t.s).replace(/id="(\w+)"/g,'id="$1'+id+'"').replace(/url\(#(\w+)\)/g,'url(#$1'+id+')')}</svg>`};
+  const {g,pal}=coverPick(b);
+  return {g,pos:'pt',f:'tipo',ink:pal[1],band:pal[0],svg:`<svg class="art" viewBox="0 0 200 300" preserveAspectRatio="none" aria-hidden="true"><rect width="200" height="300" fill="${pal[0]}"/><rect width="9" height="300" fill="#000" fill-opacity=".16"/></svg>`};
 }
 const coverPal=b=>coverPick(b).pal;
-
 
 /* ---------- v15: número de páginas de todos os livros ----------
    Páginas aproximadas da edição brasileira mais comum de cada livro do catálogo. Servem de padrão:
@@ -1037,9 +849,9 @@ const pagesOf=id=>(S.pg[id]&&S.pg[id].t)||(B[id]&&(+B[id].pp||PAG[id]))||0;
    2) Uma data, nota ou número de páginas preenchido nunca é trocado por um vazio na junção.
    3) Versão antiga do app não grava por cima de dados de uma versão mais nova: ela recarrega.
    4) Campos que esta versão não conhece (de versões futuras) são guardados e devolvidos intactos. */
-const APPV=20;
+const APPV=22;
 var PREV=null,PREVO=null;
-const doneSig=x=>(x.r||0)+'|'+(x.at||'');
+const doneSig=x=>(x.r||0)+'|'+(x.at||'')+'|'+(x.rs||'');
 function trackDone(){
   if(PREVO===S&&PREV){
     const now=Date.now(),cur=new Set();S.rm=obj(S.rm);
@@ -1055,7 +867,7 @@ function mergeDone(nw,od){
     if(!x||typeof x.id!=='string')continue;
     const y=by.get(x.id);if(!y){by.set(x.id,{...x});continue}
     const a=(+x.m||0)>(+y.m||0)?x:y,b=a===x?y:x,z={...b,...a};
-    if(!z.at&&b.at)z.at=b.at;if(!z.r&&b.r)z.r=b.r;z.m=Math.max(+x.m||0,+y.m||0);const an=antUne(a.ant,b.ant);if(an.length)z.ant=an;else delete z.ant;by.set(x.id,z);
+    if(!z.at&&b.at)z.at=b.at;if(!z.r&&b.r)z.r=b.r;z.m=Math.max(+x.m||0,+y.m||0);if(!z.rs&&b.rs)z.rs=b.rs;const an=antUne(a.ant,b.ant);if(an.length)z.ant=an;else delete z.ant;by.set(x.id,z);
   }
   nw.done=[...by.values()].filter(x=>!(rm[x.id]&&rm[x.id]>(+x.m||0)));
   for(const k of Object.keys(rm))if(!k.startsWith('del:')&&Date.now()-rm[k]>400*864e5)delete rm[k];
@@ -1192,10 +1004,8 @@ function quiet(){reSolto();trackDone();S.av=Math.max(+S.av||0,APPV);S.ts=Date.no
 function save(){quiet();render();refresh()}
 
 /* ---------- Ações ---------- */
-function finish(id,r,note,at){
-  if(note&&note.trim())S.notes[id]=((S.notes[id]||'')+(S.notes[id]?'\n\n':'')+'Ao terminar ('+fmtAt(okAt(at)?at:today())+'): '+note.trim()).slice(0,8000);
-  markRead(id,r,at);
-}
+/* o texto escrito ao concluir vira a resenha da leitura (antes ia para as anotações) */
+function finish(id,r,rs,at){markRead(id,r,at,rs)}
 function pause(id){if(S.order.length<2)return;keep();S.order.splice(0,1);S.order.splice(1,0,id);S.paused[id]=true;save();toast(B[id].t+' pausado. Agora você está lendo '+B[S.order[0]].t+'.',true)}
 function choose(id){
   if(id===S.order[1]){toast('Esse já é o próximo.');return}
@@ -1238,12 +1048,12 @@ function setPage(id,c,t){
   if(p.t&&p.c>=p.t&&S.order[0]===id)toast('Chegou na última página!',false,{label:'Concluir',act:'finish',id});
 }
 function readToday(){if(own(S.log,today())){toast('Hoje já está marcado.');return}keep();S.log[today()]=0;save();toast('Dia marcado no diário.',true)}
-function undo(){if(!UNDO)return;trocaS(fix(JSON.parse(UNDO)));UNDO=null;save();toast('Desfeito.')}
+function undo(){if(!UNDO)return;trocaS(fix(JSON.parse(UNDO)));UNDO=null;save();if(M&&M.type==='exp'&&!leituraDe(M.id))closeM();toast('Desfeito.')}
 
 /* ---------- Capas ---------- */
 const HAS=id=>own(BASE,id)&&!NOCOVER.has(id)&&!BASE[id].lib;
 function csrc(id){if(own(S.cov,id)&&LC[id]&&LC[id].v===S.cov[id])return LC[id].d;if(B[id]&&B[id].cu)return B[id].cu;return HAS(id)?'covers/'+id+(BR.has(id)?'-br':'')+'.jpg':''}
-const fb=b=>{const a=coverArt(b),c=hexRgb(a.ink||'#ffffff'),cl=(c[0]*.299+c[1]*.587+c[2]*.114)>150?'sd':'sl',lw=a.f==='sans'&&Math.max(0,...String(b.t||'').split(/\s+/).map(w=>w.length))>=9?' lw':'';return `<span class="fb gv ${a.pos} f-${a.f} ${cl}${lw}" style="--ink:${a.ink}">${a.svg}<b>${esc(b.t)}</b><small>${esc(b.a||' ')}</small></span>`};
+const fb=b=>{const a=coverArt(b),c=hexRgb(a.ink||'#ffffff'),cl=(c[0]*.299+c[1]*.587+c[2]*.114)>150?'sd':'sl',lw=String(b.t||'').length>24||Math.max(0,...String(b.t||'').split(/\s+/).map(w=>w.length))>=11?' lw':'';return `<span class="fb gv ${a.pos} f-${a.f} ${cl}${lw}" style="--ink:${a.ink}">${a.svg}<b>${esc(b.t)}</b><small>${esc(b.a||' ')}</small></span>`};
 function cover(id,cls){const s=csrc(id);return `<span class="cv ${cls}" data-cid="${esc(id)}">${s?`<img src="${esc(s)}" alt="" loading="lazy" decoding="async">`:fb(B[id])}</span>`}
 document.addEventListener('error',e=>{const im=e.target;if(im&&im.tagName==='IMG'){const c=im.closest('.cv');if(c&&own(B,c.dataset.cid))c.innerHTML=fb(B[c.dataset.cid])}},true);
 function shrink(file,max){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('img')),'image/jpeg',.86)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};im.src=u})}
@@ -1358,9 +1168,6 @@ let M=null,tt=null,CVT=null,NT=null;
 function closeM(){const wasNote=M&&M.type==='book';$('#m').hidden=true;M=null;if(wasNote)render();if(typeof RELOAD!=='undefined'&&RELOAD)location.reload()}
 function refresh(){if(M&&M.type==='book'){if(own(B,M.id))openBook(M.id);else closeM()}}
 function toast(msg,canUndo,act){const t=$('#toast');t.innerHTML=`<span>${esc(msg)}</span>${act?`<button data-act="${esc(act.act)}" data-id="${esc(act.id)}">${esc(act.label)}</button>`:''}${canUndo?'<button data-act="undo">Desfazer</button>':''}`;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{t.hidden=true},6500)}
-function openRate(id){
-  modal(`<h3>${S.order.includes(id)?'Concluiu':'Já leu'} ${esc(B[id].t)}?</h3><p class="mute">Dê uma nota, se quiser. Dá pra mudar depois na estante.</p><div class="stars bigs" id="rs">${[1,2,3,4,5].map(k=>`<button data-act="pick-star" data-r="${k}" aria-label="${k} estrela${k>1?'s':''}">★</button>`).join('')}</div><div class="dline"><span>Quando terminou</span>${dchip(S.order.includes(id)?today():'','rate','Escolher mês',id,B[id].t)}</div><label class="fl" style="margin-top:12px"><span>O que ficou? <span class="opt">(opcional, vai pras anotações)</span></span><textarea id="rv" rows="3" maxlength="2000" placeholder="Uma frase, um trecho, uma sensação"></textarea></label><div class="acts"><button class="pri" data-act="ok">Concluir</button><button class="ghost" data-act="close">Cancelar</button></div>`,{type:'rate',id,r:0});
-}
 function openPage(id){
   const p=S.pg[id]||{c:0,t:0};
   modal(`<h3>Em que página você está?</h3><p class="mute">${esc(B[id].t)}</p><form id="pgform" class="form" data-id="${id}"><div style="display:flex;gap:10px"><label class="fl" style="flex:1"><span>Página atual</span><input name="c" type="number" inputmode="numeric" min="0" max="20000" value="${p.c||''}"></label><label class="fl" style="flex:1"><span>Total da edição</span><input name="t" type="number" inputmode="numeric" min="1" max="20000" value="${p.t||''}"></label></div><p class="hint" style="margin:-8px 0 14px">O que você avançar entra no diário de hoje.</p><div class="acts"><button class="pri" type="submit">Salvar</button><button type="button" class="ghost" data-act="close">Cancelar</button></div></form>`,{type:'page',id});
@@ -1380,12 +1187,12 @@ function openBook(id){
   const desiste=`<button class="lnk" data-act="tolib" data-id="${id}">Desistir de reler</button>`;
   if(i===0){acts=`<button class="pri" data-act="finish" data-id="${id}">Concluí este livro</button><button class="sec" data-act="pg-set" data-id="${id}">Atualizar página</button>`;extra=re?desiste:`<button class="lnk" data-act="tolib" data-id="${id}">Tirar da trilha</button>`}
   else if(i>0){acts=`<button class="pri" data-act="read-now" data-id="${id}">Ler agora</button>${i>1?`<button class="sec" data-act="choose" data-id="${id}">Ler a seguir</button>`:''}<button class="sec" data-act="mark" data-id="${id}">Já li</button>`;extra=re?desiste:`<button class="lnk" data-act="tolib" data-id="${id}">Tirar da trilha</button><button class="lnk" data-act="nao" data-id="${id}">Não vou ler</button>`}
-  else if(s==='lido'){acts=`<button class="sec" data-act="trail" data-w="next" data-id="${id}">Reler</button>`;extra=`<button class="lnk" data-act="tolib" data-id="${id}">Não li (tirar da estante)</button>`}
+  else if(s==='lido'){acts='';extra=`<button class="lnk" data-act="tolib" data-id="${id}">Não li (tirar da estante)</button>`}
   else if(s==='lib'){acts=`<button class="pri" data-act="trail" data-w="fit" data-id="${id}">Pôr na trilha</button><button class="sec" data-act="trail" data-w="next" data-id="${id}">Ler a seguir</button><button class="sec" data-act="trail" data-w="now" data-id="${id}">Ler agora</button><button class="sec" data-act="mark" data-id="${id}">Já li</button>`;extra=`<button class="lnk" data-act="nao" data-id="${id}">Não vou ler</button>`}
   else if(s==='nao'){acts=`<button class="sec" data-act="tolib" data-id="${id}">Voltar a querer ler</button><button class="sec" data-act="trail" data-w="fit" data-id="${id}">Pôr na trilha</button>`}
-  const mine=own(S.cov,id)||!!B[id].cu;
-  const links=`<button class="lnk" data-act="ol-cover" data-id="${id}">Buscar capa</button><button class="lnk" data-act="pickcover" data-id="${id}">${csrc(id)?'Enviar outra capa':'Enviar uma capa'}</button>${mine?`<button class="lnk" data-act="uncover" data-id="${id}">${HAS(id)?'Voltar à capa original':'Tirar a capa'}</button>`:''}<button class="lnk" data-act="edit" data-id="${id}">Editar</button>${extra}${b.c&&(s==='lib'||s==='nao')?`<button class="lnk" data-act="purge" data-id="${id}">Apagar de vez</button>`:''}<button class="lnk" data-act="close">Fechar</button>`;
-  modal(`<div class="bsh">${cover(id,'cv-l')}<div><p class="eyebrow"><span class="tag st-${s}">${STL[s]}</span> <span id="bst">${esc(st)}</span></p><h3>${esc(b.t)}</h3><p class="by">${esc(b.a)}</p></div></div><div class="chips">${chips(b)}</div>${meta.length?`<p class="meta">${esc(meta.join(' · '))}</p>`:''}${b.why?`<p class="why">${esc(b.why)}</p>`:''}${d?`<p class="eyebrow" style="margin-top:16px">Sua nota</p>${starRow(id,d.r,'bigs')}<div class="dline"><span>Quando terminou</span>${dchip(d.at,'book','Escolher mês',id,b.t)}</div><div class="dline"><span>Páginas</span><input class="pgd" type="number" inputmode="numeric" min="1" max="20000" data-id="${id}" value="${p&&p.t||''}" placeholder="ex.: 320" aria-label="Número de páginas"></div>`:''}${acts?`<div class="acts">${acts}</div>`:''}<div class="qbox"><div class="h2row"><p class="eyebrow" style="margin:0">Trechos</p><button class="lnk" data-act="q-add" data-id="${id}">+ Guardar um trecho</button></div>${quotesOf(id).length?`<ul class="qts">${quotesOf(id).map(([x,i])=>quoteHtml(x,i,false)).join('')}</ul>`:''}</div><label class="fl" style="margin-top:18px"><span>Suas anotações <span class="saved" id="nst"></span></span><textarea id="note" data-id="${id}" rows="4" maxlength="8000" placeholder="Trechos, ideias, o que ficou...">${esc(S.notes[id]||'')}</textarea></label><div class="links">${links}</div>`,{type:'book',id});
+  const lidoAc=s==='lido'&&d?`<button class="lnk" data-act="rs-edit" data-id="${id}">${d.rs?'Editar resenha':'Escrever uma resenha'}</button><button class="lnk" data-act="exp" data-id="${id}">Exportar leitura</button>`:'';
+  const links=`${lidoAc}<button class="lnk" data-act="ol-cover" data-id="${id}">Trocar capa</button>${s==='lido'?`<button class="lnk" data-act="trail" data-w="next" data-id="${id}">Reler</button>`:''}<button class="lnk" data-act="edit" data-id="${id}">Editar</button>${extra}${b.c&&(s==='lib'||s==='nao')?`<button class="lnk" data-act="purge" data-id="${id}">Apagar de vez</button>`:''}<button class="lnk" data-act="close">Fechar</button>`;
+  modal(`<div class="bsh">${cover(id,'cv-l')}<div><p class="eyebrow"><span class="tag st-${s}">${STL[s]}</span> <span id="bst">${esc(st)}</span></p><h3>${esc(b.t)}</h3><p class="by">${esc(b.a)}</p></div></div><div class="chips">${chips(b)}</div>${meta.length?`<p class="meta">${esc(meta.join(' · '))}</p>`:''}${b.why?`<p class="why">${esc(b.why)}</p>`:''}${d?`<p class="eyebrow" style="margin-top:16px">Sua nota</p>${starRow(id,d.r,'bigs')}<div class="dline"><span>Quando terminou</span>${dchip(d.at,'book','Escolher mês',id,b.t)}</div><div class="dline"><span>Páginas</span><input class="pgd" type="number" inputmode="numeric" min="1" max="20000" data-id="${id}" value="${p&&p.t||''}" placeholder="ex.: 320" aria-label="Número de páginas"></div>`:''}${rsBox(id,d,re)}${acts?`<div class="acts">${acts}</div>`:''}<div class="qbox"><div class="h2row"><p class="eyebrow" style="margin:0">Trechos</p><button class="lnk" data-act="q-add" data-id="${id}">+ Guardar um trecho</button></div>${quotesOf(id).length?`<ul class="qts">${quotesOf(id).map(([x,i])=>quoteHtml(x,i,false)).join('')}</ul>`:''}</div><label class="fl" style="margin-top:18px"><span>Suas anotações <span class="saved" id="nst"></span></span><textarea id="note" data-id="${id}" rows="4" maxlength="8000" placeholder="Trechos, ideias, o que ficou...">${esc(S.notes[id]||'')}</textarea></label><div class="links">${links}</div>`,{type:'book',id});
 }
 
 /* ---------- Adicionar e editar livro ---------- */
@@ -1472,7 +1279,7 @@ function openSwap(){
 
 /* ---------- Eventos ---------- */
 document.addEventListener('click',e=>{
-  if(e.target.id==='m'){if(!DOWNBG||onbLocked())return;if(formDirty()){toast('Pra sair sem salvar, toque em Cancelar.');return}closeM();return}
+  if(e.target.id==='m'){if(!DOWNBG||onbLocked())return;if(formDirty()){toast(M&&M.type==='rs'?'O rascunho está guardado. Pra sair, toque em Cancelar.':M&&M.type==='rate'?'Pra sair sem concluir, toque no X.':'Pra sair sem salvar, toque em Cancelar.');return}closeM();return}
   const el=e.target.closest('[data-act]');if(!el)return;
   const a=el.dataset.act,id=el.dataset.id;
   if(id!==undefined&&!own(B,id))return;
@@ -1504,8 +1311,13 @@ document.addEventListener('click',e=>{
     case 'edit':openForm(id);break;
     case 'add':openForm(null);break;
     case 'add-next':openForm(null,'next');break;
-    case 'pickcover':{CVT=id;const inp=$('#cvin');inp.value='';inp.click();break}
-    case 'uncover':resetCover(id);break;
+    case 'pickcover':cvEscolher(id,'file');break;
+    case 'cv-foto':cvEscolher(id,'cam');break;
+    case 'uncover':{const olc=M&&M.type==='olc';resetCover(id);if(olc&&own(B,id))openBook(id);break}
+    case 'olc-keep':if(M&&M.id)openBook(M.id);break;
+    case 'crop-ok':cropOk();break;
+    case 'crop-outra':if(CROP)cvEscolher(CROP.id,CROP.src);break;
+    case 'rs-mais':{const p=el.parentNode.querySelector('.rstx');if(p)p.classList.remove('cut');el.remove();break}
     case 'pg-step':{const p=S.pg[id]||{c:0,t:0};setPage(id,p.c+(+el.dataset.d));break}
     case 'pg-set':openPage(id);break;
     case 'li-hoje':readToday();break;
@@ -1532,6 +1344,13 @@ document.addEventListener('click',e=>{
     case 'ol-cover':olCoverSearch(id);break;
     case 'olc-pick':{const x=M&&M.ol&&M.ol[+el.dataset.k];if(x&&M.id){const bid=M.id;setCu(bid,olCover(x.c,'L'));if(x.p&&!(S.pg[bid]&&S.pg[bid].t)){S.pg[bid]={c:S.done.some(d=>d.id===bid)?x.p:0,t:x.p};save()}openBook(bid);toast('Capa trocada.',true)}break}
     case 'q-add':openQuote(id);break;
+    case 'exp':openExp(id);break;
+    case 'exp-f':if(M&&M.type==='exp'){M.f=el.dataset.v==='quadrado'?'quadrado':'story';UI.xf=M.f;storeUI();$$('#mbody [data-act=exp-f]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===M.f)));expPrev()}break;
+    case 'exp-dl':expDl();break;
+    case 'exp-share':expShare();break;
+    case 'rs-edit':openResenha(id);break;
+    case 'rs-back':clearTimeout(RSDT);rsDraftSet(id,null);openBook(id);break;
+    case 'rs-del':salvaResenha(id,'');break;
     case 'q-del':delQuote(+el.dataset.i);break;
     case 'tmr-start':tmrStart(id);break;
     case 'tmr-stop':tmrStop();break;
@@ -1547,23 +1366,25 @@ document.addEventListener('click',e=>{
     case 'retro-pages':retroPages();break;
     case 'close':closeM();break;
     case 'pick-star':if(M){M.r=+el.dataset.r;$$('#rs button').forEach((b,k)=>b.classList.toggle('on',k<M.r))}break;
-    case 'ok':if(M){const c=M,rv=$('#rv')?$('#rv').value:'',dp=$('#mbody .dchip[data-k=rate]'),at=dp?dp.dataset.v:undefined;closeM();if(c.type==='rate')finish(c.id,c.r,rv,at);else okExtra(c)}break;
+    case 'ok':if(M){const c=M,rv=$('#rv')?$('#rv').value:'',dp=$('#mbody .dchip[data-k=rate]'),at=dp?dp.dataset.v:undefined;closeM();if(c.type==='rate'){finish(c.id,c.r,rv,at);if(c.conc&&leituraDe(c.id))openExp(c.id,true)}else okExtra(c)}break;
     case 'reset':closeM();openOnb('inicio',{reset:S.setup});break;
   }
 });
 document.addEventListener('submit',e=>{
   const f=e.target;
   if(['lg','mf','fg','np','mfaconf'].includes(f.id)){e.preventDefault();authSubmit(f);return}
+  if(f.id==='rsf'){e.preventDefault();salvaResenha(f.dataset.id,f.elements.namedItem('rs').value);return}
+  if(f.id==='olcq'){e.preventDefault();const q=f.elements.namedItem('q').value.trim();if(q.length>=2)olCoverSearch(f.dataset.id,q);return}
   if(f.id==='pgtot'){e.preventDefault();const t=int(f.elements.namedItem('t').value,1,20000,0);if(t)setPage(f.dataset.id,undefined,t);return}
   if(f.id==='qf'){e.preventDefault();const tx=f.elements.namedItem('tx').value.trim().slice(0,1200);if(!tx){$('#qerr').textContent='Escreva o trecho.';return}addQuote(f.dataset.id,tx,int(f.elements.namedItem('pg').value,0,20000,0));return}
   if(f.id==='tmrf'){e.preventDefault();const id=f.dataset.id,s=int(f.dataset.s,0,86400,0),p=S.pg[id]||{c:0},c=int(f.elements.namedItem('c').value,0,20000,p.c);closeM();tmrSave(id,s,c);return}
   if(f.id==='gf'){e.preventDefault();const g=int(f.elements.namedItem('g').value,1,500,0);if(!g)return;closeM();keep();S.goal[YR()]=g;save();toast('Meta de '+YR()+': '+plural(g,'livro','livros')+'.',true);return}
   if(f.id==='pgform'){e.preventDefault();const id=f.dataset.id,c=int(f.elements.namedItem('c').value,0,20000,0),t=int(f.elements.namedItem('t').value,1,20000,0);closeM();setPage(id,c,t||undefined);return}
-  if(f.id==='onbadd'){e.preventDefault();const t=f.elements.namedItem('t').value.trim().slice(0,160),a=f.elements.namedItem('a').value.trim().slice(0,120);if(!t||!ONB)return;let id=Object.keys(B).find(k=>norm(B[k].t)===norm(t));if(!id){id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);S.custom[id]={t,a,w:2,fio:'',b:1,why:''};build(S.custom,S.ed);quiet();(ONB.made=ONB.made||new Set()).add(id)}ONB.quero.add(id);ONB.q='';onbRender();return}
+  if(f.id==='onbadd'){e.preventDefault();const t=f.elements.namedItem('t').value.trim().slice(0,160),a=f.elements.namedItem('a').value.trim().slice(0,120);if(!t||!ONB)return;let id=Object.keys(B).find(k=>norm(B[k].t)===norm(t));if(!id){id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);S.custom[id]={t,a,w:2,fio:'',b:1,why:''};build(S.custom,S.ed);quiet();(ONB.made=ONB.made||new Set()).add(id)}if(ONB.step==='lidos'){if(!ONB.lidos.has(id))onbMark(id,true);ONB.q='';ONB.man=false;onbRender();onbPedeMes(id);return}ONB.quero.add(id);ONB.q='';onbRender();return}
   if(f.id!=='bf')return;e.preventDefault();submitBook(f);
 });
 document.addEventListener('change',e=>{
-  if(e.target.id==='cvin'){const file=e.target.files&&e.target.files[0];if(file&&CVT&&own(B,CVT))setCover(CVT,file)}
+  if(e.target.id==='cvin'||e.target.id==='cvcam'){const file=e.target.files&&e.target.files[0];if(file&&CVT&&own(B,CVT))openCrop(CVT,file,e.target.id==='cvcam'?'cam':'file')}
   else if(e.target.id==='sort'){UI.sort=e.target.value;storeUI();renderDone()}
   else if(e.target.name==='st'&&e.target.closest('#bf')){$('#fpos').hidden=e.target.value!=='quero';$('#frate').hidden=e.target.value!=='lido'}
   else if(e.target.closest&&e.target.closest('#bf')&&(e.target.name==='cv'||e.target.name==='w'))formPreview();
@@ -1573,13 +1394,15 @@ document.addEventListener('change',e=>{
 document.addEventListener('input',e=>{
   if(e.target.id==='q')renderList();
   else if(e.target.id==='lq')renderLib();
-  else if(e.target.id==='oq'&&ONB){ONB.q=e.target.value;onbRender();onbOlQ()}
+  else if(e.target.id==='oq'&&ONB&&M&&M.type==='onb'){ONB.q=e.target.value;onbRender();onbOlQ()}
   else if(e.target.closest&&e.target.closest('#bf')&&(e.target.name==='t'||e.target.name==='a')){formPreview();olForm()}
   else if(e.target.id==='mq')$('#all').innerHTML=allList(e.target.value);
+  else if(e.target.classList&&e.target.classList.contains('rsed'))rsCresce(e.target);
+  else if(e.target.name==='rs'&&e.target.closest('#rsf')){const id=e.target.closest('#rsf').dataset.id,v=e.target.value;clearTimeout(RSDT);RSDT=setTimeout(()=>{rsDraftSet(id,v);const n=$('#rsdr');if(n)n.textContent='Rascunho guardado no aparelho'},400)}
   else if(e.target.id==='note'){const id=e.target.dataset.id,v=e.target.value;clearTimeout(NT);$('#nst').textContent='';NT=setTimeout(()=>{if(!own(B,id))return;if(v.trim())S.notes[id]=v.slice(0,8000);else delete S.notes[id];quiet();const n=$('#nst');if(n)n.textContent='salvo'},500)}
 });
 document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.blk')){if(d.open)OPENB.add(d.dataset.k);else OPENB.delete(d.dataset.k)}},true);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#m').hidden&&!onbLocked()){if(formDirty()){toast('Pra sair sem salvar, toque em Cancelar.');return}closeM()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#m').hidden&&!onbLocked()){if(formDirty()){toast(M&&M.type==='rs'?'O rascunho está guardado. Pra sair, toque em Cancelar.':M&&M.type==='rate'?'Pra sair sem concluir, toque no X.':'Pra sair sem salvar, toque em Cancelar.');return}closeM()}});
 
 /* ---------- v19: visual B ----------
    O céu vira uma faixa: o horizonte é a trilha, a parte clara é o que já foi lido e o sol fica onde você está.
@@ -1728,18 +1551,18 @@ function renderLib(){
 }
 
 /* ---------- Janelas: um X no canto; "Fechar" no fim some quando ele existe ---------- */
-const XT=new Set(['book','retro','conta','swap','hist','quote','goal','page','tmr','help','olc','full','form','rate','import','mfa','mfa-off','sair-apagar']);
+const XT=new Set(['crop','exp','book','retro','conta','swap','hist','quote','goal','page','tmr','help','olc','full','form','rate','import','mfa','mfa-off','sair-apagar']);
 function modal(h,ctx){
-  M=ctx||null;const mb=$('#mbody'),t=ctx&&ctx.type;
+  const pv=M;M=ctx||null;const mb=$('#mbody'),t=ctx&&ctx.type;
   mb.classList.toggle('tall',!!(ctx&&ctx.tall));mb.classList.toggle('full',t==='full');
   const x=t&&XT.has(t)?'<button class="mx" data-act="close" aria-label="Fechar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button>':'';
-  mb.innerHTML=x+h;$('#m').hidden=false;
+  mb.innerHTML=x+h;if(!pv||!M||pv.type!==M.type||pv.id!==M.id)mb.scrollTop=0;$('#m').hidden=false;
   const f=t==='onb'?null:mb.querySelector('input:not([type=radio]):not([type=file]),button:not(.mx)');
   if(f)f.focus({preventScroll:true});
 }
 
 /* ---------- Trilha inteira: capas rolando para os lados, o livro do meio fica maior ---------- */
-function fullSeq(){return S.done.filter(inTrailDone).map(x=>x.id).concat(S.order)}
+function fullSeq(){return lidosEmOrdem().map(x=>x.id).concat(S.order)}
 function openFull(){
   const seq=fullSeq(),n=seq.length,lid=S.done.filter(inTrailDone).length;if(!n)return;
   modal(`<div class="fh"><h3>Trilha inteira</h3><p class="mute">${plural(n,'livro','livros')}. ${S.order.length?'Você está no '+(lid+1)+'º.':'Você leu todos.'}</p></div>
@@ -1783,15 +1606,15 @@ const byTitle=(a,b)=>B[a].t.localeCompare(B[b].t,'pt',{sensitivity:'base'});
 function onbCnt(n){return plural(n,ONB&&ONB.step==='quero'?'escolhido':'marcado',ONB&&ONB.step==='quero'?'escolhidos':'marcados')}
 let ONBT=null;
 function onbOlQ(){
-  const o=ONB;if(!o||o.step!=='quero')return;
+  const o=ONB;if(!o||(o.step!=='quero'&&o.step!=='lidos'))return;
   const q=(o.q||'').trim();clearTimeout(ONBT);
   if(q.length<3){if(o.ol){o.ol=null;onbRender()}return}
   if(o.ol&&o.ol.q===q)return;
   ONBT=setTimeout(async()=>{
-    if(!ONB||ONB.q.trim()!==q)return;
-    ONB.ol={q,st:'busca',R:[]};onbRender();
-    try{const R=await olSearch(q);if(ONB&&ONB.q.trim()===q){ONB.ol={q,st:'ok',R};onbRender()}}
-    catch(e){if(e&&e.name==='AbortError')return;if(ONB&&ONB.q.trim()===q){ONB.ol={q,st:'erro',R:[]};onbRender()}}
+    const vivo=()=>ONB&&M&&M.type==='onb'&&ONB.q.trim()===q;if(!vivo())return;
+    ONB.ol={q,st:'busca',R:[]};onbOlRender();
+    try{const R=await olSearch(q);if(vivo()){ONB.ol={q,st:'ok',R};onbOlRender()}}
+    catch(e){if(e&&e.name==='AbortError')return;if(vivo()){ONB.ol={q,st:'erro',R:[]};onbOlRender()}}
   },450);
 }
 function onbOlPick(k){
@@ -1802,6 +1625,7 @@ function onbOlPick(k){
     S.custom[id]={t:x.t,a:x.a,w:x.p?(x.p<220?1:x.p>450?3:2):2,fio:'',b:1,why:'',cu:x.c?olCover(x.c,'L'):'',pp:x.p||0,g:x.g||''};
     build(S.custom,S.ed);quiet();(o.made=o.made||new Set()).add(id);
   }
+  if(o.step==='lidos'){onbLidoNovo(id);return}
   if(o.quero.has(id)){o.quero.delete(id);onbSolta(id)}else o.quero.add(id);
   onbDraft();onbRender();
 }
@@ -1914,13 +1738,13 @@ function onbLidosIds(o){
    retrospectiva, na meta e na estante. Abas: duas janelas do app no mesmo aparelho não apagam o trabalho uma da outra. */
 var AVISO=0,RPURL=null;
 function antOk(a){
-  return (Array.isArray(a)?a:[]).map(obj).filter(x=>ATRE.test(str(x.at,10))).slice(-20).map(x=>{const o={at:str(x.at,10),r:int(x.r,0,5,0)};if(x.pr!==undefined&&x.pr!==null&&x.pr!==''&&isFinite(+x.pr))o.pr=int(x.pr,0,20000,0);return o});
+  return (Array.isArray(a)?a:[]).map(obj).filter(x=>ATRE.test(str(x.at,10))).slice(-20).map(x=>{const o={at:str(x.at,10),r:int(x.r,0,5,0)};if(x.pr!==undefined&&x.pr!==null&&x.pr!==''&&isFinite(+x.pr))o.pr=int(x.pr,0,20000,0);const rv=rsOk(x.rs);if(rv)o.rs=rv;return o});
 }
 function antUne(a,b){const m=new Map();for(const x of antOk(b).concat(antOk(a)))m.set(x.at,x);return [...m.values()].sort((x,y)=>x.at.localeCompare(y.at)).slice(-20)}
 /* registro da estante a partir de uma releitura (a leitura anterior volta a ser a que vale) */
-function deRe(id,x,m){const o={id,r:int(x.r,0,5,0),at:x.at||''};if(m)o.m=m;if(x.pr!==undefined)o.pr=x.pr;if(x.ant&&x.ant.length)o.ant=x.ant.slice();return o}
+function deRe(id,x,m){const o={id,r:int(x.r,0,5,0),at:x.at||''};if(m)o.m=m;if(x.pr!==undefined)o.pr=x.pr;if(x.ant&&x.ant.length)o.ant=x.ant.slice();if(x.rs)o.rs=x.rs;return o}
 /* ao terminar de reler: a leitura anterior entra na lista das antigas */
-function withAnt(rec,old){const a=antOk(old.ant);if(old.at&&ATRE.test(old.at)){const o={at:old.at,r:int(old.r,0,5,0)};if(old.pr!==undefined)o.pr=old.pr;a.push(o)}const u=antUne(a,rec.ant);if(u.length)rec.ant=u;return rec}
+function withAnt(rec,old){const a=antOk(old.ant);if(old.at&&ATRE.test(old.at)){const o={at:old.at,r:int(old.r,0,5,0)};if(old.pr!==undefined)o.pr=old.pr;if(old.rs)o.rs=old.rs;a.push(o)}const u=antUne(a,rec.ant);if(u.length)rec.ant=u;return rec}
 /* releitura que saiu da trilha sem terminar (trilha remontada, trilha pronta): volta pra estante */
 function reSolto(){
   for(const id of Object.keys(S.re))if(!S.order.includes(id)){const x=S.re[id];delete S.re[id];if(own(B,id)&&!S.done.some(d=>d.id===id)&&!S.nao.includes(id)&&!S.gone.includes(id))S.done.push(deRe(id,x))}
@@ -1951,6 +1775,368 @@ window.addEventListener('storage',e=>{
   }else if(e.key===TKEY)LAST=int(e.newValue,0,1e16,0);
   else if(e.key===LKEY){try{const n={};for(const [k,v] of Object.entries(obj(JSON.parse(e.newValue||'{}')))){const x=obj(v);if(/^\d{6,16}$/.test(x.v)&&typeof x.d==='string'&&x.d.length<=400000&&IMGRE.test(x.d))n[k]={v:x.v,d:x.d}}LC=n;for(const k of Object.keys(COL))delete COL[k];if(!editing()){render();refresh()}}catch(_){}}
 });
+
+/* ---------- v21: resenha e exportar leitura ----------
+   A resenha fica na própria leitura (campo rs), então um livro relido guarda a resenha de cada vez que foi lido.
+   Exportar leitura gera uma imagem no formato de story (1080x1920) ou quadrado (1080x1080), como no Letterboxd:
+   capa, título, autor, nota, quando terminou e, se a pessoa quiser, a resenha. O fundo sai da cor da capa. */
+const leituraDe=id=>S.done.find(x=>x.id===id);
+/* páginas da leitura que ainda não estão no diário: o que faltava da página marcada até o fim */
+function prDe(id){const tot=pagesOf(id);if(!S.st[id]||!tot)return undefined;return Math.max(0,tot-((S.pg[id]&&S.pg[id].c)||0))}
+function rsOk(v){return typeof v==='string'&&v.trim()?v.replace(/\r/g,'').trim().slice(0,8000):''}
+
+
+/* ---------- exportar leitura ---------- */
+var XPURL=null,XSEQ=0;
+async function expPrev(){
+  if(!M||M.type!=='exp')return;
+  const n=++XSEQ,{id,f,rs}=M,b=await expBlob(id,f,rs);
+  const im=$('#xprev');if(!b||!im||n!==XSEQ||!M||M.type!=='exp')return;
+  if(XPURL)URL.revokeObjectURL(XPURL);XPURL=URL.createObjectURL(b);im.src=XPURL;im.className='rprev xprev '+f;
+}
+async function expBlob(id,f,rs){
+  /* o canvas só usa a fonte que já carregou: pede as que a imagem usa antes de desenhar */
+  try{await Promise.all(['600 70px Newsreader','500 40px Newsreader','500 30px Figtree','600 30px Figtree'].map(v=>document.fonts.load(v)))}catch(e){}
+  try{const c=await expCanvas(id,f,rs);return await new Promise(r=>c.toBlob(r,'image/png'))}
+  catch(e){toast('Não consegui gerar a imagem.');return null}
+}
+const expNome=(id,f)=>'leitura-'+norm(B[id].t).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)+'-'+f+'.png';
+async function expDl(){
+  if(!M||M.type!=='exp')return;const {id,f,rs}=M,b=await expBlob(id,f,rs);if(!b)return;
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=expNome(id,f);document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Imagem baixada.');
+}
+async function expShare(){
+  if(!M||M.type!=='exp')return;const {id,f,rs}=M,b=await expBlob(id,f,rs);if(!b)return;
+  const file=new File([b],expNome(id,f),{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:B[id].t});return}catch(e){if(e&&e.name==='AbortError')return}}
+  expDl();
+}
+
+/* capa: o arquivo, a enviada ou a da Open Library; sem nenhuma (ou se a imagem não carregar), a desenhada */
+function expLoad(src,co){return new Promise(r=>{const im=new Image();if(co)im.crossOrigin='anonymous';im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src})}
+async function expCapa(id){
+  const s=csrc(id);
+  if(s){const im=await expLoad(s,/^https:/.test(s));if(im)return {im}}
+  const a=coverArt(B[id]),svg=a.svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" ');
+  return {im:await expLoad('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)),art:a};
+}
+/* cor da capa, puxando para a parte mais saturada (a média pura costuma dar marrom) */
+function expCor(im){
+  try{const c=document.createElement('canvas');c.width=16;c.height=24;const x=c.getContext('2d');x.drawImage(im,0,0,16,24);const d=x.getImageData(0,0,16,24).data;let r=0,g=0,b=0,n=0;
+    for(let i=0;i<d.length;i+=4){const mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]),w=.12+(mx?(mx-mn)/mx:0);r+=d[i]*w;g+=d[i+1]*w;b+=d[i+2]*w;n+=w}
+    return [r/n,g/n,b/n];
+  }catch(e){return null}
+}
+function rgbHsl([r,g,b]){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return [h,s,l]}
+const hsl=(h,s,l,a)=>`hsla(${h.toFixed(1)},${(s*100).toFixed(1)}%,${(l*100).toFixed(1)}%,${a===undefined?1:a})`;
+/* quebra o texto em linhas; se sobrar, a última termina em reticências */
+function expLinhas(x,t,w,max){
+  const out=[],par=new Set();
+  for(const p of String(t||'').replace(/\r/g,'').split(/\n+/)){
+    if(out.length)par.add(out.length);
+    let ln='';
+    for(let wd of p.split(/\s+/).filter(Boolean)){
+      const tt=ln?ln+' '+wd:wd;
+      if(x.measureText(tt).width<=w){ln=tt;continue}
+      if(ln)out.push(ln);
+      while(x.measureText(wd).width>w&&wd.length>2){let k=wd.length-1;while(k>1&&x.measureText(wd.slice(0,k)+'-').width>w)k--;out.push(wd.slice(0,k)+'-');wd=wd.slice(k)}
+      ln=wd;
+    }
+    if(ln)out.push(ln);
+  }
+  out.par=par;if(out.length<=max)return out;
+  const L=out.slice(0,max);let l=L[max-1];
+  while(l.length>1&&x.measureText(l+'…').width>w){const c=l.replace(/\s*\S+$/,'');l=c&&c!==l?c:l.slice(0,-1)}
+  L[max-1]=l.replace(/[\s,.;:!?-]+$/,'')+'…';L.par=par;return L;
+}
+/* escreve as linhas; parágrafo novo ganha meia linha a mais */
+function expEscreve(x,L,X,y,lh,desenha){L.forEach((l,i)=>{if(L.par&&L.par.has(i))y+=lh*.45;if(desenha)x.fillText(l,X,y);y+=lh});return y
+}
+function expEstrela(x,cx,cy,R){x.beginPath();for(let i=0;i<10;i++){const r=i%2?R*.46:R,a=-Math.PI/2+i*Math.PI/5;x.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a))}x.closePath();x.fill()}
+/* desenha a capa com sombra, cantos de livro e um brilho de lombada à esquerda */
+function expDesenhaCapa(x,cp,X,Y,w,h){
+  const rr=()=>{x.beginPath();if(x.roundRect)x.roundRect(X,Y,w,h,[4,10,10,4]);else x.rect(X,Y,w,h)};
+  x.save();x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=70;x.shadowOffsetY=34;x.fillStyle='#111';rr();x.fill();x.restore();
+  x.save();rr();x.clip();
+  if(cp.im){const k=Math.max(w/cp.im.width,h/cp.im.height),iw=cp.im.width*k,ih=cp.im.height*k;x.drawImage(cp.im,X+(w-iw)/2,Y+(h-ih)/2,iw,ih)}else{x.fillStyle='#2a2f33';x.fillRect(X,Y,w,h)}
+  if(cp.art){
+    /* capa tipográfica: título no alto, autor embaixo sobre uma régua */
+    const b=cp.b,pad=w*.11,lt=String(b.t||'').length>24,s=Math.round(w*(lt?.125:.155));
+    x.fillStyle=cp.art.ink||'#fff';x.textBaseline='alphabetic';x.textAlign='left';
+    x.font='600 '+s+'px Newsreader, Georgia, serif';
+    let y=Y+pad*1.1+s*.82;expLinhas(x,b.t,w-pad*2.1,6).forEach(l=>{x.fillText(l,X+pad*1.15,y);y+=s*1.04});
+    const au=Math.round(w*.06),ya=Y+h-pad;x.globalAlpha=.38;x.fillRect(X+pad*1.15,ya-au*1.9,w-pad*2.25,Math.max(1,w/300));x.globalAlpha=.88;
+    x.font='500 '+au+'px Figtree, sans-serif';x.fillText(expLinhas(x,b.a||'',w-pad*2.25,1)[0]||'',X+pad*1.15,ya);x.globalAlpha=1;
+  }
+  const g=x.createLinearGradient(X,0,X+w*.07,0);g.addColorStop(0,'rgba(255,255,255,.22)');g.addColorStop(.35,'rgba(0,0,0,.16)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(X,Y,w*.07,h);
+  x.restore();
+}
+async function expCanvas(id,f,comRs){
+  const d=leituraDe(id),b=B[id],cp=await expCapa(id);cp.b=b;
+  const W=1080,H=f==='quadrado'?1080:1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  let [hh,ss]=rgbHsl((cp.im&&expCor(cp.im))||hexRgb(coverPal(b)[0]));ss=Math.min(.58,Math.max(.1,ss*1.05));
+  const serif='Newsreader, Georgia, serif',sans='Figtree, system-ui, sans-serif',ink='#f6f1e8',sub='rgba(246,241,232,.66)',coral='#ff7d5c';
+  /* fundo: degradê na cor da capa, uma luz atrás do livro e grão de papel */
+  const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,hsl(hh,ss,.25));bg.addColorStop(1,hsl(hh,ss*.85,.1));x.fillStyle=bg;x.fillRect(0,0,W,H);
+  const rs=comRs&&d&&d.rs?d.rs:'',r=d?d.r||0:0;
+  const quando=d&&d.at?'Lido em '+fmtAtL(d.at.slice(0,7)):'Lido',pags=pagesOf(id)?pagesOf(id).toLocaleString('pt-BR')+' páginas':'',rel=d&&d.ant&&d.ant.length?'releitura':'';
+  const pad=f==='quadrado'?80:96;let cx,cy,cw,ch;
+  /* story: o bloco (capa e textos) fica centrado entre as faixas que o Instagram cobre em cima e embaixo */
+  const corpo=(y,des)=>{
+    x.font='600 70px '+serif;x.fillStyle=ink;y=expEscreve(x,expLinhas(x,b.t,W-pad*2,2),pad,y,80,des);
+    x.font='500 38px '+sans;x.fillStyle=sub;if(des)x.fillText(expLinhas(x,b.a||'',W-pad*2,1)[0]||'',pad,y);y+=78;
+    if(r){if(des)estrelas(pad,y,24);y+=64}
+    x.font='500 30px '+sans;x.fillStyle=sub;if(des)x.fillText(expLinhas(x,[quando,pags,rel].filter(Boolean).join(' · '),W-pad*2,1)[0],pad,y);y+=44;
+    if(rs){y+=44;if(des){x.fillStyle=coral;x.fillRect(pad,y-40,56,4)}y+=36;x.font='500 38px '+serif;x.fillStyle='rgba(246,241,232,.92)';y=expEscreve(x,expLinhas(x,rs,W-pad*2,nr),pad,y,54,des)}
+    return y;
+  };
+  let nr=0;
+  if(f==='quadrado'){cw=360;ch=540;cx=pad;cy=(H-ch)/2-10}
+  else{cw=rs?420:540;ch=cw*1.5;cx=(W-cw)/2;cy=290;
+    if(rs){nr=1;while(nr<12&&corpo(cy+ch+118,false)<=1700)nr++;nr=Math.max(1,nr-1)}
+    const sobra=1700-corpo(cy+ch+118,false);if(sobra>0)cy+=Math.min(sobra/2,140)}
+  const glow=x.createRadialGradient(cx+cw/2,cy+ch/2,40,cx+cw/2,cy+ch/2,Math.max(cw,ch)*1.1);glow.addColorStop(0,hsl(hh,ss,.38,.55));glow.addColorStop(1,hsl(hh,ss,.38,0));x.fillStyle=glow;x.fillRect(0,0,W,H);
+  const nz=document.createElement('canvas');nz.width=nz.height=160;const nx=nz.getContext('2d'),id2=nx.createImageData(160,160),rn=rng(hsh('grao-'+id));
+  for(let i=0;i<id2.data.length;i+=4){const v=rn()<.5?0:255;id2.data[i]=id2.data[i+1]=id2.data[i+2]=v;id2.data[i+3]=Math.floor(rn()*14)}
+  nx.putImageData(id2,0,0);x.fillStyle=x.createPattern(nz,'repeat');x.fillRect(0,0,W,H);
+  x.textBaseline='alphabetic';
+  /* assinatura: o ícone do app (sol sobre a onda) e o nome, pequenos, no pé da imagem */
+  const assina=(X,Y,dir)=>{x.font='600 28px '+sans;const tw=x.measureText('Trilha de leitura').width,R=19,cx=dir<0?X-tw-14-R:X+R,cy=Y-9;
+    x.fillStyle='rgba(246,241,232,.14)';x.beginPath();x.arc(cx,cy,R,0,Math.PI*2);x.fill();
+    x.strokeStyle='rgba(246,241,232,.85)';x.lineWidth=2.6;x.lineCap='round';x.beginPath();x.moveTo(cx-11,cy+3);x.bezierCurveTo(cx-6,cy-2,cx-2,cy-2,cx+1,cy+2);x.bezierCurveTo(cx+4,cy+6,cx+8,cy+5,cx+12,cy+1);x.stroke();
+    x.fillStyle='#ffe3a3';x.beginPath();x.arc(cx+5,cy-7,3.4,0,Math.PI*2);x.fill();
+    x.fillStyle='rgba(246,241,232,.74)';x.textAlign='left';x.fillText('Trilha de leitura',dir<0?X-tw:X+R*2+14,Y)};
+  expDesenhaCapa(x,cp,cx,cy,cw,ch);
+  const estrelas=(X,Y,R)=>{for(let k=0;k<5;k++){x.fillStyle=k<r?coral:'rgba(246,241,232,.2)';expEstrela(x,X+R+k*R*2.3,Y-R*.9,R)}};
+  if(f==='quadrado'){
+    /* coluna do texto ao lado da capa: título em cima; a resenha (ou o mês) termina na altura do pé da capa */
+    const tx=cx+cw+56,tw=W-pad-tx,pe=cy+ch-6;let y=cy+24;
+    if(r){estrelas(tx,y+18,18);y+=58}
+    x.font='600 56px '+serif;x.fillStyle=ink;expLinhas(x,b.t,tw,3).forEach(l=>{y+=56;x.fillText(l,tx,y)});
+    x.font='500 30px '+sans;x.fillStyle=sub;y+=48;x.fillText(expLinhas(x,b.a||'',tw,1)[0]||'',tx,y);
+    if(rs){
+      x.font='500 32px '+serif;const lh=46,livre=pe-(y+64),n=Math.max(1,Math.min(7,Math.floor(livre/lh)+1)),L=expLinhas(x,rs,tw,n);
+      x.fillStyle='rgba(246,241,232,.92)';let ry=pe-(L.length-1)*lh;L.forEach(l=>{x.fillText(l,tx,ry);ry+=lh});
+    }else{x.font='500 26px '+sans;x.fillStyle=sub;x.fillText(expLinhas(x,[quando,pags,rel].filter(Boolean).join(' · '),tw,1)[0],tx,pe)}
+    assina(W-pad,H-62,-1);
+  }else{corpo(cy+ch+118,true);assina(pad,H-150,1)}
+  return cv;
+}
+
+/* ---------- v21: "Marcar o que já li" também busca na Open Library e aceita livro escrito à mão ---------- */
+function onbOlLidos(o){
+  return `<div id="olw">${onbOlBloco(o)}</div>`+(o.man?`<form class="onbadd" id="onbadd"><input class="num" name="t" maxlength="160" placeholder="Título" aria-label="Título do livro" enterkeyhint="next" value="${esc((o.q||'').trim())}"><input class="num" name="a" maxlength="120" placeholder="Autor" aria-label="Autor" enterkeyhint="done"><button class="sec sm">Já li</button></form>`:'<button type="button" class="lnk" data-act="onb-man">Não achou? Escrever título e autor</button>');
+}
+function onbOlBloco(o){
+  const q=(o.q||'').trim(),ol=o.ol&&o.ol.q===q?o.ol:null;let h='';
+  if(q.length<3)return h;
+  h+='<h4 class="sh">Não está aqui? Na Open Library</h4>';
+  if(!ol||ol.st==='busca')h+='<p class="hint">Procurando...</p>';
+  else if(ol.st==='erro')h+='<p class="hint">Sem conexão com a Open Library. Dá pra escrever título e autor abaixo.</p>';
+  else if(!ol.R.length)h+='<p class="hint">Nada encontrado. Dá pra escrever título e autor abaixo.</p>';
+  else h+=`<ul class="onbol">${ol.R.slice(0,5).map((x,k)=>{const id=onbOlId(x),on=!!(id&&o.lidos.has(id));return `<li>${x.c?`<span class="cv cv-s"><img src="${olCover(x.c,'S')}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>`:`<span class="cv cv-s">${fb({t:x.t,a:x.a,w:2})}</span>`}<span class="tt"><b>${esc(x.t)}</b><small>${esc([x.a,x.p?x.p+' páginas':''].filter(Boolean).join(', '))}</small></span><button type="button" class="sec sm${on?' on':''}" data-act="onb-ol" data-k="${k}" aria-pressed="${on}">${on?'Lido':'Já li'}</button></li>`}).join('')}</ul>`;
+  return h;
+}
+/* resultado da busca: na lista de lidos, troca só o bloco da Open Library, pra não fechar o seletor de mês aberto */
+function onbOlRender(){const o=ONB,w=$('#olw');if(o&&o.step==='lidos'&&w)w.innerHTML=onbOlBloco(o);else onbRender()}
+/* o mesmo livro já está no app? título igual e o primeiro nome do autor batendo */
+const onbOlId=x=>Object.keys(B).find(i=>norm(B[i].t)===norm(x.t)&&(!x.a||!B[i].a||norm(B[i].a).split(' ')[0]===norm(x.a).split(' ')[0]));
+/* depois de marcar como lido um livro que acabou de entrar, já abre o mês */
+function onbPedeMes(id){const bt=$(`#og [data-act=onb-t][data-id="${id}"]`),ch=bt&&bt.parentNode.querySelector('.dchip');if(ch){bt.scrollIntoView({block:'center'});mpOpen(ch,{grid:true})}}
+function onbLidoNovo(id){const o=ONB;if(!o)return;if(o.lidos.has(id)){onbMark(id,false);onbSolta(id)}else onbMark(id,true);onbRender();if(o.lidos.has(id))onbPedeMes(id)}
+
+/* ---------- v22: concluir em dois tempos, resenha, exportar e capas ----------
+   Concluir abre uma folha com nota, mês e resenha; ao confirmar, a mesma folha vira a de compartilhar.
+   A ficha mostra a resenha como texto. Exportar tem prévia grande e a resenha num interruptor. */
+const IC={
+  down:'<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2.5v9M5.5 8 9 11.5 12.5 8M3.5 14.5h11"/></svg>',
+  share:'<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2.5v9M5.5 6 9 2.5 12.5 6M3.5 9.5v5h11v-5"/></svg>',
+  cam:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5h3l1.5-2h5l1.5 2h3v9.5H3z"/><circle cx="10" cy="11" r="3"/></svg>',
+  img:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="14" height="13" rx="1.5"/><path d="m3.5 14 4-4.5 3 3 2-2 4 3.5"/><circle cx="13" cy="7.5" r="1.3"/></svg>',
+  busca:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.3"/><path d="m12.8 12.8 4 4"/></svg>'
+};
+const NOTAS=['Uma estrela','Duas estrelas','Três estrelas','Quatro estrelas','Cinco estrelas'];
+
+/* a Trilha inteira mostra o que já foi lido na ordem em que foi lido: pelo mês e, quando há, pelo dia.
+   Sem data vem primeiro; no mesmo mês sem dia, por título. */
+function lidosEmOrdem(){
+  const k=x=>{const a=x.at||'';return [a.slice(0,7),a.length===10?a.slice(8):'00']};
+  return S.done.filter(inTrailDone).sort((x,y)=>{const [ma,da]=k(x),[mb,db]=k(y);return ma.localeCompare(mb)||da.localeCompare(db)||byTitle(x.id,y.id)});
+}
+
+function openRate(id){
+  const b=B[id],conc=S.order.includes(id);
+  modal(`<div class="vcol"><div class="rhead">${cover(id,'cv-m')}<div><p class="mute">${conc?'Você terminou':'Você leu'}</p><h3>${esc(b.t)}</h3>${b.a?`<p class="by">${esc(b.a)}</p>`:''}</div></div>
+<p class="rlab">Sua nota</p><div class="stars bigs" id="rs">${[1,2,3,4,5].map(k=>`<button data-act="pick-star" data-r="${k}" aria-label="${k} estrela${k>1?'s':''}">★</button>`).join('')}</div>
+<div class="dline rdl"><span>Quando terminou</span>${dchip(conc?today():'','rate','Escolher mês',id,b.t)}</div>
+<label class="rlab" for="rv">Resenha <span class="opt">(opcional)</span></label><textarea id="rv" class="rsed" rows="4" maxlength="8000" placeholder="O que ficou com você?"></textarea>
+<div class="sticky rbar"><button class="pri" data-act="ok">Concluir</button></div></div>`,{type:'rate',id,r:0,conc,tall:true});
+}
+/* textos da resenha crescem com o que se escreve */
+function rsCresce(t){if(!t||!t.classList||!t.classList.contains('rsed'))return;t.style.height='auto';t.style.height=Math.min(t.scrollHeight+2,window.innerHeight*.6)+'px'}
+
+function rsBox(id,d,re){
+  const old=[];
+  if(d&&d.ant)d.ant.forEach(a=>old.push(a));
+  if(re){old.push(re);(re.ant||[]).forEach(a=>old.push(a))}
+  const ant=old.filter(a=>a&&(a.at||a.r||a.rs)).sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')));
+  let h='';
+  if(d&&d.rs){const longa=d.rs.length>420||d.rs.split('\n').length>6;h+=`<div class="rsbox"><p class="rlab">Sua resenha</p><p class="rstx${longa?' cut':''}">${esc(d.rs)}</p>${longa?'<button class="lnk" data-act="rs-mais">Ler tudo</button>':''}</div>`}
+  if(ant.length)h+=`<div class="rsbox rsant"><p class="rlab">Leituras anteriores</p><ul>${ant.map(a=>`<li><span>${esc(a.at?fmtAtL(String(a.at).slice(0,7)):'Antes do app')}</span>${a.r?`<span class="mini" aria-label="${a.r} de 5 estrelas">${'★'.repeat(a.r)}<i>${'★'.repeat(5-a.r)}</i></span>`:''}${a.rs?`<p class="rsold">${esc(a.rs)}</p>`:''}</li>`).join('')}</ul></div>`;
+  return h;
+}
+
+/* rascunho da resenha: fica no aparelho enquanto a pessoa escreve, então fechar sem querer não perde o texto */
+const RSDK='trilha-rsdr-v1';
+function rsDrafts(){try{return obj(JSON.parse(localStorage.getItem(RSDK)||'{}'))}catch(e){return {}}}
+function rsDraft(id){const v=rsDrafts()[id];return typeof v==='string'?v:null}
+function rsDraftSet(id,v){try{const o=rsDrafts();if(v===null)delete o[id];else o[id]=String(v).slice(0,8000);localStorage.setItem(RSDK,JSON.stringify(o))}catch(e){}}
+let RSDT=null;
+function openResenha(id){
+  const d=leituraDe(id);if(!d)return;
+  const dr=rsDraft(id),v=dr!==null?dr:(d.rs||''),rec=dr!==null&&dr!==(d.rs||'');
+  modal(`<form id="rsf" class="rsf" data-id="${id}"><div class="rsbar"><button type="button" class="lnk rsno" data-act="rs-back" data-id="${id}">Cancelar</button><b>Resenha</b><button class="lnk rssave">Salvar</button></div>
+<div class="rsbook">${cover(id,'cv-s')}<div><p>${esc(B[id].t)}</p>${d.r?`<span class="mini" aria-label="${d.r} de 5 estrelas">${'★'.repeat(d.r)}<i>${'★'.repeat(5-d.r)}</i></span>`:''}</div></div>
+<textarea name="rs" class="rsbig" maxlength="8000" aria-label="Resenha de ${esc(B[id].t)}" placeholder="O que ficou com você?">${esc(v)}</textarea>
+<div class="rsfoot"><span id="rsdr">${rec?'Rascunho recuperado':'Rascunho guardado no aparelho'}</span>${d.rs?`<button type="button" class="lnk rsdel" data-act="rs-del" data-id="${id}">Apagar resenha</button>`:''}</div></form>`,{type:'rs',id,tall:true});
+  const t=$('#rsf textarea');if(t&&matchMedia('(pointer:fine)').matches){t.focus();t.setSelectionRange(t.value.length,t.value.length)}
+}
+function salvaResenha(id,v){
+  const d=leituraDe(id);if(!d)return;keep();
+  const t=rsOk(v);if(t)d.rs=t;else delete d.rs;rsDraftSet(id,null);
+  save();openBook(id);toast(t?'Resenha salva.':'Resenha apagada.',true,t?{act:'exp',id,label:'Exportar'}:null);
+}
+
+/* exportar leitura e a folha "pronto" depois de concluir usam a mesma prévia */
+function proLinha(d){return [d.r?NOTAS[d.r-1]:'Sem nota',d.at?fmtAtL(d.at.slice(0,7)):''].filter(Boolean).join(', ')+'.'}
+function openExp(id,pronto){
+  const d=leituraDe(id);if(!d)return;
+  const f=UI.xf==='quadrado'?'quadrado':'story',rs=pronto?!!d.rs:!!d.rs&&UI.xr!==false,share=canShareFiles();
+  const fmtc=`<div class="segc xfmt" role="group" aria-label="Formato">${[['story','Story'],['quadrado','Quadrado']].map(([k,l])=>`<button data-act="exp-f" data-v="${k}" aria-pressed="${k===f}">${l}</button>`).join('')}</div>`;
+  const head=pronto?`<h3>${esc(B[id].t)} está na estante</h3><p class="mute">${esc(proLinha(d))} Quer mostrar para alguém? <button class="lnk xund" data-act="undo">Desfazer</button></p>`:`<h3>Exportar leitura</h3><p class="mute">${esc(B[id].t)}</p>`;
+  const rsRow=pronto?'':d.rs?`<label class="swrow"><span>Mostrar a resenha</span><input type="checkbox" role="switch" class="sw" id="xrs"${rs?' checked':''}></label>`:`<div class="links xnors"><button class="lnk" data-act="rs-edit" data-id="${id}">Escrever uma resenha</button></div>`;
+  const bar=`<div class="sticky xbar"><button class="${share?'sec':'pri'}" data-act="exp-dl">${IC.down}Baixar</button>${share?`<button class="pri" data-act="exp-share">${IC.share}Compartilhar</button>`:''}</div>`;
+  modal(`<div class="vcol">${head}${pronto?'':fmtc}<div class="xpw${pronto?' mini':''}"><img id="xprev" class="rprev xprev ${f}" alt="Prévia da imagem para exportar"></div>${pronto?fmtc:''}${rsRow}${bar}</div>`,{type:'exp',id,f,rs,pronto:!!pronto,tall:true});
+  if(pronto)$('#toast').hidden=true;
+  expPrev();
+}
+
+/* ---------- capas: trocar, fotografar e recortar ---------- */
+/* o título que a fonte devolve parece o que a pessoa escreveu? Se não (tradução), fica o da pessoa */
+function tituloParece(a,b){
+  const na=norm(a),nb=norm(b);if(!na||!nb)return true;
+  if(nb.startsWith(na)||na.startsWith(nb))return true;
+  const w=na.split(/\s+/).filter(x=>x.length>=3);if(!w.length)return true;
+  return w.filter(x=>nb.includes(x)).length>=Math.ceil(w.length*.6);
+}
+/* mesmo livro com capa em outro resultado (a Open Library às vezes repete a obra) */
+function capaIrma(x,L){
+  if(x.c)return x.c;const p=s=>norm(s||'').split(' ')[0];
+  const y=(L||[]).find(z=>z.c&&norm(z.t)===norm(x.t)&&(!x.a||!z.a||p(z.a)===p(x.a)));return y?y.c:0;
+}
+function olCoverSearch(id,q){
+  const b=B[id];if(!b)return;
+  const orig=HAS(id),mine=own(S.cov,id)||!!b.cu,cur=csrc(id);
+  const opts=`<li><button class="pick on" data-act="olc-keep" aria-pressed="true">${cover(id,'cv-f')}<small><b>Capa atual</b>${cur?(own(S.cov,id)?'Enviada por você':b.cu?'Open Library':'Original'):'Tipográfica'}</small></button></li>`
+    +(mine&&orig?`<li><button class="pick" data-act="uncover" data-id="${id}" aria-pressed="false"><span class="cv cv-f"><img src="covers/${id}${BR.has(id)?'-br':''}.jpg" alt=""></span><small><b>Capa original</b>Do catálogo</small></button></li>`:'')
+    +(mine&&!orig?`<li><button class="pick" data-act="uncover" data-id="${id}" aria-pressed="false"><span class="cv cv-f">${fb(b)}</span><small><b>Capa tipográfica</b>Feita pelo app</small></button></li>`:'');
+  modal(`<h3>Trocar capa</h3><p class="mute">${esc(b.t)}${b.a?', '+esc(b.a):''}</p>
+<ol class="olg cvg" id="olg">${opts}<li class="hint olw">Procurando na Open Library...</li></ol>
+<div class="links cvrows"><button class="lnk cvrow" data-act="cv-foto" data-id="${id}">${IC.cam}<span>Fotografar a capa<small>Do seu exemplar, com recorte no formato do livro</small></span></button><button class="lnk cvrow" data-act="pickcover" data-id="${id}">${IC.img}<span>Escolher uma imagem<small>Da galeria ou dos arquivos</small></span></button></div>
+<form id="olcq" class="olcq" data-id="${id}"><label class="rlab" for="olcqi">Buscar por outro título</label><div class="olcqr"><input id="olcqi" name="q" type="search" maxlength="120" enterkeyhint="search" placeholder="Título original" value="${esc(q||'')}"><button class="sec">Buscar</button></div></form>`,{type:'olc',id,ol:[]});
+  olCoverFill(id,q);
+}
+async function olCoverFill(id,q){
+  const b=B[id],seq=(OLCS=(OLCS||0)+1),still=()=>M&&M.type==='olc'&&M.id===id&&seq===OLCS;
+  let R=[],A=[];
+  try{
+    R=(await olSearch(q||(b.t+' '+(b.a||'')),true)).map(x=>Object.assign(x,{c:capaIrma(x,[])}));
+    const viu=new Set();R=R.filter(x=>x.c&&!viu.has(x.c)&&viu.add(x.c));
+    /* poucas capas: a obra pode estar com o título original. Procura pelas obras do autor */
+    if(!q&&R.length<3&&b.a){const au=b.a.split(/,| e /)[0].trim();if(au){A=(await olSearch('author:"'+au+'"',true)).filter(x=>x.c&&!viu.has(x.c)&&viu.add(x.c)).slice(0,6)}}
+  }catch(e){if(still()){const w=$('#olg .olw');if(w)w.textContent='Sem conexão com a Open Library agora. Dá pra fotografar ou escolher uma imagem.'}return}
+  if(!still())return;
+  M.ol=R.concat(A);
+  const cap=(x,ob)=>{const ed=!tituloParece(b.t,x.t);return `<small><b>${ob?'Outra obra do autor':ed?'Outra edição':'Open Library'}</b>${esc([ed||ob?x.t:'',x.y||''].filter(Boolean).join(', '))}</small>`};
+  const li=(x,k,ob)=>`<li><button class="pick" data-act="olc-pick" data-k="${k}" aria-pressed="false"><span class="cv cv-f"><img src="${olCover(x.c,'M')}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>${cap(x,ob)}</button></li>`;
+  const w=$('#olg .olw');if(w)w.remove();
+  const g=$('#olg');if(!g)return;
+  g.insertAdjacentHTML('beforeend',R.map((x,k)=>li(x,k,false)).join('')+A.map((x,k)=>li(x,R.length+k,true)).join('')+(M.ol.length?'':'<li class="hint olw">Nenhuma outra capa na Open Library. Dá pra fotografar o seu exemplar ou buscar pelo título original.</li>'));
+}
+var OLCS=0;
+
+/* recorte: a pessoa arrasta os quatro cantos até as bordas da capa; o app endireita a imagem (perspectiva) em 600x900 */
+let CROP=null;
+function openCrop(id,file,src){
+  if(file.type&&!file.type.startsWith('image/')){toast('Escolha uma imagem.');return}
+  if(CROP&&CROP.u)URL.revokeObjectURL(CROP.u);
+  const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{
+    const iw=im.naturalWidth,ih=im.naturalHeight,w=Math.min(iw*.78,ih*.78/1.5),h=w*1.5,x0=(iw-w)/2,y0=(ih-h)/2;
+    CROP={id,im,u,src,iw,ih,p:[[x0,y0],[x0+w,y0],[x0+w,y0+h],[x0,y0+h]]};
+    modal(`<div class="vcol"><h3>Recortar a capa</h3><div class="crw" id="crw"><img src="${u}" alt="Imagem escolhida para a capa" id="crim" draggable="false"><svg class="crs" id="crs" viewBox="0 0 ${iw} ${ih}" preserveAspectRatio="none" aria-hidden="true"></svg>${[0,1,2,3].map(k=>`<button type="button" class="crh" data-k="${k}" aria-label="${['Canto de cima, à esquerda','Canto de cima, à direita','Canto de baixo, à direita','Canto de baixo, à esquerda'][k]}. Use as setas para mover."></button>`).join('')}</div>
+<p class="mute crd">Arraste os cantos até as bordas da capa. O app endireita a imagem e guarda só a capa.</p>
+<div class="sticky"><button class="sec" data-act="crop-outra">${src==='cam'?'Tirar outra':'Escolher outra'}</button><button class="pri" data-act="crop-ok">Usar esta capa</button></div></div>`,{type:'crop',id,tall:true});
+    cropDraw();
+  };
+  im.onerror=()=>{URL.revokeObjectURL(u);toast('Não consegui abrir essa imagem.')};
+  im.src=u;
+}
+function cropDraw(){
+  if(!CROP||!M||M.type!=='crop')return;const {p,iw,ih}=CROP,s=$('#crs');if(!s)return;
+  const pts=p.map(q=>q.map(v=>Math.round(v)).join(',')).join(' '),sw=Math.max(iw,ih)/260;
+  s.innerHTML=`<path d="M0 0H${iw}V${ih}H0Z M${p.map(q=>q.map(v=>Math.round(v)).join(' ')).join('L')}Z" fill="rgba(5,14,17,.58)" fill-rule="evenodd"/><polygon points="${pts}" fill="none" stroke="#fff" stroke-width="${sw}"/>`;
+  $$('#crw .crh').forEach(b=>{const q=p[+b.dataset.k];b.style.left=(q[0]/iw*100)+'%';b.style.top=(q[1]/ih*100)+'%'});
+}
+function cropMove(k,cx,cy){
+  const im=$('#crim');if(!CROP||!im)return;const r=im.getBoundingClientRect();
+  CROP.p[k]=[Math.max(0,Math.min(CROP.iw,(cx-r.left)/r.width*CROP.iw)),Math.max(0,Math.min(CROP.ih,(cy-r.top)/r.height*CROP.ih))];cropDraw();
+}
+document.addEventListener('pointerdown',e=>{
+  const h=e.target.closest&&e.target.closest('.crh');if(!h||!CROP)return;e.preventDefault();
+  const k=+h.dataset.k;h.setPointerCapture(e.pointerId);h.classList.add('on');
+  const mv=ev=>cropMove(k,ev.clientX,ev.clientY),up=()=>{h.classList.remove('on');h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up)};
+  h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up);
+});
+document.addEventListener('keydown',e=>{
+  const h=e.target.closest&&e.target.closest('.crh');if(!h||!CROP)return;
+  const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d)return;e.preventDefault();
+  const k=+h.dataset.k,st=Math.max(CROP.iw,CROP.ih)/100*(e.shiftKey?4:1),q=CROP.p[k];
+  CROP.p[k]=[Math.max(0,Math.min(CROP.iw,q[0]+d[0]*st)),Math.max(0,Math.min(CROP.ih,q[1]+d[1]*st))];cropDraw();
+});
+/* homografia: leva o retângulo de saída (0,0)-(W,H) para os quatro cantos marcados na foto */
+function homog(W,H,p){
+  const s=[[0,0],[W,0],[W,H],[0,H]],A=[],bb=[];
+  for(let i=0;i<4;i++){const [x,y]=s[i],[u,v]=p[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);bb.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);bb.push(v)}
+  for(let c=0;c<8;c++){let m=c;for(let r=c+1;r<8;r++)if(Math.abs(A[r][c])>Math.abs(A[m][c]))m=r;[A[c],A[m]]=[A[m],A[c]];[bb[c],bb[m]]=[bb[m],bb[c]];
+    const pv=A[c][c]||1e-12;for(let r=0;r<8;r++)if(r!==c){const f=A[r][c]/pv;for(let j=c;j<8;j++)A[r][j]-=f*A[c][j];bb[r]-=f*bb[c]}}
+  return bb.map((v,i)=>v/(A[i][i]||1e-12)).concat(1);
+}
+function cropRender(){
+  const {im,iw,ih,p}=CROP,k=Math.min(1,1600/Math.max(iw,ih)),sw=Math.round(iw*k),sh=Math.round(ih*k);
+  const c0=document.createElement('canvas');c0.width=sw;c0.height=sh;const x0=c0.getContext('2d');x0.drawImage(im,0,0,sw,sh);
+  const src=x0.getImageData(0,0,sw,sh).data,W=600,H=900,h=homog(W,H,p.map(q=>[q[0]*k,q[1]*k]));
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),out=x.createImageData(W,H),o=out.data;
+  for(let y=0;y<H;y++)for(let X=0;X<W;X++){
+    const dz=h[6]*X+h[7]*y+h[8],u=(h[0]*X+h[1]*y+h[2])/dz,v=(h[3]*X+h[4]*y+h[5])/dz,i=(y*W+X)*4;
+    const xa=Math.max(0,Math.min(sw-1.001,u)),ya=Math.max(0,Math.min(sh-1.001,v)),xi=xa|0,yi=ya|0,fx=xa-xi,fy=ya-yi,a=(yi*sw+xi)*4,b2=a+sw*4;
+    for(let ch=0;ch<3;ch++)o[i+ch]=(src[a+ch]*(1-fx)+src[a+4+ch]*fx)*(1-fy)+(src[b2+ch]*(1-fx)+src[b2+4+ch]*fx)*fy;
+    o[i+3]=255;
+  }
+  x.putImageData(out,0,0);
+  return new Promise(r=>c.toBlob(r,'image/jpeg',.9));
+}
+async function cropOk(){
+  if(!CROP||!M||M.type!=='crop')return;const {id,u}=CROP;
+  let b=null;try{b=await cropRender()}catch(e){}
+  URL.revokeObjectURL(u);CROP=null;
+  if(!b){toast('Não consegui recortar essa imagem.');return}
+  await setCover(id,b);if(own(B,id))openBook(id);
+}
+function cvEscolher(id,src){CVT=id;CVS=src;const inp=$(src==='cam'?'#cvcam':'#cvin');if(!inp)return;inp.value='';inp.click()}
+var CVS='file';
+
 
 render();
 setTab((location.hash||'').slice(1)||UI.tab,false);
