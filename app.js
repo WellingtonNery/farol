@@ -854,7 +854,7 @@ const pagesOf=id=>(S.pg[id]&&S.pg[id].t)||(B[id]&&(+B[id].pp||PAG[id]))||0;
    2) Uma data, nota ou número de páginas preenchido nunca é trocado por um vazio na junção.
    3) Versão antiga do app não grava por cima de dados de uma versão mais nova: ela recarrega.
    4) Campos que esta versão não conhece (de versões futuras) são guardados e devolvidos intactos. */
-const APPV=25;
+const APPV=26;
 var PREV=null,PREVO=null;
 const doneSig=x=>(x.r||0)+'|'+(x.at||'')+'|'+(x.rs||'');
 function trackDone(){
@@ -2371,7 +2371,7 @@ function addOl(x,v){
 
 /* ---------- primeira entrada: o que está lendo e o que quer ler depois ---------- */
 let PE=null;
-const PEMARK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.3 5.3Q12 2.3 14.7 5.3Z" fill="#bf5d42"/><rect x="9.9" y="5.3" width="4.2" height="2.9" rx=".4" fill="#f3d9a4"/><rect x="8.5" y="8.2" width="7" height="1.1" rx=".55" fill="currentColor"/><rect x="9.4" y="9.8" width="5.4" height="2.1" rx=".5" fill="#b9ab8d"/><rect x="9.8" y="10.3" width="4.6" height="1.1" fill="#f6f1e6"/><rect x="8.8" y="12.2" width="6.5" height="2.2" rx=".5" fill="#bf5d42"/><rect x="8.9" y="14.7" width="6.6" height="2.1" rx=".5" fill="#b9ab8d"/><rect x="9.3" y="15.2" width="5.8" height="1.1" fill="#f6f1e6"/><rect x="7.9" y="17.1" width="7.9" height="2.3" rx=".5" fill="#2f5d78"/><path d="M2.8 20.6c2.2-1.2 4.2-1.2 6.4 0s4.1 1.2 6.3 0 3.6-1 5.7-.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+const PEMARK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.3 5.3Q12 2.3 14.7 5.3Z" fill="#bf5d42"/><rect x="9.9" y="5.3" width="4.2" height="2.9" rx=".4" fill="#f3d9a4"/><rect x="8.5" y="8.2" width="7" height="1.1" rx=".55" fill="currentColor"/><rect x="9.4" y="9.8" width="5.4" height="2.1" rx=".5" fill="#b9ab8d"/><rect x="9.8" y="10.3" width="4.6" height="1.1" fill="#f6f1e6"/><rect x="8.8" y="12.2" width="6.5" height="2.2" rx=".5" fill="#bf5d42"/><rect x="8.9" y="14.7" width="6.6" height="2.1" rx=".5" fill="#b9ab8d"/><rect x="9.3" y="15.2" width="5.8" height="1.1" fill="#f6f1e6"/><rect x="7.9" y="17.1" width="7.9" height="2.3" rx=".5" fill="#bf5d42"/><path d="M2.8 20.6c2.2-1.2 4.2-1.2 6.4 0s4.1 1.2 6.3 0 3.6-1 5.7-.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
 function openPrimeira(reset){PE={step:1,agora:null,nada:false,pilha:[],modo:'auto',q:'',reset:!!reset,ver:5};peRender()}
 const pePasso=n=>`<span class="pep" aria-label="Passo ${n} de 2"><span class="pebar${n>=1?' on':''}"></span><span class="pebar${n>=2?' on':''}"></span>${n} de 2</span>`;
 const peCapa=(x,cls)=>x.c?`<span class="cv ${cls}"><img src="${olCover(x.c,'M')}" alt="" referrerpolicy="no-referrer"></span>`:`<span class="cv ${cls}">${fb({t:x.t,a:x.a,w:pesoPag(x.p),g:x.g||''})}</span>`;
@@ -2655,7 +2655,7 @@ const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator
 const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function instBtn(){const b=$('#inst');b.textContent='Instalar app';b.hidden=standalone()||!(BIP||IOS)}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e;instBtn()});
-window.addEventListener('appinstalled',()=>{BIP=null;instBtn();toast('Instalado. Agora a Trilha abre como app.')});
+window.addEventListener('appinstalled',()=>{BIP=null;instBtn();toast('Instalado. Agora o Farol abre como app.')});
 async function installApp(){
   if(BIP){const p=BIP;BIP=null;try{await p.prompt();await p.userChoice}catch(e){}instBtn();return}
   modal(`<h3>Instalar como app</h3><p class="mute">${IOS?'No iPhone ou iPad, abra este site no Safari, toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>.':'No Chrome ou no Edge, abra o menu do navegador e escolha <b>Instalar app</b> (no Android pode aparecer como "Adicionar à tela inicial").'}</p><div class="acts"><button class="pri" data-act="close">Entendi</button></div>`,{type:'help'});
@@ -2907,7 +2907,7 @@ async function mfaOff(fid){
 }
 function exportar(){
   const capas={};for(const id of Object.keys(S.cov))if(LC[id]&&LC[id].v===S.cov[id])capas[id]=LC[id];
-  const blob=new Blob([JSON.stringify({formato:'trilha-de-leitura',versao:1,exportado:new Date().toISOString(),estado:S,capas})],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({formato:'farol',versao:1,exportado:new Date().toISOString(),estado:S,capas})],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='farol-backup-'+today()+'.json';
   document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
   toast('Backup baixado.');
@@ -2915,8 +2915,8 @@ function exportar(){
 async function importar(file){
   if(file.size>10e6){toast('Arquivo grande demais pra ser um backup.');return}
   let d;try{d=obj(JSON.parse(await file.text()))}catch(e){toast('Esse arquivo não é um backup válido.');return}
-  const est=d.formato==='trilha-de-leitura'?obj(d.estado):d;
-  if(!Array.isArray(est.order)||!Array.isArray(est.done)){toast('Esse arquivo não é um backup da trilha.');return}
+  const est=d.formato==='farol'||d.formato==='trilha-de-leitura'?obj(d.estado):d;
+  if(!Array.isArray(est.order)||!Array.isArray(est.done)){toast('Esse arquivo não é um backup do Farol.');return}
   IMP={est,capas:obj(d.capas)};
   const nc=Object.keys(IMP.capas).length;
   modal(`<h3>Importar este backup?</h3><p class="mute">Ele substitui o que está ${Nuvem.logged()?'neste aparelho e na sua conta':'neste aparelho'}: ${plural(est.done.length,'livro lido','livros lidos')} e ${plural(est.order.length,'livro','livros')} na trilha${nc?', com '+plural(nc,'capa trocada','capas trocadas'):''}. Dá pra desfazer logo depois.</p><div class="acts"><button class="pri" data-act="ok">Importar</button><button class="ghost" data-act="close">Cancelar</button></div>`,{type:'import'});

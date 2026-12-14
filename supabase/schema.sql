@@ -1,4 +1,4 @@
--- Trilha de leitura: esquema do banco (Supabase / Postgres).
+-- Farol (antes Trilha de leitura): esquema do banco (Supabase / Postgres).
 -- Rode este arquivo inteiro uma vez no SQL Editor do Supabase. Pode rodar de novo sem estragar nada.
 --
 -- Defesas, em camadas:
