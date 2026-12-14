@@ -1,8 +1,32 @@
 <!-- Supabase > Authentication > Emails > Templates > Invite user.
-     Assunto sugerido: Seu convite para o Farol -->
-<div style="font-family:Georgia,serif;color:#13252a;max-width:480px">
-  <p style="font-size:20px;margin:0 0 12px">Você foi convidado para testar o Farol</p>
-  <p style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;margin:0 0 20px">O Farol é um app para acompanhar o livro que você está lendo, os próximos da fila e tudo o que já leu. Toque no botão para criar sua senha.</p>
-  <p style="margin:0 0 24px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#0f4c5c;color:#ffffff;font-family:Arial,sans-serif;font-weight:bold;font-size:15px;text-decoration:none;padding:12px 20px;border-radius:10px">Criar minha senha</a></p>
-  <p style="font-family:Arial,sans-serif;font-size:13px;line-height:1.5;color:#566a6d;margin:0">Se você não esperava este convite, ignore este e-mail. Nenhuma conta é usada sem você criar a senha.</p>
-</div>
+     Assunto: Seu convite para o Farol
+     A imagem do céu vem de https://wellingtonnery.github.io/trilha/icons/email-ceu.png; suba a v24 antes de colar este modelo. -->
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Seu convite para o Farol</title></head>
+<body style="margin:0;padding:0;background-color:#e8f0ee">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#e8f0ee">Crie sua senha e comece pela leitura de agora.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#e8f0ee">
+<tr><td align="center" style="padding:32px 12px">
+  <table role="presentation" width="520" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:520px;background-color:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #d5e2e0">
+    <tr><td style="background-color:#155a6b;line-height:0;font-size:0"><img src="https://wellingtonnery.github.io/trilha/icons/email-ceu.png" width="520" alt="" style="display:block;width:100%;max-width:520px;height:auto;border:0"></td></tr>
+    <tr><td style="padding:8px 36px 0 36px">
+      <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:15px;font-weight:bold;letter-spacing:.02em;color:#17636c">Farol</p>
+      <h1 style="margin:10px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:27px;line-height:1.2;font-weight:normal;color:#13252a">Você foi convidado para testar o Farol</h1>
+      <p style="margin:14px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#3d5357">O Farol acompanha o livro que você está lendo, organiza os próximos numa trilha e guarda tudo o que você já leu. Para entrar, crie sua senha.</p>
+    </td></tr>
+    <tr><td style="padding:26px 36px 0 36px">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+        <td bgcolor="#0f4c5c" style="border-radius:12px;background-color:#0f4c5c"><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 26px;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:12px">Criar minha senha</a></td>
+      </tr></table>
+    </td></tr>
+    <tr><td style="padding:26px 36px 30px 36px">
+      <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.55;color:#566a6d">Se você não esperava este convite, pode ignorar este e-mail. Nenhuma conta é usada sem você criar a senha.</p>
+      <p style="margin:18px 0 0;padding-top:16px;border-top:1px solid #e3ecea;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.55;color:#7a8c8e">Se o botão não abrir, copie este endereço no navegador:<br><a href="{{ .ConfirmationURL }}" style="color:#17636c;word-break:break-all">{{ .ConfirmationURL }}</a></p>
+    </td></tr>
+  </table>
+  <p style="margin:18px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:13px;color:#7a8c8e">Farol · um livro de cada vez</p>
+</td></tr>
+</table>
+</body>
+</html>
