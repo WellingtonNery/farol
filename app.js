@@ -1,5 +1,5 @@
 'use strict';
-/* Trilha de leitura. Código do app; os dados pessoais ficam no servidor, não aqui. */
+/* Farol (antes Trilha de leitura). Código do app; os dados pessoais ficam no servidor, não aqui. */
 {
 const RAW=`evelyn|Os Sete Maridos de Evelyn Hugo|Taylor Jenkins Reid|1|Amor e identidade|0||l0
 semideuses|O Desafio dos Semideuses|Aiden Thomas|1|Fantasia|0||l0
@@ -799,6 +799,7 @@ function restauraCopia(i){
 }
 /* mensagem de erro com o motivo que o servidor deu (ajuda a achar a causa) */
 function syncErr(e,manual){
+  erroGuarda('sincronização: '+(e&&e.status)+' '+(e&&e.code||'')+' '+String(e&&e.message||'').slice(0,90));
   const det=e&&e.status?` (${e.status}${e.code&&e.code!=='undefined'?' · '+e.code:''}${e.message?': '+String(e.message).slice(0,90):''})`:'';
   if(e&&(e.status===401||e.status===403)){SY.mfa=false;setSync('O servidor recusou o acesso'+det+'. Salvo neste aparelho')}
   else if(e&&e.status===0)setSync('Sem conexão com o servidor. Salvo neste aparelho');
@@ -849,7 +850,7 @@ const pagesOf=id=>(S.pg[id]&&S.pg[id].t)||(B[id]&&(+B[id].pp||PAG[id]))||0;
    2) Uma data, nota ou número de páginas preenchido nunca é trocado por um vazio na junção.
    3) Versão antiga do app não grava por cima de dados de uma versão mais nova: ela recarrega.
    4) Campos que esta versão não conhece (de versões futuras) são guardados e devolvidos intactos. */
-const APPV=22;
+const APPV=23;
 var PREV=null,PREVO=null;
 const doneSig=x=>(x.r||0)+'|'+(x.at||'')+'|'+(x.rs||'');
 function trackDone(){
@@ -896,7 +897,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
 
 /* ---------- v15: versões guardadas na nuvem ---------- */
 async function openHist(){
-  modal(`<p class="eyebrow">Conta e backup</p><h3>Versões guardadas na nuvem</h3><p class="mute">O servidor guarda sozinho uma versão da sua trilha a cada meia hora de uso e sempre que um livro lido ou uma data some. Ficam as 60 mais recentes.</p><div id="hist"><p class="mute">Carregando...</p></div><div class="acts"><button class="ghost" data-act="conta">Voltar</button></div>`,{type:'hist'});
+  modal(`<p class="eyebrow">Conta</p><h3>Versões guardadas na nuvem</h3><p class="mute">O servidor guarda sozinho uma versão da sua trilha a cada meia hora de uso e sempre que um livro lido ou uma data some. Ficam as 60 mais recentes.</p><div id="hist"><p class="mute">Carregando...</p></div><div class="acts"><button class="ghost" data-act="conta">Voltar</button></div>`,{type:'hist'});
   let L=null,err='';try{L=await Nuvem.historico()}catch(e){err=e&&e.status===404?'O histórico ainda não está ligado no servidor: rode o arquivo supabase/historico.sql no Supabase (PASSO_A_PASSO, seção 9).':'Não consegui buscar as versões agora.'}
   const el=$('#hist');if(!el)return;
   el.innerHTML=err?`<p class="mute">${esc(err)}</p>`:!L.length?'<p class="mute">Ainda não há versões guardadas. A primeira aparece na próxima mudança.</p>':`<ul class="copias">${L.map(v=>`<li><span>${esc(new Date(v.criado_em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}))} · ${plural(+v.lidos||0,'lido','lidos')}, ${plural(+v.datas||0,'com data','com data')}</span><button class="sec sm" data-act="hist-rest" data-i="${esc(String(v.id))}">Restaurar</button></li>`).join('')}</ul>`;
@@ -1279,7 +1280,7 @@ function openSwap(){
 
 /* ---------- Eventos ---------- */
 document.addEventListener('click',e=>{
-  if(e.target.id==='m'){if(!DOWNBG||onbLocked())return;if(formDirty()){toast(M&&M.type==='rs'?'O rascunho está guardado. Pra sair, toque em Cancelar.':M&&M.type==='rate'?'Pra sair sem concluir, toque no X.':'Pra sair sem salvar, toque em Cancelar.');return}closeM();return}
+  if(e.target.id==='m'){if(!DOWNBG||onbLocked())return;if(formDirty()){toast(M&&M.type==='rs'?'O rascunho está guardado. Pra sair, toque em Cancelar.':M&&M.type==='rate'?'Pra sair sem concluir, toque no X.':M&&/^(senha|apagar|coment)$/.test(M.type)?'Pra sair sem salvar, toque no X.':'Pra sair sem salvar, toque em Cancelar.');return}closeM();return}
   const el=e.target.closest('[data-act]');if(!el)return;
   const a=el.dataset.act,id=el.dataset.id;
   if(id!==undefined&&!own(B,id))return;
@@ -1335,7 +1336,16 @@ document.addEventListener('click',e=>{
     case 'sair-apagar':modal(`<h3>Sair e apagar os dados daqui?</h3><p class="mute">Desconecta e apaga deste aparelho a trilha, as notas e as capas guardadas. Na sua conta, tudo continua salvo.</p><div class="acts"><button class="pri" data-act="ok">Sair e apagar</button><button class="ghost" data-act="close">Cancelar</button></div>`,{type:'sair-apagar'});break;
     case 'mfa-on':mfaOn();break;
     case 'mfa-off':modal(`<h3>Desativar a verificação em duas etapas?</h3><p class="mute">Depois disso, a senha sozinha volta a bastar pra entrar.</p><div class="acts"><button class="pri" data-act="ok">Desativar</button><button class="ghost" data-act="close">Cancelar</button></div>`,{type:'mfa-off',f:el.dataset.f});break;
-    case 'ver-senha':{const i=$('#lg input[name=senha]'),on=i.type==='password';i.type=on?'text':'password';el.textContent=on?'Esconder':'Mostrar';el.setAttribute('aria-pressed',String(on));break}
+    case 'ver-senha':{const i=el.closest('.pw')&&el.closest('.pw').querySelector('input');if(!i)break;const on=i.type==='password';i.type=on?'text':'password';el.textContent=on?'Esconder':'Mostrar';el.setAttribute('aria-pressed',String(on));break}
+    case 'g-priv':gateStep('priv');break;
+    case 'g-voltar':gateStep(GPREV);break;
+    case 'senha':openSenha();break;
+    case 'sair-outros':sairOutros();break;
+    case 'apagar-conta':openApagar();break;
+    case 'coment':openComent();break;
+    case 'cm-tipo':cmTipo(el.dataset.v);break;
+    case 'privacidade':openPriv();break;
+    case 'copias':openCopias();break;
     case 'mf-voltar':Nuvem.cancelLogin();gateStep('login');break;
     case 'esqueci':gateStep('esqueci');break;
     case 'fg-voltar':gateStep('login');break;
@@ -1373,6 +1383,9 @@ document.addEventListener('click',e=>{
 document.addEventListener('submit',e=>{
   const f=e.target;
   if(['lg','mf','fg','np','mfaconf'].includes(f.id)){e.preventDefault();authSubmit(f);return}
+  if(f.id==='senhaf'){e.preventDefault();trocaSenha(f);return}
+  if(f.id==='apagarf'){e.preventDefault();apagaConta(f);return}
+  if(f.id==='cmf'){e.preventDefault();mandaComent(f);return}
   if(f.id==='rsf'){e.preventDefault();salvaResenha(f.dataset.id,f.elements.namedItem('rs').value);return}
   if(f.id==='olcq'){e.preventDefault();const q=f.elements.namedItem('q').value.trim();if(q.length>=2)olCoverSearch(f.dataset.id,q);return}
   if(f.id==='pgtot'){e.preventDefault();const t=int(f.elements.namedItem('t').value,1,20000,0);if(t)setPage(f.dataset.id,undefined,t);return}
@@ -1398,11 +1411,14 @@ document.addEventListener('input',e=>{
   else if(e.target.closest&&e.target.closest('#bf')&&(e.target.name==='t'||e.target.name==='a')){formPreview();olForm()}
   else if(e.target.id==='mq')$('#all').innerHTML=allList(e.target.value);
   else if(e.target.classList&&e.target.classList.contains('rsed'))rsCresce(e.target);
+  if(e.target.hasAttribute&&e.target.hasAttribute('data-medir'))senhaMede(e.target);
+  if(e.target.form&&/^(senhaf|cmf|apagarf|np)$/.test(e.target.form.id)){const fe=e.target.form.querySelector('.err');if(fe)fe.textContent=''}
+  if(e.target.closest&&e.target.closest('#apagarf')){const b=$('#apagarf button[type=submit]');if(b)b.disabled=!apagarOk(e.target.value)}
   else if(e.target.name==='rs'&&e.target.closest('#rsf')){const id=e.target.closest('#rsf').dataset.id,v=e.target.value;clearTimeout(RSDT);RSDT=setTimeout(()=>{rsDraftSet(id,v);const n=$('#rsdr');if(n)n.textContent='Rascunho guardado no aparelho'},400)}
   else if(e.target.id==='note'){const id=e.target.dataset.id,v=e.target.value;clearTimeout(NT);$('#nst').textContent='';NT=setTimeout(()=>{if(!own(B,id))return;if(v.trim())S.notes[id]=v.slice(0,8000);else delete S.notes[id];quiet();const n=$('#nst');if(n)n.textContent='salvo'},500)}
 });
 document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.blk')){if(d.open)OPENB.add(d.dataset.k);else OPENB.delete(d.dataset.k)}},true);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#m').hidden&&!onbLocked()){if(formDirty()){toast(M&&M.type==='rs'?'O rascunho está guardado. Pra sair, toque em Cancelar.':M&&M.type==='rate'?'Pra sair sem concluir, toque no X.':'Pra sair sem salvar, toque em Cancelar.');return}closeM()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#m').hidden&&!onbLocked()){if(formDirty()){toast(M&&M.type==='rs'?'O rascunho está guardado. Pra sair, toque em Cancelar.':M&&M.type==='rate'?'Pra sair sem concluir, toque no X.':M&&/^(senha|apagar|coment)$/.test(M.type)?'Pra sair sem salvar, toque no X.':'Pra sair sem salvar, toque em Cancelar.');return}closeM()}});
 
 /* ---------- v19: visual B ----------
    O céu vira uma faixa: o horizonte é a trilha, a parte clara é o que já foi lido e o sol fica onde você está.
@@ -1551,7 +1567,7 @@ function renderLib(){
 }
 
 /* ---------- Janelas: um X no canto; "Fechar" no fim some quando ele existe ---------- */
-const XT=new Set(['crop','exp','book','retro','conta','swap','hist','quote','goal','page','tmr','help','olc','full','form','rate','import','mfa','mfa-off','sair-apagar']);
+const XT=new Set(['senha','apagar','coment','priv','copias','crop','exp','book','retro','conta','swap','hist','quote','goal','page','tmr','help','olc','full','form','rate','import','mfa','mfa-off','sair-apagar']);
 function modal(h,ctx){
   const pv=M;M=ctx||null;const mb=$('#mbody'),t=ctx&&ctx.type;
   mb.classList.toggle('tall',!!(ctx&&ctx.tall));mb.classList.toggle('full',t==='full');
@@ -1688,7 +1704,7 @@ function retroCanvas(){
   retroDeco(x,Object.assign({},T,{foot:'rgba(0,0,0,0)'}),W,H,r);
   if(!mes&&T.g2)retroOver(x,T.g2,W,H,r);
   const serif='"Newsreader", Georgia, serif',sans='"Figtree", system-ui, sans-serif',fit=(t,n)=>t.length>n?t.slice(0,n-1)+'…':t,nf=v=>Number(v).toLocaleString('pt-BR');
-  x.fillStyle=T.sub;x.font='500 34px '+sans;x.fillText('Trilha de leitura',80,130);
+  x.fillStyle=T.sub;x.font='500 34px '+sans;x.fillText('Farol',80,130);
   x.fillStyle=T.ink;x.font='600 88px '+serif;x.fillText(mes?'Meu mês':'Meu ano',80,250);x.fillText('de leitura',80,340);
   x.fillStyle=T.num;let big=mes?MES[+p.slice(5,7)-1].toLowerCase():p,fs=210;x.font='600 '+fs+'px '+serif;while(x.measureText(big).width>W-160&&fs>90){fs-=10;x.font='600 '+fs+'px '+serif}
   x.fillText(big,74,540);
@@ -1902,11 +1918,11 @@ async function expCanvas(id,f,comRs){
   nx.putImageData(id2,0,0);x.fillStyle=x.createPattern(nz,'repeat');x.fillRect(0,0,W,H);
   x.textBaseline='alphabetic';
   /* assinatura: o ícone do app (sol sobre a onda) e o nome, pequenos, no pé da imagem */
-  const assina=(X,Y,dir)=>{x.font='600 28px '+sans;const tw=x.measureText('Trilha de leitura').width,R=19,cx=dir<0?X-tw-14-R:X+R,cy=Y-9;
+  const assina=(X,Y,dir)=>{x.font='600 28px '+sans;const tw=x.measureText('Farol').width,R=19,cx=dir<0?X-tw-14-R:X+R,cy=Y-9;
     x.fillStyle='rgba(246,241,232,.14)';x.beginPath();x.arc(cx,cy,R,0,Math.PI*2);x.fill();
     x.strokeStyle='rgba(246,241,232,.85)';x.lineWidth=2.6;x.lineCap='round';x.beginPath();x.moveTo(cx-11,cy+3);x.bezierCurveTo(cx-6,cy-2,cx-2,cy-2,cx+1,cy+2);x.bezierCurveTo(cx+4,cy+6,cx+8,cy+5,cx+12,cy+1);x.stroke();
     x.fillStyle='#ffe3a3';x.beginPath();x.arc(cx+5,cy-7,3.4,0,Math.PI*2);x.fill();
-    x.fillStyle='rgba(246,241,232,.74)';x.textAlign='left';x.fillText('Trilha de leitura',dir<0?X-tw:X+R*2+14,Y)};
+    x.fillStyle='rgba(246,241,232,.74)';x.textAlign='left';x.fillText('Farol',dir<0?X-tw:X+R*2+14,Y)};
   expDesenhaCapa(x,cp,cx,cy,cw,ch);
   const estrelas=(X,Y,R)=>{for(let k=0;k<5;k++){x.fillStyle=k<r?coral:'rgba(246,241,232,.2)';expEstrela(x,X+R+k*R*2.3,Y-R*.9,R)}};
   if(f==='quadrado'){
@@ -2138,6 +2154,170 @@ function cvEscolher(id,src){CVT=id;CVS=src;const inp=$(src==='cam'?'#cvcam':'#cv
 var CVS='file';
 
 
+/* ---------- v23: a conta de cada testador ----------
+   Convite com "Crie sua senha", trocar senha, sair dos outros aparelhos, apagar a conta,
+   enviar comentário, política de privacidade e a versão em Conta. */
+const EKEY='farol-erros-v1',SENHA_MIN=15;
+
+/* últimos erros do app: ficam só neste aparelho e só saem se a pessoa ligar a chave em "Enviar comentário" */
+function erroGuarda(m){
+  try{const a=JSON.parse(localStorage.getItem(EKEY)||'[]'),l=Array.isArray(a)?a:[];l.push({t:new Date().toISOString(),m:String(m||'erro').slice(0,300)});localStorage.setItem(EKEY,JSON.stringify(l.slice(-20)))}catch(e){}
+}
+function errosRecentes(){
+  try{const a=JSON.parse(localStorage.getItem(EKEY)||'[]');return Array.isArray(a)?a.slice(-20).map(x=>({t:String(obj(x).t||'').slice(0,30),m:String(obj(x).m||'').slice(0,300)})):[]}catch(e){return []}
+}
+window.addEventListener('error',e=>erroGuarda((e.message||'erro')+(e.filename?' @'+String(e.filename).split('/').pop()+':'+e.lineno:'')));
+window.addEventListener('unhandledrejection',e=>erroGuarda('promessa: '+String(e.reason&&e.reason.message||e.reason)));
+function aparelho(){
+  const u=navigator.userAgent||'';
+  const so=/Android/.test(u)?'Android':/iPhone|iPad|iPod/.test(u)?'iOS':/Windows/.test(u)?'Windows':/Mac OS X/.test(u)?'macOS':/Linux/.test(u)?'Linux':'outro sistema';
+  const nav=/Edg\//.test(u)?'Edge':/OPR\/|Opera/.test(u)?'Opera':/SamsungBrowser/.test(u)?'Samsung Internet':/Firefox\//.test(u)?'Firefox':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'outro navegador';
+  let inst=false;try{inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){}
+  return so+', '+nav+(inst?', instalado':'');
+}
+
+/* ---------- senha ---------- */
+function senhaProblema(p){
+  const n=[...p].length;
+  if(n<SENHA_MIN)return 'Use pelo menos '+SENHA_MIN+' caracteres. '+(n?'Faltam '+(SENHA_MIN-n)+'.':'Uma frase funciona bem.');
+  if(new TextEncoder().encode(p).length>72)return 'Essa senha passou do limite de 72 bytes do servidor. Encurte um pouco.';
+  return '';
+}
+const OKIC='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7.5 6 10.5 11 4"/></svg>';
+function senhaMede(inp){
+  const fe=inp.form&&inp.form.querySelector('.err');if(fe)fe.textContent='';
+  const m=inp.closest('.fl')&&inp.closest('.fl').querySelector('.pwm');if(!m)return;
+  const n=[...inp.value].length;
+  if(!n){m.textContent='';m.classList.remove('ok');return}
+  if(n<SENHA_MIN){m.textContent='Faltam '+plural(SENHA_MIN-n,'caractere','caracteres')+'.';m.classList.remove('ok');return}
+  m.innerHTML=OKIC+'Comprimento bom';m.classList.add('ok');
+}
+const pwField=(label,name,ac,medir)=>`<label class="fl"><span>${label}</span><span class="pw"><input name="${name}" type="password" autocomplete="${ac}" maxlength="200" spellcheck="false" autocapitalize="off"${medir?' data-medir':''}><button type="button" class="ghost" data-act="ver-senha" aria-pressed="false">Mostrar</button></span>${medir?`<small class="pwh">Pelo menos ${SENHA_MIN} caracteres. Uma frase que você não usa em outro lugar é o mais seguro.</small><small class="pwm" aria-live="polite"></small>`:''}</label>`;
+const mback=()=>'<button class="mback" data-act="conta" aria-label="Voltar para Conta"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></button>';
+
+/* ---------- política de privacidade (na entrada e em Conta) ---------- */
+function privHTML(){
+  return `<p class="meta">Atualizada em dezembro de 2026</p>
+<h4 class="sh">O que o Farol guarda</h4><p>Seu e-mail e a senha, guardada de um jeito que nem o responsável pelo app consegue ler. A trilha, a estante, o diário, as notas, as resenhas, os trechos e as capas que você envia. Os comentários que você manda pelo app.</p>
+<h4 class="sh">Onde e para quê</h4><p>No Supabase, um serviço de banco de dados, com regras que só deixam cada conta ler os próprios dados. Serve para uma coisa: guardar sua leitura e manter seus aparelhos iguais. Os e-mails de convite e de senha saem pelo Brevo. As fontes do app vêm do Google Fonts e as capas da Open Library: como em qualquer site, esses serviços recebem o endereço de internet do aparelho quando a página carrega.</p>
+<h4 class="sh">O que nunca acontece</h4><p>Nada é vendido, não há anúncios e não há rastreadores. O e-mail só é usado para o convite, para trocar a senha e para responder um comentário seu.</p>
+<h4 class="sh">Seus direitos</h4><p>Em Conta você baixa tudo num arquivo e apaga a conta quando quiser, como garante a LGPD (art. 18). Dúvidas: em Conta, Enviar comentário.</p>`;
+}
+function openPriv(){modal(`${mback()}<h3 class="hc">Política de privacidade</h3><div class="priv">${privHTML()}</div>`,{type:'priv',tall:true})}
+
+/* ---------- Conta ---------- */
+const contaRow=(act,label,val)=>`<button class="lnk${val!==undefined?' hasv':''}" data-act="${act}"><span>${label}</span>${val!==undefined?`<span class="rv">${esc(val)}</span>`:''}</button>`;
+function openConta(){
+  const c=Nuvem.configured,lg=c&&Nuvem.logged(),nc=copias().length;
+  const quem=lg?`<p class="cmail">${esc(Nuvem.email())}</p><p class="meta cst" id="cst">${esc($('#sync').textContent)}</p>`
+    :`<p class="mute">${esc(Nuvem.problem||'A sincronização está desligada: tudo fica salvo só neste aparelho.')}</p>`;
+  const seg=lg?`<h4 class="sh">Segurança</h4><div class="links">${contaRow('senha','Trocar senha')}<button class="lnk hasv" id="mfarow" disabled><span>Verificação em duas etapas</span><span class="rv">Consultando</span></button></div>`:'';
+  const dados=`<h4 class="sh">Seus dados</h4><div class="links">${lg?contaRow('sync-agora','Sincronizar agora'):''}${contaRow('exportar','Baixar backup','Arquivo .json')}${contaRow('importar','Importar backup')}${lg?contaRow('hist','Versões guardadas na nuvem'):''}${nc?contaRow('copias','Cópias deste aparelho',String(nc)):''}${contaRow('reset','Recomeçar a trilha')}</div>`;
+  const farol=`<h4 class="sh">Farol</h4><div class="links">${lg?contaRow('coment','Enviar comentário'):''}${contaRow('privacidade','Política de privacidade')}<div class="lnk hasv vrow"><span>Versão</span><span class="rv">${APPV}</span></div></div>`;
+  const saida=lg?`<div class="links lsai">${contaRow('sair','Sair deste aparelho')}${contaRow('sair-apagar','Sair e apagar os dados daqui')}${contaRow('apagar-conta','Apagar minha conta')}</div><p class="meta">Sair apaga só o que está neste aparelho. Apagar a conta tira tudo da nuvem também.</p>`:'';
+  modal(`<h3>Conta</h3>${quem}<h4 class="sh">Aparência</h4>${temaBox()}${seg}${dados}${farol}${saida}`,{type:'conta'});
+  if(lg)loadMfa();
+}
+async function loadMfa(){
+  const r=$('#mfarow');if(!r)return;
+  try{
+    const v=(await Nuvem.factors()).find(f=>f.status==='verified');
+    if(!r.isConnected)return;
+    r.disabled=false;r.dataset.act=v?'mfa-off':'mfa-on';
+    if(v)r.dataset.f=v.id;else delete r.dataset.f;
+    r.querySelector('.rv').textContent=v?'Ligada':'Desligada';
+  }catch(e){if(r.isConnected)r.querySelector('.rv').textContent=e.status===0?'Sem conexão':'Não consegui ver'}
+}
+function openCopias(){
+  const a=copias();
+  modal(`${mback()}<h3 class="hc">Cópias deste aparelho</h3><p class="mute">Guardadas sozinhas antes de a nuvem trocar ou juntar a trilha daqui.</p>${a.length?`<ul class="copias">${a.map((c,i)=>`<li><span>${esc(new Date(c.t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}))} · ${esc(resumoEst(c.s))}</span><button class="sec sm" data-act="copia" data-i="${i}">Restaurar</button></li>`).join('')}</ul>`:'<p class="mute">Nenhuma cópia por enquanto.</p>'}`,{type:'copias'});
+}
+
+/* ---------- trocar senha ---------- */
+function openSenha(){
+  if(!Nuvem.logged())return;
+  modal(`<div class="vcol">${mback()}<h3 class="hc">Trocar senha</h3><form id="senhaf" class="form vform" novalidate>
+<input type="email" name="email" autocomplete="username" value="${esc(Nuvem.email())}" hidden>
+${pwField('Senha atual','atual','current-password')}${pwField('Senha nova','nova','new-password',true)}
+<p class="err" id="senhaerr" role="alert"></p>
+<p class="meta">Os outros aparelhos continuam conectados. Se você acha que alguém descobriu a senha antiga, use também "Sair dos outros aparelhos".</p>
+<button type="button" class="lnk sout" data-act="sair-outros">Sair dos outros aparelhos</button>
+<div class="sticky rbar"><button class="pri" type="submit">Salvar senha nova</button></div></form></div>`,{type:'senha',tall:true});
+}
+async function trocaSenha(f){
+  const er=$('#senhaerr'),a=f.elements.namedItem('atual').value,n=f.elements.namedItem('nova').value;
+  if(!a){er.textContent='Digite a senha atual.';return}
+  const pr=senhaProblema(n);if(pr){er.textContent=pr;return}
+  if(a===n){er.textContent='A senha nova é igual à atual.';return}
+  busyBtn(f,true);er.textContent='';
+  try{await Nuvem.changePassword(a,n);closeM();toast('Senha trocada.')}
+  catch(e){
+    er.textContent=e.status===0?'Sem conexão.':e.code==='wrong_password'?'A senha atual está errada.':e.code==='weak_password'?'O servidor achou a senha fraca. Use uma frase mais longa.':e.code==='same_password'?'A senha nova é igual à atual.':(e.code==='reauthentication_needed'||e.code==='insufficient_aal')?'Por segurança, saia e entre de novo antes de trocar a senha.':e.status===429?'Muitas tentativas. Espere alguns minutos.':'Não consegui trocar agora.';
+    erroGuarda('trocar senha: '+e.status+' '+e.code);
+  }finally{if(f.isConnected)busyBtn(f,false)}
+}
+async function sairOutros(){
+  try{await Nuvem.logoutOthers();toast('Os outros aparelhos foram desconectados.')}
+  catch(e){toast(e.status===0?'Sem conexão.':'Não consegui desconectar os outros aparelhos agora.');erroGuarda('sair dos outros: '+e.status+' '+e.code)}
+}
+
+/* ---------- apagar a conta ---------- */
+function openApagar(){
+  if(!Nuvem.logged())return;
+  modal(`<div class="vcol">${mback()}<h3 class="hc">Apagar minha conta</h3><p class="alead">Isso apaga tudo, e não tem volta.</p>
+<ul class="alist"><li>Sua trilha, a estante e o diário</li><li>As resenhas, os trechos e as capas que você enviou</li><li>As versões guardadas na nuvem e os comentários enviados</li><li>O seu login: o e-mail fica livre de novo</li></ul>
+<div class="links"><button class="lnk sub" data-act="exportar"><span><span>Baixar backup antes</span><small>Um arquivo com tudo, para guardar ou importar depois</small></span></button></div>
+<form id="apagarf" class="form vform" novalidate><label class="fl"><span>Para confirmar, digite APAGAR</span><input name="c" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20"></label><p class="err" id="apagarerr" role="alert"></p>
+<div class="sticky rbar"><p class="meta">Depois disso o app sai e limpa este aparelho.</p><button class="pri perigo" type="submit" disabled>Apagar minha conta</button></div></form></div>`,{type:'apagar',tall:true});
+}
+const apagarOk=v=>String(v||'').trim().toUpperCase()==='APAGAR';
+async function apagaConta(f){
+  const er=$('#apagarerr');
+  if(!apagarOk(f.elements.namedItem('c').value)){er.textContent='Digite APAGAR para confirmar.';return}
+  busyBtn(f,true);er.textContent='';
+  try{
+    await Nuvem.deleteAccount();
+    closeM();wipeLocal();
+    for(const k of [UKEY,WKEY])try{localStorage.removeItem(k)}catch(e){}
+    showGate('login','Sua conta foi apagada, com todos os dados. Obrigado por ter testado o Farol.');
+  }catch(e){
+    er.textContent=e.status===0?'Sem conexão. Nada foi apagado.':e.status===404?'O servidor ainda não tem a função de apagar contas. Nada foi apagado.':(e.code==='42501'||e.status===403)?'Por segurança, saia e entre de novo antes de apagar. Nada foi apagado.':'Não consegui apagar agora. Nada foi apagado.';
+    erroGuarda('apagar conta: '+e.status+' '+e.code);
+    if(f.isConnected)busyBtn(f,false);
+  }
+}
+
+/* ---------- enviar comentário ---------- */
+const CMT=[['problema','Problema'],['ideia','Ideia'],['outro','Outro']];
+function openComent(){
+  if(!Nuvem.logged())return;
+  modal(`<div class="vcol">${mback()}<h3 class="hc">Enviar comentário</h3><p class="mute">Conte o que aconteceu ou o que faltou. Só o responsável pelo Farol lê.</p>
+<form id="cmf" class="form vform" novalidate>
+<div class="segc tema cmt" role="radiogroup" aria-label="Tipo de comentário">${CMT.map(([v,l],i)=>`<button type="button" role="radio" data-act="cm-tipo" data-v="${v}" aria-checked="${i===0}">${l}</button>`).join('')}</div>
+<label class="vh" for="cmtx">Comentário</label><textarea id="cmtx" name="tx" class="rsed cmtx" rows="5" maxlength="4000" placeholder="O que aconteceu, onde, e o que você esperava"></textarea>
+<label class="swrow"><span><span>Mandar os últimos erros do app</span><small>Ajuda a achar o problema. Ficam só neste aparelho até você mandar.</small></span><input type="checkbox" role="switch" class="sw" name="er"></label>
+<p class="meta">Vai junto: versão ${APPV}, ${esc(aparelho())}. Seu e-mail vai junto para a resposta chegar a você.</p>
+<p class="err" id="cmerr" role="alert"></p>
+<div class="sticky rbar"><button class="pri" type="submit">Enviar</button></div></form></div>`,{type:'coment',tall:true,tipo:'problema'});
+}
+function cmTipo(v){
+  if(!M||M.type!=='coment'||!CMT.some(x=>x[0]===v))return;
+  M.tipo=v;$$('#cmf .cmt button').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.v===v)));
+}
+async function mandaComent(f){
+  const er=$('#cmerr'),tx=f.elements.namedItem('tx').value.trim();
+  if(tx.length<3){er.textContent='Escreva o comentário.';return}
+  const o={tipo:M&&M.tipo||'problema',texto:tx.slice(0,4000),versao:APPV,aparelho:aparelho().slice(0,120)};
+  if(f.elements.namedItem('er').checked)o.erros=errosRecentes();
+  busyBtn(f,true);er.textContent='';
+  try{await Nuvem.feedback(o);closeM();toast('Comentário enviado. Obrigado.')}
+  catch(e){
+    er.textContent=e.status===0?'Sem conexão. Tente de novo quando a internet voltar.':e.status===404?'O servidor ainda não aceita comentários.':/limite/i.test(e.message)?'Você já mandou muitos comentários hoje. Tente amanhã.':'Não consegui enviar agora.';
+    erroGuarda('comentário: '+e.status+' '+e.code);
+    if(f.isConnected)busyBtn(f,false);
+  }
+}
+
 render();
 setTab((location.hash||'').slice(1)||UI.tab,false);
 
@@ -2249,16 +2429,29 @@ async function syncNow(manual){
 }
 
 /* ---------- Tela de entrada ---------- */
-const GSTEP={login:['#lg','Entrar',''],mfa:['#mf','Verificação em duas etapas','Digite o código de 6 dígitos do seu app autenticador.'],esqueci:['#fg','Esqueci a senha','Mandamos um link pro seu e-mail. Ele abre este app numa tela pra criar a senha nova.'],nova:['#np','Criar senha nova','Use uma frase longa, que você não usa em nenhum outro lugar.']};
+const GSTEP={login:['#lg','Entrar',''],mfa:['#mf','Verificação em duas etapas','Digite o código de 6 dígitos do seu app autenticador.'],esqueci:['#fg','Esqueci a senha','Mandamos um link pro seu e-mail. Ele abre este app numa tela pra criar a senha nova.'],nova:['#np','Criar senha nova','Use uma frase longa, que você não usa em nenhum outro lugar.'],priv:['#gpriv','Política de privacidade','']};
+const GFOOT={login:'O Farol está em teste fechado: só entra quem recebeu um convite por e-mail.',nova:'O Farol guarda sua trilha, suas leituras e resenhas para sincronizar seus aparelhos. Nada é vendido nem vira anúncio.'};
+let GPREV='login';
 function gateStep(step,info){
-  const [sel,title,def]=GSTEP[step]||GSTEP.login;
+  if(!GSTEP[step])step='login';
+  let [sel,title,def]=GSTEP[step];
+  const conv=step==='nova'&&Nuvem.recoveryKind()==='invite';
+  if(conv){title='Crie sua senha';def='Você foi convidado para testar o Farol. Escolha uma senha e o app abre em seguida.'}
+  if(step!=='priv')GPREV=step;
   for(const k of Object.keys(GSTEP))$(GSTEP[k][0]).hidden=GSTEP[k][0]!==sel;
   $('#gt').textContent=title;$('#ginfo').textContent=info||def;
+  const ft=step==='priv'||step==='mfa'?'':GFOOT[step==='nova'?'nova':'login'];
+  $('#gfoot').innerHTML=ft?esc(ft)+' <button type="button" class="lnk" data-act="g-priv">Política de privacidade</button>':'';
   $$('#gate .err').forEach(x=>{x.textContent=''});
   if(step==='mfa')$('#mf').reset();
   if(step==='esqueci'){const e=$('#lg input[name=email]').value;$('#fg').reset();$('#fg input[name=email]').value=e}
-  if(step==='nova'){$('#np').reset();$('#np .codebox').hidden=true;Nuvem.recoveryNeedsCode().then(n=>{$('#np .codebox').hidden=!n}).catch(e=>{$('#nperr').textContent=e.status===0?'Sem conexão.':'Esse link expirou ou já foi usado. Peça outro em "Esqueci a senha".'})}
-  setTimeout(()=>{const el=step==='login'?($('#lg input[name=email]').value?$('#lg input[name=senha]'):$('#lg input[name=email]')):$(sel+' input');if(el)el.focus()},40);
+  if(step==='nova'){
+    $('#np').reset();const em=Nuvem.recoveryEmail();$('#np .gmail').hidden=!em;$('#np input[name=email]').value=em;
+    $('#np button[type=submit]').textContent=conv?'Criar senha e entrar':'Salvar senha nova';$$('#np .pwm').forEach(x=>{x.textContent='';x.classList.remove('ok')});
+    $('#np .codebox').hidden=true;Nuvem.recoveryNeedsCode().then(n=>{$('#np .codebox').hidden=!n}).catch(e=>{$('#nperr').textContent=e.status===0?'Sem conexão.':conv?'Esse convite expirou ou já foi usado. Peça um convite novo a quem te convidou.':'Esse link expirou ou já foi usado. Peça outro em "Esqueci a senha".'})
+  }
+  if(step==='priv'){$('#gpriv').innerHTML=privHTML()+'<div class="acts"><button type="button" class="sec" data-act="g-voltar">Voltar</button></div>';$('#gate').scrollTop=0}
+  setTimeout(()=>{const el=step==='login'?($('#lg input[name=email]').value?$('#lg input[name=senha]'):$('#lg input[name=email]')):step==='nova'?$('#np input[name=senha]'):step==='priv'?$('#gpriv button'):$(sel+' input');if(el)el.focus()},40);
 }
 function showGate(step,info){
   if(!$('#m').hidden)closeM();
@@ -2309,19 +2502,18 @@ async function authSubmit(f){
     return;
   }
   if(f.id==='np'){
-    const er=$('#nperr'),p1=g('senha').value,p2=g('senha2').value,code=digits(g('code').value),needCode=!$('#np .codebox').hidden;
-    if([...p1].length<15){er.textContent='Use pelo menos 15 caracteres. Uma frase funciona bem.';return}
-    if(new TextEncoder().encode(p1).length>72){er.textContent='Essa senha passou do limite de 72 bytes do servidor. Encurte um pouco.';return}
-    if(p1!==p2){er.textContent='As duas senhas estão diferentes.';return}
+    const er=$('#nperr'),p1=g('senha').value,code=digits(g('code').value),needCode=!$('#np .codebox').hidden,conv=Nuvem.recoveryKind()==='invite';
+    const pr=senhaProblema(p1);if(pr){er.textContent=pr;return}
     if(needCode&&code.length!==6){er.textContent='Digite o código de 6 dígitos do autenticador.';return}
     busyBtn(f,true);er.textContent='';
-    try{await Nuvem.setNewPassword(p1,code);zera();toast('Senha nova salva.')}
+    try{await Nuvem.setNewPassword(p1,code);zera();toast(conv?'Senha criada. Bem-vindo ao Farol.':'Senha nova salva.')}
     catch(e){
       if(e.status===0)er.textContent='Sem conexão.';
       else if(e.code==='weak_password')er.textContent='O servidor achou a senha fraca. Use uma frase mais longa.';
       else if(e.code==='same_password')er.textContent='É igual à senha antiga. Escolha outra.';
       else if(e.code==='mfa_verification_failed'||e.status===422)er.textContent='Código do autenticador incorreto ou vencido.';
-      else er.textContent='Esse link expirou ou já foi usado. Peça outro em "Esqueci a senha".';
+      else er.textContent=conv?'Esse convite expirou ou já foi usado. Peça um convite novo a quem te convidou.':'Esse link expirou ou já foi usado. Peça outro em "Esqueci a senha".';
+      erroGuarda('senha nova: '+e.status+' '+e.code);
     }finally{busyBtn(f,false)}
     return;
   }
@@ -2341,7 +2533,7 @@ function checkOwner(){
   try{localStorage.setItem(OKEY,uid)}catch(e){}
 }
 function wipeLocal(){
-  for(const k of [KEY,LKEY,TKEY,QKEY,OKEY,DKEY,CKEY])try{localStorage.removeItem(k)}catch(e){}
+  for(const k of [KEY,LKEY,TKEY,QKEY,OKEY,DKEY,CKEY,RSDK,EKEY])try{localStorage.removeItem(k)}catch(e){}
   S=fix(START());LC={};LAST=0;FILA=[];UNDO=null;SY.welcome=false;UI.run=null;storeUI();clearInterval(TMI);render();
 }
 async function sair(apagar){await Nuvem.logout();if(apagar)wipeLocal()}
@@ -2350,23 +2542,7 @@ function welcome(){
   openOnb('inicio');
 }
 
-/* ---------- Conta e backup ---------- */
-function openConta(){
-  const c=Nuvem.configured,lg=c&&Nuvem.logged();
-  const top=lg?`<p class="mute">Conectado como <b>${esc(Nuvem.email())}</b>.</p><p class="meta" id="cst">${esc($('#sync').textContent)}</p><div class="acts"><button class="sec" data-act="sync-agora">Sincronizar agora</button><button class="sec" data-act="hist">Versões guardadas na nuvem</button></div><h4 class="sh">Verificação em duas etapas</h4><div id="mfabox"><p class="mute">Consultando...</p></div>`
-    :`<p class="mute">${esc(Nuvem.problem||'A sincronização está desligada: tudo fica salvo só neste aparelho. O PASSO_A_PASSO explica como ligar o login.')}</p>`;
-  modal(`<h3>Conta e backup</h3><h4 class="sh">Aparência</h4>${temaBox()}<h4 class="sh">Sincronização</h4>${top}<h4 class="sh">Backup</h4><p class="mute">Um arquivo com tudo: trilha, notas, páginas, diário, anotações e capas trocadas. Guarde um de vez em quando.</p><div class="acts"><button class="sec" data-act="exportar">Baixar backup</button><button class="sec" data-act="importar">Importar backup</button></div>${(()=>{const a=copias();return a.length?`<h4 class="sh">Cópias automáticas deste aparelho</h4><p class="mute">Guardadas sozinhas antes de a nuvem trocar ou juntar a trilha daqui.</p><ul class="copias">${a.map((c,i)=>`<li><span>${esc(new Date(c.t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}))} · ${esc(resumoEst(c.s))}</span><button class="sec sm" data-act="copia" data-i="${i}">Restaurar</button></li>`).join('')}</ul>`:''})()}<div class="links">${lg?'<button class="lnk" data-act="sair">Sair deste aparelho</button><button class="lnk" data-act="sair-apagar">Sair e apagar os dados daqui</button>':''}<button class="lnk" data-act="reset">Recomeçar a trilha</button><button class="lnk" data-act="close">Fechar</button></div>`,{type:'conta'});
-  if(lg)loadMfa();
-}
-async function loadMfa(){
-  const box=$('#mfabox');if(!box)return;
-  try{
-    const v=(await Nuvem.factors()).find(f=>f.status==='verified');
-    if(!box.isConnected)return;
-    box.innerHTML=v?`<p class="mute">Ativada. Num aparelho novo, além da senha, o app pede o código do seu autenticador.</p><div class="acts"><button class="ghost" data-act="mfa-off" data-f="${esc(v.id)}">Desativar</button></div>`
-      :`<p class="mute">Desativada. Ativando, mesmo quem descobrir sua senha não entra sem o código do seu celular.</p><div class="acts"><button class="sec" data-act="mfa-on">Ativar</button></div>`;
-  }catch(e){if(box.isConnected)box.innerHTML='<p class="mute">Não consegui consultar agora (sem conexão?).</p>'}
-}
+/* ---------- Conta: ver v23.js ---------- */
 async function mfaOn(){
   modal('<h3>Ativar verificação em duas etapas</h3><p class="mute" id="mfast">Preparando...</p>',{type:'mfa'});
   let r;
@@ -2384,7 +2560,7 @@ async function mfaOff(fid){
 function exportar(){
   const capas={};for(const id of Object.keys(S.cov))if(LC[id]&&LC[id].v===S.cov[id])capas[id]=LC[id];
   const blob=new Blob([JSON.stringify({formato:'trilha-de-leitura',versao:1,exportado:new Date().toISOString(),estado:S,capas})],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='trilha-backup-'+today()+'.json';
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='farol-backup-'+today()+'.json';
   document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
   toast('Backup baixado.');
 }
@@ -2412,7 +2588,7 @@ function okExtra(c){
 
 /* ---------- Começo ---------- */
 Nuvem.on('entrou',()=>{checkOwner();hideGate();SY.mfa=false;SY.welcome=false;setSync('Conectado');syncNow();setTimeout(runAcao,400)});
-Nuvem.on('saiu',why=>{SY.mfa=false;setSync('Desconectado');showGate('login',why==='expirou'?'Sua sessão terminou. Entre de novo.':'')});
+Nuvem.on('saiu',why=>{SY.mfa=false;setSync('Desconectado');if(why!=='apagou')showGate('login',why==='expirou'?'Sua sessão terminou. Entre de novo.':'')});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')schedule(300);else if(S.touched&&S.ts>LAST)syncNow()});
 window.addEventListener('online',()=>schedule(300));
 setInterval(()=>{if(document.visibilityState==='visible')syncNow()},120000);

@@ -1,7 +1,7 @@
 {
-  "name": "Trilha de leitura",
-  "short_name": "Trilha",
-  "description": "Trilha de leitura pessoal, de As Ondas em diante.",
+  "name": "Farol",
+  "short_name": "Farol",
+  "description": "Farol, sua trilha de leitura: o livro de agora, os próximos e tudo o que você já leu.",
   "lang": "pt-BR",
   "id": "./",
   "start_url": "./",

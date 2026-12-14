@@ -1,5 +1,5 @@
 'use strict';
-/* Trilha de leitura: login e conversa com o servidor (Supabase).
+/* Farol: login e conversa com o servidor (Supabase).
    Sem bibliotecas de terceiros: só fetch, direto nas APIs REST do Supabase Auth e do PostgREST.
    Segurança, em resumo:
    - a chave do config.js é a pública (publishable/anon); quem protege os dados é o RLS no banco;
@@ -70,13 +70,13 @@ const Nuvem=(()=>{
   }
   if(configured)ses=load();
 
-  /* link de recuperação de senha: o Supabase volta pra cá com #access_token=...&type=recovery.
+  /* link de recuperação de senha ou de convite: o Supabase volta pra cá com #access_token=...&type=recovery (ou invite).
      Os tokens saem da barra de endereço na hora, pra não ficarem no histórico. */
   let recovery=null,linkError='';
   if(configured&&/(^|[#&])(access_token|error|error_description)=/.test(location.hash)){
     const h=new URLSearchParams(location.hash.slice(1));
-    if(h.get('type')==='recovery'&&h.get('access_token')&&h.get('refresh_token'))
-      recovery={access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),expires_in:+h.get('expires_in')||3600,expires_at:+h.get('expires_at')||0,fid:''};
+    if(/^(recovery|invite)$/.test(h.get('type')||'')&&h.get('access_token')&&h.get('refresh_token'))
+      recovery={access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),expires_in:+h.get('expires_in')||3600,expires_at:+h.get('expires_at')||0,fid:'',kind:h.get('type')};
     else if(h.get('error')||h.get('error_description'))linkError=String(h.get('error_description')||h.get('error')).slice(0,200);
     try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
   }
@@ -188,7 +188,7 @@ const Nuvem=(()=>{
   }
   async function enroll(){
     for(const f of await factors())if(f.status!=='verified'){try{await authed('/auth/v1/factors/'+enc(f.id),{method:'DELETE'})}catch(e){}}
-    const r=await authed('/auth/v1/factors',{method:'POST',body:{factor_type:'totp',friendly_name:'Trilha '+Date.now().toString(36),issuer:'Trilha de leitura'}});
+    const r=await authed('/auth/v1/factors',{method:'POST',body:{factor_type:'totp',friendly_name:'Farol '+Date.now().toString(36),issuer:'Farol'}});
     return {id:String(r&&r.id||''),qr:String(r&&r.totp&&r.totp.qr_code||''),secret:String(r&&r.totp&&r.totp.secret||'')};
   }
   async function confirmEnroll(fid,code){
@@ -227,6 +227,26 @@ const Nuvem=(()=>{
   }
   async function delCapa(id){await authed(K+'?livro_id=eq.'+enc(id),{method:'DELETE',prefer:'return=minimal'})}
 
+  /* ---------- v23: conta ---------- */
+  /* trocar a senha: confere a atual entrando de novo (essa sessão extra sai na hora) e grava a nova
+     com a sessão de agora, que já tem as duas etapas quando a conta usa. current_password vai junto
+     para o caso de o projeto exigir a senha atual no próprio servidor. */
+  async function changePassword(atual,nova){
+    if(!ses)throw new Erro('sem sessão',401,'no_session');
+    let tmp=null;
+    try{tmp=await req('/auth/v1/token?grant_type=password',{method:'POST',body:{email:ses.email,password:atual}})}
+    catch(e){if(e.status===400)throw new Erro('senha atual errada',400,'wrong_password');throw e}
+    if(tmp&&typeof tmp.access_token==='string'){try{await req('/auth/v1/logout?scope=local',{method:'POST',token:tmp.access_token})}catch(e){}}
+    await authed('/auth/v1/user',{method:'PUT',body:{password:nova,current_password:atual}});
+  }
+  async function logoutOthers(){await authed('/auth/v1/logout?scope=others',{method:'POST'})}
+  /* apaga a conta pela função apagar_minha_conta (supabase/conta.sql); as tabelas apagam junto */
+  async function deleteAccount(){
+    await authed('/rest/v1/rpc/apagar_minha_conta',{method:'POST',body:{}});
+    ses=null;pending=null;persist();emit('saiu','apagou');
+  }
+  async function feedback(o){await authed('/rest/v1/trilha_comentarios',{method:'POST',body:o,prefer:'return=minimal'})}
+
   return Object.freeze({
     configured,problem,Erro,on,
     logged:()=>!!ses,
@@ -236,6 +256,9 @@ const Nuvem=(()=>{
     login,verifyLogin,needsMfa,cancelLogin,logout,historico,historicoEstado,
     forgot,recoveryNeedsCode,setNewPassword,
     recoveryPending:()=>!!recovery,
+    recoveryKind:()=>recovery?String(recovery.kind||'recovery'):'',
+    recoveryEmail:()=>recovery?String((claims(recovery.access_token)||{}).email||''):'',
+    changePassword,logoutOthers,deleteAccount,feedback,
     linkError:()=>linkError,
     factors,enroll,confirmEnroll,unenroll,
     pull,push,capas,putCapa,delCapa

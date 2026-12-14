@@ -11,8 +11,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Trilha">
-<title>Trilha de leitura</title>
+<meta name="apple-mobile-web-app-title" content="Farol">
+<title>Farol</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -21,9 +21,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=swap" rel="stylesheet">
 <style id="anticj">body{display:none!important}</style>
-<script src="tema.js?v=22"></script>
-<script src="config.js?v=22"></script>
-<script src="nuvem.js?v=22"></script>
+<script src="tema.js?v=23"></script>
+<script src="config.js?v=23"></script>
+<script src="nuvem.js?v=23"></script>
 <style>
 /* VOICE: calmo e literário, um caderno de bordo de leitor
    IDEA: As Ondas: a trilha é um dia inteiro sobre o mar; o sol atravessa o céu conforme você lê, e os livros densos são ondas altas
@@ -42,13 +42,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* Entrada e conta */
 .gate{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;overflow:auto;background:radial-gradient(circle at 76% 18%,rgba(255,227,163,.45) 0,transparent 30%),linear-gradient(180deg,#14213d,#155a6b 58%,#2b7f8a)}
-.gcard{background:var(--card);color:var(--ink);width:min(420px,100%);border-radius:22px;padding:26px 22px 20px;box-shadow:0 24px 70px rgba(0,0,0,.35)}
-.gcard h2{font-size:34px}
-.gsun{width:34px;height:34px;border-radius:50%;background:#ffe3a3;box-shadow:0 0 0 6px rgba(255,227,163,.25),0 0 34px 10px rgba(255,227,163,.55);margin:2px 0 18px}
 .ginfo{color:var(--mute);margin:8px 0 0}.ginfo:empty{display:none}
-.pw{display:flex;gap:4px;align-items:center}.pw input{flex:1}.pw .ghost{flex:none;font-weight:600}
 .chk{display:flex;gap:10px;align-items:center;font-size:15px;min-height:44px;margin:-6px 0 6px;cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--coral);flex:none}
-.gfoot{margin-top:16px;text-align:center}
 .sh{font:600 19px Newsreader,Georgia,serif;margin:24px 0 0}
 .qr{display:block;width:200px;height:200px;margin:16px auto 6px;background:#fff;border-radius:12px;padding:8px}
 .key{margin:6px 0 4px;font-size:14px;color:var(--mute);text-align:center}.key code{font-size:13px;word-break:break-all;background:var(--soft);color:var(--ink);padding:2px 6px;border-radius:6px}
@@ -617,40 +612,41 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:44px;d
 <input type="file" id="cvcam" accept="image/*" capture="environment" hidden>
 <input type="file" id="bkin" accept="application/json,.json" hidden>
 <div class="gate" id="gate" hidden>
-  <div class="gcard" role="dialog" aria-modal="true" aria-labelledby="gt">
-    <div class="gsun" aria-hidden="true"></div>
-    <p class="eyebrow">Trilha de leitura</p>
+  <div class="gsky" aria-hidden="true"><span class="gmark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14.2c2.3-1.8 4.2-1.8 6.4 0s4.1 1.8 6.3 0 3.4-1.4 5.3-.6" fill="none" stroke="#f2f8f7" stroke-width="1.8" stroke-linecap="round"/><circle cx="15.6" cy="8.2" r="2.6" fill="#ffe3a3"/></svg>Farol</span><span class="gsol"></span><svg class="gonda" viewBox="0 0 390 26" preserveAspectRatio="none"><path d="M0 12 C70 3 140 4 210 11 S335 18 390 8 L390 26 L0 26 Z"/></svg></div>
+  <div class="gbody" role="dialog" aria-modal="true" aria-labelledby="gt">
     <h2 id="gt">Entrar</h2>
     <p class="ginfo" id="ginfo" role="status"></p>
     <form id="lg" class="form" novalidate>
       <label class="fl"><span>E-mail</span><input name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="254"></label>
       <label class="fl"><span>Senha</span><span class="pw"><input name="senha" type="password" autocomplete="current-password" maxlength="200"><button type="button" class="ghost" data-act="ver-senha" aria-pressed="false">Mostrar</button></span></label>
       <label class="chk"><input type="checkbox" name="lembrar" checked><span>Manter conectado neste aparelho</span></label>
+      <button type="button" class="lnk glnk" data-act="esqueci">Esqueci a senha</button>
       <p class="err" id="lerr" role="alert"></p>
-      <div class="acts"><button class="pri" type="submit">Entrar</button><button type="button" class="ghost" data-act="esqueci">Esqueci a senha</button></div>
+      <div class="acts gacts"><button class="pri" type="submit">Entrar</button></div>
     </form>
     <form id="fg" class="form" novalidate hidden>
       <label class="fl"><span>E-mail da conta</span><input name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="254"></label>
       <p class="err" id="fgerr" role="alert"></p>
-      <div class="acts"><button class="pri" type="submit">Mandar o link</button><button type="button" class="ghost" data-act="fg-voltar">Voltar</button></div>
+      <div class="acts gacts"><button class="pri" type="submit">Mandar o link</button><button type="button" class="ghost" data-act="fg-voltar">Voltar</button></div>
     </form>
     <form id="np" class="form" novalidate hidden>
-      <label class="fl"><span>Senha nova</span><input name="senha" type="password" autocomplete="new-password" maxlength="200"></label>
-      <label class="fl"><span>Repita a senha nova</span><input name="senha2" type="password" autocomplete="new-password" maxlength="200"></label>
+      <label class="fl gmail" hidden><span>E-mail</span><input name="email" type="email" autocomplete="username" readonly></label>
+      <label class="fl"><span>Senha</span><span class="pw"><input name="senha" type="password" autocomplete="new-password" maxlength="200" spellcheck="false" autocapitalize="off" data-medir><button type="button" class="ghost" data-act="ver-senha" aria-pressed="false">Mostrar</button></span><small class="pwh">Pelo menos 15 caracteres. Uma frase que você não usa em outro lugar é o mais seguro.</small><small class="pwm" aria-live="polite"></small></label>
       <label class="fl codebox" hidden><span>Código do autenticador</span><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
       <p class="err" id="nperr" role="alert"></p>
-      <div class="acts"><button class="pri" type="submit">Salvar senha nova</button></div>
+      <div class="acts gacts"><button class="pri" type="submit">Salvar senha nova</button></div>
     </form>
     <form id="mf" class="form" novalidate hidden>
       <label class="fl"><span>Código</span><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
       <p class="err" id="merr" role="alert"></p>
-      <div class="acts"><button class="pri" type="submit">Verificar</button><button type="button" class="ghost" data-act="mf-voltar">Voltar</button></div>
+      <div class="acts gacts"><button class="pri" type="submit">Verificar</button><button type="button" class="ghost" data-act="mf-voltar">Voltar</button></div>
     </form>
-    <p class="hint gfoot">App pessoal. Não existe cadastro público.</p>
+    <div class="gpriv" id="gpriv" hidden></div>
+    <p class="gfoot" id="gfoot"></p>
   </div>
 </div>
 
-<script src="app.js?v=22"></script>
+<script src="app.js?v=23"></script>
 <style>
 /* v17: sem cara de template.
    - Onda só onde ela significa algo: a borda do céu, o caminho do sol e o gráfico da maré. O resto separa por espaço e linha reta fina.
@@ -1065,6 +1061,84 @@ footer{display:none}
 .rprev.xprev{margin:14px auto 0}
 .rprev.xprev.story{width:auto;max-width:100%;height:min(58vh,520px);aspect-ratio:9/16}
 .rprev.xprev.quadrado{width:min(100%,360px);height:auto;aspect-ratio:1}
+</style>
+<style>
+/* v23: a entrada com o céu do Farol, a Conta em blocos e as telas da conta.
+   O céu é o mesmo da faixa das abas: horizonte, sol baixo e a onda encostando no papel. */
+.gate{position:fixed;inset:0;z-index:40;display:block;place-items:normal;padding:0;overflow:auto;background:var(--bg);color:var(--ink)}
+.gsky{position:relative;height:clamp(170px,30vh,250px);color:#f2f8f7;background:radial-gradient(circle at 74% calc(100% - 62px),rgba(255,227,163,.5) 0,rgba(255,227,163,0) 120px),linear-gradient(180deg,#14213d 0,#155a6b 62%,#2b7f8a 100%)}
+.gsky::before{content:"";position:absolute;left:0;right:0;bottom:62px;height:1px;background:rgba(242,248,247,.28)}
+.gsol{position:absolute;left:74%;bottom:48px;width:28px;height:28px;margin-left:-14px;border-radius:50%;background:#ffe3a3;box-shadow:0 0 0 7px rgba(255,227,163,.2),0 0 40px 12px rgba(255,227,163,.38)}
+.gmark{position:absolute;left:24px;top:calc(env(safe-area-inset-top,0px) + 22px);display:flex;align-items:center;gap:10px;font:600 22px Newsreader,Georgia,serif;letter-spacing:.01em}
+.gmark svg{width:30px;height:30px}
+.gonda{position:absolute;left:0;bottom:-1px;width:100%;height:26px;fill:var(--bg)}
+.gbody{max-width:440px;margin:0 auto;padding:8px 24px calc(24px + env(safe-area-inset-bottom,0px));min-height:calc(100dvh - clamp(170px,30vh,250px));box-sizing:border-box;display:flex;flex-direction:column}
+.gbody h2{font:600 30px/1.12 Newsreader,Georgia,serif;letter-spacing:-.01em;margin:0}
+.gbody .ginfo{font-size:15px;line-height:1.45;margin:8px 0 0}
+.gbody form:not([hidden]){display:contents}
+.gbody .fl{margin:18px 0 0}
+.gbody .chk{margin:10px 0 0}
+.gbody .glnk{align-self:flex-start}
+.gbody .err{margin:12px 0 0}
+.gfoot{order:1;margin:22px 0 0;font-size:13px;line-height:1.5;color:var(--mute);text-align:left}
+.gfoot:empty{display:none}
+.gfoot .lnk{display:inline;min-height:0;font-size:13px}
+.gbody .gacts{order:2;margin-top:auto;padding-top:22px;display:flex;flex-direction:column;gap:8px}
+.gbody .gacts .pri{width:100%;min-height:50px}
+.gbody .gacts .ghost{align-self:center}
+.gpriv h4.sh{font:600 18px Newsreader,Georgia,serif;color:var(--ink);margin:24px 0 0}
+.gpriv p,.priv p{font-size:15px;line-height:1.55;margin:8px 0 0}
+.gpriv .acts{margin-top:22px}
+.gpriv .meta{margin-top:4px}
+/* senha: Mostrar dentro do campo, dica e medida embaixo */
+.pw{position:relative;display:block}
+.pw input{padding-right:88px!important}
+.pw .ghost{position:absolute;right:2px;top:50%;transform:translateY(-50%);min-height:44px;padding:0 12px;border:0;background:none;color:var(--link);font-weight:600;font-size:14px}
+.fl small{display:block;font-weight:400;font-size:13px;line-height:1.4;color:var(--mute)}
+.fl .pwm{display:flex;align-items:center;gap:6px;min-height:18px}
+.fl .pwm:empty{display:none}
+.fl .pwm.ok{color:var(--ink)}
+.fl input[readonly]{background:var(--soft)!important;border-color:transparent!important;color:var(--mute)}
+.fl .pwm svg{width:14px;height:14px;fill:none;stroke:#2b8a93;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* telas de dentro da Conta: voltar à esquerda, título no meio */
+.mback{position:absolute;top:10px;left:10px;width:44px;height:44px;border:0;background:transparent;color:var(--ink);display:grid;place-items:center;border-radius:12px;z-index:2}
+.mback svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sheet h3.hc{font-size:18px;text-align:center;padding:0 40px;margin:-2px 0 0;min-height:36px;display:flex;align-items:center;justify-content:center}
+.sheet h3.hc+.mute,.sheet h3.hc+.alead{margin-top:14px}
+.vform{display:flex;flex-direction:column;flex:1}
+.vform>.sticky{margin-top:auto}
+.sheet .vform .fl{margin:18px 0 0}
+.sheet .vform .meta{line-height:1.5}
+.lnk.sout{align-self:flex-start;margin-top:4px}
+/* Conta */
+.cmail{margin:2px 0 0;font-size:15px}
+.sheet .cst{margin-top:4px;font-size:13px}
+.links .lnk.hasv{justify-content:flex-start}
+.links .lnk.hasv .rv{margin-left:auto;margin-right:10px;color:var(--mute);font-weight:400;font-size:14px}
+.links .lnk:disabled{opacity:.7}
+.links .vrow{color:var(--ink);cursor:default}
+.links .vrow::after{display:none}
+.links .vrow .rv{margin-right:0}
+.links.lsai{margin-top:32px}
+.links .lnk[data-act=sair]{color:var(--ink)}
+.links .lnk[data-act=apagar-conta]{color:light-dark(#b23a1d,#ff8a6b)}
+.links .lnk.sub{padding:10px 0;text-align:left;line-height:1.3}
+.links .lnk.sub small{display:block;margin-top:2px;font-size:13px;font-weight:400;color:var(--mute)}
+/* apagar */
+.alead{font:400 22px/1.25 Newsreader,Georgia,serif;margin:14px 0 0}
+.alist{list-style:none;margin:12px 0 0;padding:0}
+.alist li{position:relative;padding:7px 0 7px 22px;font-size:15px;line-height:1.4}
+.alist li::before{content:"";position:absolute;left:5px;top:15px;width:5px;height:5px;border-radius:50%;background:var(--mute);opacity:.7}
+.sheet .alist+.links{margin-top:18px}
+.pri.perigo{background:light-dark(#b23a1d,#e0674a);color:#fff}
+.pri:disabled{opacity:.45}
+.rbar>.meta{flex-basis:100%;margin:0 0 10px}
+.rbar:has(>.meta){flex-wrap:wrap}
+/* comentário */
+.tema.cmt{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:18px}
+.cmtx{min-height:150px;margin-top:18px;border-bottom:1px solid var(--fld)!important}
+.swrow small{display:block;margin-top:2px;font-size:13px;line-height:1.4;color:var(--mute)}
+.vform .swrow{margin-top:8px;border-top:0;padding:8px 0}
 </style>
 </body>
 </html>
