@@ -854,7 +854,7 @@ const pagesOf=id=>(S.pg[id]&&S.pg[id].t)||(B[id]&&(+B[id].pp||PAG[id]))||0;
    2) Uma data, nota ou número de páginas preenchido nunca é trocado por um vazio na junção.
    3) Versão antiga do app não grava por cima de dados de uma versão mais nova: ela recarrega.
    4) Campos que esta versão não conhece (de versões futuras) são guardados e devolvidos intactos. */
-const APPV=24;
+const APPV=25;
 var PREV=null,PREVO=null;
 const doneSig=x=>(x.r||0)+'|'+(x.at||'')+'|'+(x.rs||'');
 function trackDone(){
@@ -1355,6 +1355,7 @@ document.addEventListener('click',e=>{
     case 'mf-voltar':Nuvem.cancelLogin();gateStep('login');break;
     case 'esqueci':gateStep('esqueci');break;
     case 'fg-voltar':gateStep('login');break;
+    case 'fg-reenviar':fgReenviar();break;
     case 'padrao':closeM();S.touched=true;quiet();toast('Trilha padrão salva na sua conta.');break;
     case 'ol-pick':olPick(+el.dataset.k);break;
     case 'ol-cover':olCoverSearch(id);break;
@@ -2370,7 +2371,7 @@ function addOl(x,v){
 
 /* ---------- primeira entrada: o que está lendo e o que quer ler depois ---------- */
 let PE=null;
-const PEMARK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14.2c2.3-1.8 4.2-1.8 6.4 0s4.1 1.8 6.3 0 3.4-1.4 5.3-.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="15.6" cy="8.2" r="2.6" fill="#f2c96b"/></svg>';
+const PEMARK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.3 5.3Q12 2.3 14.7 5.3Z" fill="#bf5d42"/><rect x="9.9" y="5.3" width="4.2" height="2.9" rx=".4" fill="#f3d9a4"/><rect x="8.5" y="8.2" width="7" height="1.1" rx=".55" fill="currentColor"/><rect x="9.4" y="9.8" width="5.4" height="2.1" rx=".5" fill="#b9ab8d"/><rect x="9.8" y="10.3" width="4.6" height="1.1" fill="#f6f1e6"/><rect x="8.8" y="12.2" width="6.5" height="2.2" rx=".5" fill="#bf5d42"/><rect x="8.9" y="14.7" width="6.6" height="2.1" rx=".5" fill="#b9ab8d"/><rect x="9.3" y="15.2" width="5.8" height="1.1" fill="#f6f1e6"/><rect x="7.9" y="17.1" width="7.9" height="2.3" rx=".5" fill="#2f5d78"/><path d="M2.8 20.6c2.2-1.2 4.2-1.2 6.4 0s4.1 1.2 6.3 0 3.6-1 5.7-.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
 function openPrimeira(reset){PE={step:1,agora:null,nada:false,pilha:[],modo:'auto',q:'',reset:!!reset,ver:5};peRender()}
 const pePasso=n=>`<span class="pep" aria-label="Passo ${n} de 2"><span class="pebar${n>=1?' on':''}"></span><span class="pebar${n>=2?' on':''}"></span>${n} de 2</span>`;
 const peCapa=(x,cls)=>x.c?`<span class="cv ${cls}"><img src="${olCover(x.c,'M')}" alt="" referrerpolicy="no-referrer"></span>`:`<span class="cv ${cls}">${fb({t:x.t,a:x.a,w:pesoPag(x.p),g:x.g||''})}</span>`;
@@ -2756,15 +2757,35 @@ async function syncNow(manual){
 }
 
 /* ---------- Tela de entrada ---------- */
-const GSTEP={login:['#lg','Entrar',''],mfa:['#mf','Verificação em duas etapas','Digite o código de 6 dígitos do seu app autenticador.'],esqueci:['#fg','Esqueci a senha','Mandamos um link pro seu e-mail. Ele abre este app numa tela pra criar a senha nova.'],nova:['#np','Criar senha nova','Use uma frase longa, que você não usa em nenhum outro lugar.'],priv:['#gpriv','Política de privacidade','']};
+const GSTEP={login:['#lg','Entrar',''],mfa:['#mf','Verificação em duas etapas','Digite o código de 6 dígitos do seu app autenticador.'],esqueci:['#fg','Esqueci a senha','Digite o e-mail da sua conta. Mandamos um link que abre este app numa tela para criar a senha nova.'],nova:['#np','Criar senha nova','Use uma frase longa, que você não usa em nenhum outro lugar.'],priv:['#gpriv','Política de privacidade','']};
 const GFOOT={login:'O Farol está em teste fechado: só entra quem recebeu um convite por e-mail.',nova:'O Farol guarda sua trilha, suas leituras e resenhas para sincronizar seus aparelhos. Nada é vendido nem vira anúncio.'};
 let GPREV='login';
+/* v25: depois de pedir o link, a tela troca para uma confirmação com o e-mail, e o botão de reenviar
+   espera 60 s (o mesmo intervalo que o Supabase exige entre dois pedidos para o mesmo e-mail). */
+let FGT=0,FGE='';
+function fgEnviado(email){
+  FGE=email;$('#fg').hidden=true;$('#fgok').hidden=false;
+  $('#gt').textContent='Confira seu e-mail';$('#ginfo').textContent='';
+  $('#fgmail').textContent=email;$('#fgnote').textContent='';fgConta(60);
+  $('#fgok .pri').focus();
+}
+function fgConta(n){
+  const b=$('#fgre');clearInterval(FGT);
+  const p=()=>{b.disabled=n>0;b.textContent=n>0?'Mandar de novo em '+n+' s':'Mandar de novo';if(n--<=0)clearInterval(FGT)};
+  p();FGT=setInterval(p,1000);
+}
+async function fgReenviar(){
+  const b=$('#fgre'),nt=$('#fgnote');b.disabled=true;nt.textContent='';
+  try{await Nuvem.forgot(FGE);fgConta(60);nt.textContent='Mandamos outro link. Use o mais recente.'}
+  catch(e){nt.textContent=e.status===0?'Sem conexão.':e.status===429?'Muitos pedidos seguidos. Espere um pouco antes de pedir outro link.':'Não consegui mandar agora.';b.disabled=false;b.textContent='Mandar de novo'}
+}
 function gateStep(step,info){
   if(!GSTEP[step])step='login';
   let [sel,title,def]=GSTEP[step];
   const conv=step==='nova'&&Nuvem.recoveryKind()==='invite';
   if(conv){title='Crie sua senha';def='Você foi convidado para testar o Farol. Escolha uma senha e o app abre em seguida.'}
   if(step!=='priv')GPREV=step;
+  {const ok=$('#fgok');if(ok)ok.hidden=true;clearInterval(FGT)}
   for(const k of Object.keys(GSTEP))$(GSTEP[k][0]).hidden=GSTEP[k][0]!==sel;
   $('#gt').textContent=title;$('#ginfo').textContent=info||def;
   const ft=step==='priv'||step==='mfa'?'':GFOOT[step==='nova'?'nova':'login'];
@@ -2823,7 +2844,7 @@ async function authSubmit(f){
     const er=$('#fgerr'),email=g('email').value.trim();
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){er.textContent='Digite o e-mail da sua conta.';return}
     busyBtn(f,true);er.textContent='';
-    try{await Nuvem.forgot(email);$('#ginfo').textContent='Se esse e-mail tiver conta, o link chega em alguns minutos. Confira o spam também.'}
+    try{await Nuvem.forgot(email);fgEnviado(email)}
     catch(e){er.textContent=e.status===0?'Sem conexão.':e.status===429?'Muitos pedidos seguidos. Espere um pouco antes de pedir outro link.':'Não consegui pedir o link agora.'}
     finally{busyBtn(f,false)}
     return;
