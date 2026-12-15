@@ -1139,7 +1139,8 @@ function renderDone(){
 }
 function renderDiary(){
   const s=streaks(),now=new Date(),ym=today().slice(0,7),yr=today().slice(0,4);
-  const month=Object.entries(S.log).filter(([k])=>k.startsWith(ym)).reduce((a,[,v])=>a+v,0);
+  /* o mês soma o diário e os livros terminados no mês sem acompanhamento no app (mesma conta da retrospectiva) */
+  const month=pStats(ym).pages;
   const yearBooks=leituras().filter(x=>x.at.startsWith(yr)).length,days=Object.keys(S.log).length;
   $('#kpis').innerHTML=[[s.cur,'dias seguidos'],[s.best,'maior sequência'],[month,'páginas este mês'],[yearBooks,'livros em '+yr]].map(([v,l])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('');
   /* mapa de calor: 22 semanas até hoje */
@@ -1158,8 +1159,8 @@ function renderDiary(){
   /* retrato do leitor */
   const SH=shelf(),D=SH.map(x=>B[x.id]),cnt=(f)=>{const m={};D.forEach(b=>{const k=f(b);m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
   const fios=cnt(b=>b.fio).filter(([f])=>f).slice(0,6),max=fios.length?fios[0][1]:1,authors=cnt(b=>b.a).filter(([a,n])=>a&&n>1).slice(0,4);
-  const five=SH.filter(x=>x.r===5).map(x=>x.id),pages=Object.values(S.log).reduce((a,v)=>a+v,0);
-  $('#retro').innerHTML=`<h2 style="font-size:22px">Seu jeito de ler</h2><p class="mute">${plural(SH.length,'livro','livros')} na estante${pages?' · '+plural(pages,'página registrada','páginas registradas'):''}.</p><div class="bars">${fios.map(([f,n])=>`<div class="bar"><span>${esc(f)}</span><u style="width:${Math.max(6,n/max*100)}%"></u><em>${n}</em></div>`).join('')}</div>${authors.length?`<p class="meta" style="margin-top:14px">Autores que você mais leu: ${authors.map(([a,n])=>`<b>${esc(a)}</b> (${n})`).join(', ')}</p>`:''}${five.length?`<p class="eyebrow" style="margin-top:16px">Suas cinco estrelas</p><div class="strip">${five.map(id=>`<button class="bk" data-act="book" data-id="${id}">${cover(id,'cv-f')}<b>${esc(B[id].t)}</b></button>`).join('')}</div>`:''}`;
+  const five=SH.filter(x=>x.r===5).map(x=>x.id),pages=Object.values(S.log).reduce((a,v)=>a+(+v||0),0)+leituras().reduce((a,x)=>a+offLog(x),0);
+  $('#retro').innerHTML=`<h2 style="font-size:22px">Seu jeito de ler</h2><p class="mute">${plural(SH.length,'livro','livros')} na estante${pages?' · '+plural(pages,'página lida','páginas lidas'):''}.</p><div class="bars">${fios.map(([f,n])=>`<div class="bar"><span>${esc(f)}</span><u style="width:${Math.max(6,n/max*100)}%"></u><em>${n}</em></div>`).join('')}</div>${authors.length?`<p class="meta" style="margin-top:14px">Autores que você mais leu: ${authors.map(([a,n])=>`<b>${esc(a)}</b> (${n})`).join(', ')}</p>`:''}${five.length?`<p class="eyebrow" style="margin-top:16px">Suas cinco estrelas</p><div class="strip">${five.map(id=>`<button class="bk" data-act="book" data-id="${id}">${cover(id,'cv-f')}<b>${esc(B[id].t)}</b></button>`).join('')}</div>`:''}`;
   const N=Object.keys(S.notes).filter(id=>own(B,id));
   $('#notes').innerHTML=N.length?N.map(id=>`<li><button class="row" data-act="book" data-id="${id}">${cover(id,'cv-s')}<span class="tt"><b>${esc(B[id].t)}</b><small>${esc(S.notes[id])}</small></span></button></li>`).join(''):'<li class="mute">Nada ainda. Abra qualquer livro e escreva trechos, ideias ou o que ficou.</li>';
 }
