@@ -1,7 +1,7 @@
 'use strict';
 /* Service worker do Farol: deixa o app abrir sem internet.
    Só guarda arquivos do próprio site. Pedidos ao servidor (Supabase) e às fontes nunca passam pelo cache. */
-const V='trilha-v20';
+const V='trilha-v21';
 const SHELL=['./','index.html','app.js','nuvem.js','config.js','tema.js','manifest.webmanifest','icons/icon.svg','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','icons/favicon-32.png'];
 
 self.addEventListener('install',e=>{

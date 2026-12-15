@@ -461,7 +461,7 @@ async function olSearch(q,bg){
   try{const r=await fetch(u,{signal:ctl.signal,credentials:'omit',referrerPolicy:'no-referrer',mode:'cors'});if(!r.ok)throw new Error('ol '+r.status);j=await r.json()}
   catch(e){if(late)throw new Error('ol demorou');throw e}
   finally{clearTimeout(tm)}
-  return (Array.isArray(j&&j.docs)?j.docs:[]).map(d=>({t:str(d.title,160),a:Array.isArray(d.author_name)?str(d.author_name.slice(0,3).join(', '),120):'',c:Number.isInteger(d.cover_i)&&d.cover_i>0&&d.cover_i<1e12?d.cover_i:0,p:int(d.number_of_pages_median,1,20000,0),g:subjGenre(d.subject),y:int(d.first_publish_year,1,3000,0)})).filter(x=>x.t);
+  return (Array.isArray(j&&j.docs)?j.docs:[]).map(d=>({t:str(d.title,160),a:Array.isArray(d.author_name)?str(d.author_name.slice(0,3).join(', '),120):'',c:Number.isInteger(d.cover_i)&&d.cover_i>0&&d.cover_i<1e12?d.cover_i:0,p:int(d.number_of_pages_median,1,20000,0),g:subjGenre(d.subject,d.first_publish_year),y:int(d.first_publish_year,1,3000,0)})).filter(x=>x.t);
 }
 const olRow=(x,k,act)=>`<li><button type="button" class="olb" data-act="${act}" data-k="${k}">${x.c?`<span class="cv cv-s"><img src="${olCover(x.c,'S')}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>`:`<span class="cv cv-s">${fb({t:x.t,a:x.a,w:2})}</span>`}<span class="tt"><b>${esc(x.t)}</b><small>${esc([x.a,x.y||'',x.p?x.p+' páginas':''].filter(Boolean).join(' · '))}</small></span></button></li>`;
 function olForm(){
@@ -816,13 +816,13 @@ function syncErr(e,manual){
    terror e suspense com cara de terror e suspense, romance com cara de romance, e os livros
    mais formais (clássicos, literatura, não ficção) com estética sóbria. Sempre a mesma pra cada livro
    (sorteio fixo a partir do título e do autor), com várias composições e paletas por gênero. */
-const GEN={semideuses:'f',enquanto:'r',mentindo:'s',orlando:'l',it:'t',crematorio:'n',princesa:'p',meianoite:'f',morisaki:'l',sombra:'f',quinze:'r',daisy:'r',malibu:'r',doismorrem:'r',lugares:'r',vermelho:'r',noitesbrancas:'l',giz:'s',vilarejo:'t',bruxa:'p',amorobvio:'r',ladykillers:'s',ondas:'l',farol:'l',quarto:'n',estrangeiro:'l',castelo:'t',ivan:'l',lanterna:'l',subsolo:'l',colina:'t',metamorfose:'l',veronika:'l',tabacaria:'p',dorian:'l',tristeza:'l',cmbyn:'r',gatsby:'l',ove:'l',cafe:'l',bras:'l',capitaes:'l',apanhador:'l',less:'l',quartovista:'r',dalloway:'l',mulher:'l',frank:'t',charing:'n',veneza:'l',medicina:'n',cartas:'l',anna:'l',encontre:'r',respiracao:'n',arantes:'n',descanso:'l',estrela:'l',estrada:'l',someone:'l',sunburn:'r',ripley:'s',parafuso:'t',arquitetura:'n',malnosso:'s',teto:'n',sangue:'s',vidas:'l',cortico:'l',engenho:'l',processo:'l',maurice:'r',intermitencias:'l',vestigios:'l',redoma:'l',ariel:'p',moscas:'l',addie:'f',cemanos:'l',orgulho:'l',giovanni:'r',espiritos:'l',irmaos:'l',amiga:'l',anne:'n',anos:'l',arturo:'l',morro:'l',saboroso:'t',leveza:'l',estepe:'l',falencia:'l',aia:'x',albergue:'s',pachinko:'l',rosa:'s',noite:'t',aguaviva:'p',karamazov:'l',sertao:'l',adriano:'l',ulysses:'l',ruina:'f',grimorio:'f',cegueira:'l',admiravel:'x',laranja:'x',casmurro:'l',klara:'x',algernon:'x',chiang:'x',sidarta:'l',sofia:'n',btk:'s',sexta13:'t',maldicaomar:'t',soltormenta:'f',corcaiu:'t',sussurros:'t',dunwich:'t',cthulhu:'t',antigos:'t',exteriores:'t',servicais:'t',favlove:'t',doyle:'t',poe:'t',cabomedo:'s',parada:'r',ficaentre:'r',anticristo:'n',contosclarice:'l',cronicas:'l'};
-const GENL={t:'Terror',s:'Suspense e crime',r:'Romance',f:'Fantasia',x:'Ficção científica',l:'Literatura',p:'Poesia',n:'Não ficção'};
+const GEN={semideuses:'f',enquanto:'r',mentindo:'s',orlando:'k',it:'t',crematorio:'n',princesa:'p',meianoite:'f',morisaki:'l',sombra:'f',quinze:'r',daisy:'r',malibu:'r',doismorrem:'r',lugares:'r',vermelho:'r',noitesbrancas:'k',giz:'s',vilarejo:'t',bruxa:'p',amorobvio:'r',ladykillers:'s',ondas:'k',farol:'k',quarto:'n',estrangeiro:'k',castelo:'t',ivan:'k',lanterna:'l',subsolo:'k',colina:'t',metamorfose:'k',veronika:'l',tabacaria:'p',dorian:'k',tristeza:'k',cmbyn:'r',gatsby:'k',ove:'l',cafe:'l',bras:'k',capitaes:'k',apanhador:'k',less:'l',quartovista:'r',dalloway:'k',mulher:'n',frank:'t',charing:'n',veneza:'k',medicina:'n',cartas:'n',anna:'k',encontre:'r',respiracao:'n',arantes:'n',descanso:'l',estrela:'k',estrada:'l',someone:'l',sunburn:'r',ripley:'s',parafuso:'t',arquitetura:'n',malnosso:'s',teto:'n',sangue:'s',vidas:'k',cortico:'k',engenho:'k',processo:'k',maurice:'r',intermitencias:'l',vestigios:'l',redoma:'k',ariel:'p',moscas:'k',addie:'f',cemanos:'k',orgulho:'k',giovanni:'r',espiritos:'l',irmaos:'l',amiga:'l',anne:'n',anos:'k',arturo:'k',morro:'k',saboroso:'t',leveza:'l',estepe:'k',falencia:'k',aia:'x',albergue:'s',pachinko:'l',rosa:'s',noite:'t',aguaviva:'p',karamazov:'k',sertao:'k',adriano:'k',ulysses:'k',ruina:'f',grimorio:'f',cegueira:'l',admiravel:'x',laranja:'x',casmurro:'k',klara:'x',algernon:'x',chiang:'x',sidarta:'k',sofia:'n',btk:'s',sexta13:'t',maldicaomar:'t',soltormenta:'f',corcaiu:'t',sussurros:'t',dunwich:'t',cthulhu:'t',antigos:'t',exteriores:'t',servicais:'t',favlove:'t',doyle:'t',poe:'t',cabomedo:'s',parada:'r',ficaentre:'r',anticristo:'n',contosclarice:'k',cronicas:'n'};
+const GENL={t:'Terror',s:'Suspense e crime',r:'Romance',f:'Fantasia',x:'Ficção científica',k:'Clássicos',l:'Ficção contemporânea',p:'Poesia',n:'Não ficção'};
 const FIOGEN={'O lado escuro':'s','Amor e identidade':'r','Fantasia':'f','Repertório':'l','Carreira':'n'};
 function genreOf(b){
   if(b&&b.g&&GENL[b.g])return b.g;
   if(b&&b.id&&GEN[b.id])return GEN[b.id];
-  return (b&&FIOGEN[b.fio])||'l';
+  return (b&&FIOGEN[b.fio])||'';
 }
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const rr=(r,a,b)=>a+(b-a)*r(),ri=(r,a,b)=>Math.floor(rr(r,a,b+1)),pick=(r,a)=>a[Math.floor(r()*a.length)],f1=n=>Math.round(n*10)/10;
@@ -832,7 +832,7 @@ function hx2(h){h=String(h).replace('#','');if(h.length===3)h=h.split('').map(c=
 /* ---------- capa tipográfica ----------
    Uma família só (Newsreader), cor pelo gênero (três tons por gênero, sorteio fixo pelo título e autor)
    e o autor embaixo, sobre uma régua fina. Substitui os desenhos de antes, que destoavam na retrospectiva. */
-const TIPO={t:['#2a2236','#1f2b2b','#3a2026'],s:['#2f3a40','#45372a','#233544'],r:['#6e2738','#86394a','#5c2f48'],f:['#2d4a3e','#4a3f22','#2e3e5c'],x:['#1f3f4f','#2b3140','#24484f'],l:['#1d4b57','#6b3a2e','#3e5a3a'],p:['#7a4a2a','#55653a','#6b3a4a'],n:['#2f3d58','#3d4a3a','#5a4a2f']};
+const TIPO={t:['#2a2236','#1f2b2b','#3a2026'],s:['#2f3a40','#45372a','#233544'],r:['#6e2738','#86394a','#5c2f48'],f:['#2d4a3e','#4a3f22','#2e3e5c'],x:['#1f3f4f','#2b3140','#24484f'],k:['#3b2f2a','#2f3d35','#4a2b2b'],l:['#1d4b57','#6b3a2e','#3e5a3a'],p:['#7a4a2a','#55653a','#6b3a4a'],n:['#2f3d58','#3d4a3a','#5a4a2f']};
 const TIPO_INK='#f3f1eb';
 function coverPick(b){const g=genreOf(b),r=rng(hsh(norm(b.t||'')+'|'+norm(b.a||'')));return {g,r,pal:[pick(r,TIPO[g]||TIPO.l),TIPO_INK]}}
 function coverArt(b){
@@ -854,7 +854,7 @@ const pagesOf=id=>(S.pg[id]&&S.pg[id].t)||(B[id]&&(+B[id].pp||PAG[id]))||0;
    2) Uma data, nota ou número de páginas preenchido nunca é trocado por um vazio na junção.
    3) Versão antiga do app não grava por cima de dados de uma versão mais nova: ela recarrega.
    4) Campos que esta versão não conhece (de versões futuras) são guardados e devolvidos intactos. */
-const APPV=26;
+const APPV=27;
 var PREV=null,PREVO=null;
 const doneSig=x=>(x.r||0)+'|'+(x.at||'')+'|'+(x.rs||'');
 function trackDone(){
@@ -965,7 +965,7 @@ function retroDeco(x,T,W,H,r){
     case 'neve':for(let i=0;i<160;i++)dot(r()*W,r()*1150,r()*5+1.5,'rgba(255,255,255,.95)');x.fillStyle='#ffffff';x.beginPath();x.moveTo(0,1100);x.quadraticCurveTo(300,1000,620,1090);x.quadraticCurveTo(860,1150,W,1060);x.lineTo(W,H);x.lineTo(0,H);x.fill();x.fillStyle=T.foot;x.fillRect(0,1180,W,H);break;
   }
 }
-function subjGenre(a){
+function subjGenre(a,y){
   const s=(Array.isArray(a)?a:[]).slice(0,40).join(' ').toLowerCase();
   if(/horror|ghost|vampire|supernatural|terror|haunted|cthulhu/.test(s))return 't';
   if(/science fiction|dystopia|robot|space|ficção científica|cyberpunk/.test(s))return 'x';
@@ -974,6 +974,7 @@ function subjGenre(a){
   if(/poetry|poems|poesia/.test(s))return 'p';
   if(/romance|love stories|love story/.test(s))return 'r';
   if(/biography|history|philosophy|essays|psychology|self-help|nonfiction|non-fiction|science|business|economics|memoir/.test(s))return 'n';
+  if(/fiction|novel|literature|classic|ficção|literatura|romance/.test(s)){const n=+y||0;return n&&n<1980?'k':n?'l':''}
   return '';
 }
 trackDone();
@@ -1381,6 +1382,11 @@ document.addEventListener('click',e=>{
     case 'retro-m':openRetro(el.dataset.v==='mes'?'mes':undefined);break;
     case 'retro-mes':openRetro('mes');break;
     case 'retro-pages':retroPages();break;
+    case 'ano-go':anoGo(+el.dataset.d||0);break;
+    case 'ano-tap':{const r=el.getBoundingClientRect();anoGo(e.clientX-r.left<r.width*.3?-1:1);break}
+    case 'ano-y':openAno(el.dataset.y);break;
+    case 'ano-dl':anoDl();break;
+    case 'ano-share':anoShare();break;
     case 'close':closeM();break;
     case 'pick-star':if(M){M.r=+el.dataset.r;$$('#rs button').forEach((b,k)=>b.classList.toggle('on',k<M.r))}break;
     case 'ok':if(M){const c=M,rv=$('#rv')?$('#rv').value:'',dp=$('#mbody .dchip[data-k=rate]'),at=dp?dp.dataset.v:undefined;closeM();if(c.type==='rate'){finish(c.id,c.r,rv,at);if(c.conc&&leituraDe(c.id))openExp(c.id,true)}else okExtra(c)}break;
@@ -1583,7 +1589,7 @@ function renderLib(){
 const XT=new Set(['busca','onde','pronta','senha','apagar','coment','priv','copias','crop','exp','book','retro','conta','swap','hist','quote','goal','page','tmr','help','olc','full','form','rate','import','mfa','mfa-off','sair-apagar']);
 function modal(h,ctx){
   const pv=M;M=ctx||null;const mb=$('#mbody'),t=ctx&&ctx.type;
-  mb.classList.toggle('tall',!!(ctx&&ctx.tall));mb.classList.toggle('full',t==='full');mb.classList.toggle('pe1',t==='pe');
+  mb.classList.toggle('tall',!!(ctx&&ctx.tall));mb.classList.toggle('full',t==='full');mb.classList.toggle('pe1',t==='pe');mb.classList.toggle('anoS',t==='ano');
   const x=t&&XT.has(t)?'<button class="mx" data-act="close" aria-label="Fechar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button>':'';
   mb.innerHTML=x+h;if(!pv||!M||pv.type!==M.type||pv.id!==M.id)mb.scrollTop=0;$('#m').hidden=false;
   const f=t==='onb'?null:mb.querySelector('input:not([type=radio]):not([type=file]),button:not(.mx)');
@@ -1692,7 +1698,7 @@ function RVIS(){return {
 }}
 function alphaHex(h,a){const c=hx2(h);return `rgba(${c[0]},${c[1]},${c[2]},${a})`}
 function visualDoAno(y){
-  const c={};leituras().filter(x=>x.at.startsWith(y)).forEach(x=>{const g=genreOf(B[x.id]);c[g]=(c[g]||0)+1});
+  const c={};leituras().filter(x=>x.at.startsWith(y)).forEach(x=>{let g=genreOf(B[x.id]);if(g==='k'||!g)g='l';c[g]=(c[g]||0)+1});
   const ord='lrtsfxpn',R=Object.entries(c).sort((a,b)=>b[1]-a[1]||ord.indexOf(a[0])-ord.indexOf(b[0]));
   const V=RVIS(),g1=R.length?R[0][0]:'l',g2=R[1]&&R[1][1]>=2&&R[1][1]>=R[0][1]*.4?R[1][0]:'';
   const b=V[g1].v[((+y)%3+3)%3];
@@ -1741,19 +1747,192 @@ function retroCanvas(){
 }
 function openRetro(p){
   const ys=retroYears(),ms=retroMonths(),mes=p==='mes'||(typeof p==='string'&&p.length===7),tm=today().slice(0,7);
+  if(!mes&&ys.length)return openAno(p);
   if(mes)p=ms.includes(p)?p:ms.includes(tm)?tm:ms[0]||tm;else p=ys.includes(p)?p:ys.includes(YR())?YR():ys[0]||YR();
   const st=pStats(p),L=mes?ms:ys,c=(v,l)=>`<div class="rc"><b>${typeof v==='number'?v.toLocaleString('pt-BR'):v}</b><span>${l}</span></div>`;
   const cmp=mes&&st.prevPages&&st.pages?Math.round((st.pages-st.prevPages)/st.prevPages*100):null;
   const fd=st.feat?st.books.find(x=>x.id===st.feat)||S.done.find(x=>x.id===st.feat):null,row=(a,b)=>`<div class="rrow"><span>${a}</span><span>${b}</span></div>`;
-  modal(`<h3>Retrospectiva</h3><div class="rtabs"><div class="rmode" role="group" aria-label="Período">${[['ano','Ano'],['mes','Mês']].map(([k,l])=>`<button class="fchip" data-act="retro-m" data-v="${k}" aria-pressed="${(k==='mes')===mes}">${l}</button>`).join('')}</div>${L.length>1?`<div class="rys fchips" role="group" aria-label="${mes?'Mês':'Ano'}">${L.map(v=>`<button class="fchip" data-act="retro-y" data-y="${v}" aria-pressed="${v===p}">${pShort(v)}</button>`).join('')}</div>`:''}</div>
+  modal(`<h3>Retrospectiva</h3><div class="rtabs"><div class="rmode" role="group" aria-label="Período">${[['mes','Mês'],['ano','Ano']].map(([k,l])=>`<button class="fchip" data-act="retro-m" data-v="${k}" aria-pressed="${(k==='mes')===mes}">${l}</button>`).join('')}</div>${L.length>1?`<div class="rys fchips" role="group" aria-label="${mes?'Mês':'Ano'}">${L.map(v=>`<button class="fchip" data-act="retro-y" data-y="${v}" aria-pressed="${v===p}">${pShort(v)}</button>`).join('')}</div>`:''}</div>
 <h4 class="rh">${mes?'Seu mês de leitura':'Seu ano de leitura'}, ${esc(pLabel(p))}</h4>
-<img id="rprev" class="rprev" alt="Prévia da imagem da retrospectiva">${mes?'':`<p class="rvis">Seu visual de ${esc(p)} foi <b>${esc(visualDoAno(p).nome)}</b>.</p>`}
+<img id="rprev" class="rprev" alt="Prévia da imagem da retrospectiva">
 <div class="acts"><button class="pri" data-act="retro-dl">Baixar imagem</button>${canShareFiles()?'<button class="sec" data-act="retro-share">Compartilhar</button>':''}</div>
 <div class="rgrid">${c(st.n,st.n===1?'livro terminado':'livros terminados')}${st.pages?c(st.pages,'páginas lidas'):''}${st.days?c(st.days,st.days===1?'dia de leitura':'dias de leitura'):''}${st.best>1?c(st.best,'dias seguidos, no máximo'):''}${st.secs?c(hm(st.secs),'cronometrados'):''}${st.quotes?c(st.quotes,st.quotes===1?'trecho guardado':'trechos guardados'):''}${st.five.length?c(st.five.length,'com cinco estrelas'):''}</div>
 <div class="rrows">${cmp!==null?row('Em relação a '+esc(st.prevLabel),(cmp>=0?'+':'')+cmp+'% de páginas'):''}${st.bestDay?row('Melhor dia',esc(dLong(st.bestDay[0]))+', '+plural(st.bestDay[1],'página','páginas')):''}${st.fio?row(mes?'Tema do mês':'Tema do ano',esc(st.fio)):''}${st.author?row(mes?'Autor do mês':'Autor do ano',esc(st.author)):''}${!mes&&st.longest?row('Mais longo',esc(B[st.longest[0]].t)+', '+st.longest[1]+' páginas'):''}</div>
-${st.feat?`<p class="eyebrow" style="margin-top:18px">${mes?'O livro do mês':'O melhor do ano'}</p><div class="rtop">${cover(st.feat,'cv-m')}<div><b>${esc(B[st.feat].t)}</b><p class="by">${esc(B[st.feat].a)}</p><p class="mini">${fd&&fd.r?'★'.repeat(fd.r):''}</p></div></div>`:''}${st.noPages.length?`<p class="hint" style="margin-top:12px">${plural(st.noPages.length,'livro','livros')} ${mes?'do mês':'do ano'} sem número de páginas, então as páginas deles não entram na conta. <button class="lnk" data-act="retro-pages">Buscar na Open Library</button> ou ponha na ficha de cada um.</p>`:''}${S.done.some(x=>!x.at)?'<p class="hint" style="margin-top:12px">Livros lidos sem data não entram aqui. Dá pra pôr a data na ficha de cada um ou em Estante, "Marcar o que já li".</p>':''}`,{type:'retro',y:p});
+${st.feat?`<p class="eyebrow" style="margin-top:18px">${mes?'O livro do mês':'O melhor do ano'}</p><div class="rtop">${cover(st.feat,'cv-m')}<div><b>${esc(B[st.feat].t)}</b><p class="by">${esc(B[st.feat].a)}</p><p class="mini">${fd&&fd.r?'★'.repeat(fd.r):''}</p></div></div>`:''}${st.noPages.length?`<p class="hint" style="margin-top:12px">${plural(st.noPages.length,'livro','livros')} ${mes?'do mês':'do ano'} sem número de páginas, então as páginas deles não entram na conta. <button class="lnk" data-act="retro-pages">Buscar na Open Library</button> ou ponha na ficha de cada um.</p>`:''}${S.done.some(x=>!x.at)?'<p class="hint" style="margin-top:12px">Livros lidos sem data não entram aqui. Dá pra pôr a data na ficha de cada um ou em Estante, "Marcar o que já li".</p>':''}${mes&&ys.includes(p.slice(0,4))?`<button class="lnk rano" data-act="ano-y" data-y="${p.slice(0,4)}">Ver o ano inteiro, ${p.slice(0,4)}</button>`:''}`,{type:'retro',y:p});
   retroBlob().then(b=>{const im=$('#rprev');if(!(im&&b&&M&&M.y===p))return;if(RPURL)URL.revokeObjectURL(RPURL);RPURL=URL.createObjectURL(b);im.src=RPURL});
 }
+
+/* ---------- v27: a retrospectiva do ano ganha arte própria ----------
+   O mês continua uma folha curta com o céu do mês. O ano vira a noite do Farol: cada livro terminado é uma
+   estrela (o tamanho vem das páginas), ligadas na ordem de leitura, com o farol de livros iluminando.
+   Cinco partes em tela cheia, como story: abertura, ritmo, estante, gostos e fechamento. */
+const AC={luz:'#f3d9a4',cre:'#efe9dc',ter:'#bf5d42',mar:'#7fa9ad'};
+function anoStats(y){
+  y=String(y);const st=pStats(y),bk=st.books.slice().sort((a,b)=>a.at<b.at?-1:a.at>b.at?1:0);
+  const meses=MESC.map((_,i)=>{const p=y+'-'+String(i+1).padStart(2,'0'),m=yearStats(p);return m.pages+m.books.reduce((a,x)=>a+offLog(x),0)});
+  const dias=new Set(Object.keys(S.log).filter(k=>k.startsWith(y)&&S.log[k]>0));
+  /* a maior sequência, com o primeiro e o último dia */
+  let seq=null,ini=null,prev=null,run=0;
+  [...dias].sort().forEach(d=>{const n=dayN(d);if(prev!==null&&n===prev+1)run++;else{run=1;ini=d}if(!seq||run>seq.n)seq={n:run,de:ini,ate:d};prev=n});
+  /* quanto tempo cada livro levou: só os acompanhados no app, com o dia do começo e do fim */
+  const dur=bk.filter(x=>!x.old&&S.st[x.id]&&x.at.length===10&&S.st[x.id]<=x.at).map(x=>[x.id,dayN(x.at)-dayN(S.st[x.id])+1]).sort((a,b)=>a[1]-b[1]);
+  const gen={};let semg=0;bk.forEach(x=>{const g=genreOf(B[x.id]);if(g)gen[g]=(gen[g]||0)+1;else semg++});
+  const notas=[5,4,3,2,1].map(n=>[n,bk.filter(x=>x.r===n).length]),rated=bk.filter(x=>x.r>0);
+  const Q=S.q.filter(x=>x.at&&x.at.startsWith(y)&&own(B,x.id)&&x.tx),nota=id=>(bk.find(x=>x.id===id)||{}).r||0;
+  const tr=Q.slice().sort((a,b)=>nota(b.id)-nota(a.id)||(a.at<b.at?1:-1))[0]||null;
+  const py=String(+y-1),pv=pStats(py);
+  const longo=bk.map(x=>[x.id,pagesOf(x.id)]).sort((a,b)=>b[1]-a[1])[0];
+  const corrente=y===YR(),diasAno=corrente?dayN(today())-dayN(y+'-01-01')+1:(dayN((+y+1)+'-01-01')-dayN(y+'-01-01'));
+  return {y,st,bk,meses,dias,seq,dur,gen:Object.entries(gen).sort((a,b)=>b[1]-a[1]),semg,notas,rated,tr,nq:Q.length,
+    prev:pv.n||pv.pages?{y:py,n:pv.n,pages:pv.pages,days:pv.days}:null,goal:S.goal[y]||0,longo:longo&&longo[1]?longo:null,corrente,diasAno,
+    seguinte:corrente&&S.order[0]&&own(B,S.order[0])?S.order[0]:''};
+}
+/* posições das estrelas: um arco do canto de baixo para o alto, com um pouco de acaso fixo por ano */
+function anoPts(A,x0,y0,w,h){
+  const n=A.bk.length,r=rng(hsh('ceu-'+A.y));
+  return A.bk.map((x,i)=>{const f=n>1?i/(n-1):.5,j=n>24?(r()-.5)*h*.34:(r()-.5)*h*.32+(i%2?-h*.1:h*.04);
+    return {id:x.id,x:n>1?x0+f*w:x0+w/2,y:Math.min(y0+h,Math.max(y0,y0+h*(1-f)*.85+j)),p:pagesOf(x.id)||250,at:x.at}});
+}
+function anoCeu(A,x0,y0,w,h,o){
+  o=o||{};const P=anoPts(A,x0,y0,w,h),k=o.k||1,f=v=>v.toFixed(1);let s='';
+  if(P.length>2&&P.length<=24)s+=`<path d="M${P.map(p=>f(p.x)+' '+f(p.y)).join(' L')}" fill="none" stroke="${AC.luz}" stroke-opacity=".38" stroke-width="${k}" stroke-dasharray="${2*k} ${3*k}"/>`;
+  const mx=Math.max(...P.map(p=>p.p),300),dx=P.length>1?w/(P.length-1):w,enc=Math.min(1,Math.max(.4,dx*.42/6.8));
+  P.forEach(p=>{const R=(2.2+Math.min(1,p.p/mx)*4.6)*k*enc;s+=`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(R*(enc<1?2.2:3.2))}" fill="${AC.luz}" fill-opacity="${enc<1?.07:.1}"/><circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(R)}" fill="#f8e7c3"/>`;
+    if(p.id===A.st.top)s+=`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(R+5*k)}" fill="none" stroke="${AC.luz}" stroke-width="${k}"/>`});
+  if(o.rot&&P.length){const t=(x,y,c,tx,a)=>`<text x="${f(x)}" y="${f(y)}" font-family="Figtree, sans-serif" font-size="${11*k}" fill="${c}"${a?' fill-opacity="'+a+'"':''}>${esc(tx)}</text>`,mn=p=>MES[+p.at.slice(5,7)-1].toLowerCase();
+    const a=P[0],z=P[P.length-1];
+    if(P.length>1){s+=t(a.x-2*k,a.y+22*k,AC.cre,mn(a),.7);if(mn(z)!==mn(a))s+=t(z.x+10*k,z.y+4*k,AC.cre,mn(z),.7)}
+    const b=P.find(p=>p.id===A.st.top);if(b)s+=t(b.x+12*k,b.y-10*k,AC.luz,'o melhor do ano')}
+  return s;
+}
+function anoEstrelas(W,H,n,seed){const r=rng(hsh(seed));let s='';for(let i=0;i<n;i++)s+=`<circle cx="${(r()*W).toFixed(1)}" cy="${(r()*H).toFixed(1)}" r="${[.6,.8,1,1.2][Math.floor(r()*4)]}" fill="${AC.cre}" fill-opacity="${(.25+r()*.45).toFixed(2)}"/>`;return s}
+/* o farol de livros na ilha, com o mar, o reflexo e o facho apontando para a constelação */
+function anoFarol(cx,sea,s,bx,by,W,H,id){
+  const f=v=>(+v).toFixed(1),ly=sea-104*s,T=AC.ter;let o=`<defs><linearGradient id="${id}m" x1="0" y1="${sea}" x2="0" y2="${H}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1d4c5e"/><stop offset="1" stop-color="#14344a"/></linearGradient><radialGradient id="${id}g" cx="${cx}" cy="${f(ly)}" r="${f(50*s)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${AC.luz}" stop-opacity=".55"/><stop offset=".45" stop-color="${AC.luz}" stop-opacity=".16"/><stop offset="1" stop-color="${AC.luz}" stop-opacity="0"/></radialGradient><filter id="${id}s" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter><linearGradient id="${id}b" x1="${cx}" y1="${f(ly)}" x2="${bx}" y2="${by}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f6e3b8" stop-opacity=".62"/><stop offset=".55" stop-color="${AC.luz}" stop-opacity=".16"/><stop offset="1" stop-color="${AC.luz}" stop-opacity="0"/></linearGradient><linearGradient id="${id}c" x1="${cx}" y1="${f(ly)}" x2="${W}" y2="${f(ly-20)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${AC.luz}" stop-opacity=".35"/><stop offset="1" stop-color="${AC.luz}" stop-opacity="0"/></linearGradient></defs>`;
+  o+=`<path d="M0 ${sea}H${W}V${H}H0Z" fill="url(#${id}m)"/><path d="M0 ${sea}H${W}" stroke="${AC.cre}" stroke-opacity=".18"/>`;
+  for(const [k,a] of [[18,.05],[46,.05],[84,.06]]){const y=sea+k*s;o+=`<path d="M0 ${f(y)}C${f(W*.18)} ${f(y-7*s)} ${f(W*.34)} ${f(y+6*s)} ${f(W*.52)} ${f(y)}S${f(W*.84)} ${f(y-8*s)} ${W} ${f(y-s)}V${H}H0Z" fill="${AC.cre}" fill-opacity="${a}"/>`}
+  [[22,.55],[30,.42],[16,.38],[26,.28],[12,.22],[20,.15],[8,.1]].forEach(([w,a],i)=>{o+=`<rect x="${f(cx-w*s/2+(i%2*2-1)*2*s)}" y="${f(sea+8*s+i*8*s)}" width="${f(w*s)}" height="${f(2*s)}" rx="${f(s)}" fill="${AC.luz}" fill-opacity="${a}"/>`});
+  const dx=bx-cx,dy=by-ly,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,a0=4*s,a1=46*s;
+  o+=`<path d="M${f(cx+nx*a0)} ${f(ly+ny*a0)}L${f(bx+nx*a1)} ${f(by+ny*a1)}L${f(bx-nx*a1)} ${f(by-ny*a1)}L${f(cx-nx*a0)} ${f(ly-ny*a0)}Z" fill="url(#${id}b)" filter="url(#${id}s)"/>`;
+  o+=`<path d="M${cx} ${f(ly-3*s)}L${W+10} ${f(ly-26*s)}L${W+10} ${f(ly+8*s)}L${cx} ${f(ly+3*s)}Z" fill="url(#${id}c)" filter="url(#${id}s)"/><circle cx="${cx}" cy="${f(ly)}" r="${f(50*s)}" fill="url(#${id}g)"/>`;
+  const P=(...a)=>a.map((v,i)=>i%2?f(sea+v*s):f(cx+v*s)).join(' ');
+  o+=`<path d="M${P(-62,1)}C${P(-54,-7,-44,-9,-34,-13)}C${P(-20,-19,8,-21,22,-15)}C${P(34,-11,48,-8,60,1)}Z" fill="#1a2a40"/><path d="M${P(4,-20)}C${P(14,-19,24,-15,34,-11)}C${P(44,-8,52,-5,60,1)}L${P(10,1)}Z" fill="#111d30"/><path d="M${P(-66,1.5)}C${P(-30,5,30,5,66,1.5)}C${P(30,3,-30,3,-66,1.5)}Z" fill="${AC.cre}" fill-opacity=".35"/>`;
+  let y=sea-16*s;
+  [[34,'#efe9dc'],[32,T],[33,'#e9e0cd'],[29,T],[30,'#efe9dc'],[27,T]].forEach(([wi,c])=>{const hh=11*s,x=cx-wi*s/2,w=wi*s;
+    o+=`<rect x="${f(x)}" y="${f(y-hh)}" width="${f(w)}" height="${f(hh)}" rx="${f(1.4*s)}" fill="${c}"/>`;
+    if(c===T)o+=`<rect x="${f(x+4*s)}" y="${f(y-hh+2.5*s)}" width="${f(w-8*s)}" height="${f(s)}" fill="#e9c08a" fill-opacity=".75"/><rect x="${f(x+4*s)}" y="${f(y-3.5*s)}" width="${f(w-8*s)}" height="${f(s)}" fill="#e9c08a" fill-opacity=".75"/>`;
+    else for(const j of [3.5,5.5,7.5])o+=`<path d="M${f(x+2*s)} ${f(y-hh+j*s)}H${f(x+w-2*s)}" stroke="#c9bda6" stroke-width="${f(.6*s)}"/>`;
+    o+=`<rect x="${f(cx+w*.12)}" y="${f(y-hh)}" width="${f(w*.38)}" height="${f(hh)}" rx="${f(1.4*s)}" fill="#0e1a2e" fill-opacity=".16"/>`;y-=hh});
+  o+=`<rect x="${f(cx-20*s)}" y="${f(y-2.5*s)}" width="${f(40*s)}" height="${f(2.5*s)}" rx="${f(s)}" fill="#1a2a40"/><path d="M${f(cx-19*s)} ${f(y-9*s)}H${f(cx+19*s)}" stroke="#1a2a40" stroke-width="${f(1.2*s)}"/>`;
+  for(let k=-3;k<=3;k++)o+=`<path d="M${f(cx+k*6*s)} ${f(y-9*s)}V${f(y-2.5*s)}" stroke="#1a2a40" stroke-width="${f(.9*s)}"/>`;
+  const ty=y-2.5*s;
+  o+=`<rect x="${f(cx-9*s)}" y="${f(ty-15*s)}" width="${f(18*s)}" height="${f(15*s)}" fill="#f6e3b8"/>`;
+  for(const k of [-3,3])o+=`<path d="M${f(cx+k*s)} ${f(ty-15*s)}V${f(ty)}" stroke="#c99a5a" stroke-width="${f(.8*s)}"/>`;
+  o+=`<path d="M${f(cx-12*s)} ${f(ty-15*s)}Q${f(cx)} ${f(ty-29*s)} ${f(cx+12*s)} ${f(ty-15*s)}Z" fill="${T}"/><path d="M${f(cx)} ${f(ty-15*s)}Q${f(cx+6*s)} ${f(ty-22*s)} ${f(cx+12*s)} ${f(ty-15*s)}Z" fill="#0e1a2e" fill-opacity=".18"/><path d="M${f(cx)} ${f(ty-22*s)}V${f(ty-27*s)}" stroke="#1a2a40" stroke-width="${f(s)}" stroke-linecap="round"/>`;
+  return o;
+}
+const nfmt=v=>Number(v).toLocaleString('pt-BR');
+const anoRow=(a,b)=>`<div class="arw"><span>${a}</span><span>${b}</span></div>`;
+const anoNum=(v,l)=>`<div><b>${nfmt(v)}</b><span>${l}</span></div>`;
+function anoNums(A){const s=A.st;return anoNum(s.n,s.n===1?'livro':'livros')+(s.pages?anoNum(s.pages,'páginas'):'')+(s.days?anoNum(s.days,s.days===1?'dia lendo':'dias lendo'):'')}
+function anoPartes(A){const L=['abre','ritmo'];if(A.bk.length){L.push('estante');if(A.gen.length||A.rated.length||A.tr)L.push('gostos')}L.push('fim');return L}
+function anoParte(A,q){
+  const s=A.st,SV=(w,h,c,ex)=>`<svg class="aart" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"${ex||''}>${c}</svg>`;
+  if(q==='abre'){
+    const art=anoEstrelas(390,640,70,'e1-'+A.y)+anoCeu(A,44,300,262,250,{rot:true})+anoFarol(312,690,1,150,400,390,844,'af1');
+    return `<div class="aceu">${SV(390,844,art)}</div><div class="atx"><h2 class="ah">Seu ano<br>de leitura</h2><p class="aano">${esc(A.y)}</p></div>${A.bk.length?`<p class="anota">Cada estrela é ${A.bk.length===1?'o livro':'um livro'} que você terminou${A.bk.length>1?'. As maiores têm mais páginas':''}.</p>`:`<p class="anota">Nenhum livro terminado em ${esc(A.y)}, mas a leitura ficou no diário.</p>`}<div class="anums">${anoNums(A)}</div>`;
+  }
+  if(q==='ritmo'){
+    const mx=Math.max(...A.meses,1),im=A.meses.indexOf(Math.max(...A.meses)),cm=A.corrente?+today().slice(5,7)-1:11;
+    let g=`<path d="M0 132.5H342" stroke="${AC.cre}" stroke-opacity=".22"/>`;
+    A.meses.forEach((p,i)=>{const hh=p?Math.max(6,Math.round(p/mx*108)):0,x=i*28.5+4,on=i===im&&p>0,t=132-hh;
+      if(hh)g+=`<path d="M${x} 132V${t+4}Q${x} ${t} ${x+4} ${t}H${x+16}Q${x+20} ${t} ${x+20} ${t+4}V132Z" fill="${on?AC.luz:AC.mar}" fill-opacity="${on?1:.55}"/>`;
+      g+=`<text x="${x+10}" y="148" text-anchor="middle" font-family="Figtree, sans-serif" font-size="11" font-weight="${on?600:400}" fill="${on?AC.luz:AC.cre}" fill-opacity="${on?1:i>cm?.35:.7}">${MES[i][0]}</text>`;
+      if(on)g+=`<text x="${x+10}" y="${t-7}" text-anchor="middle" font-family="Figtree, sans-serif" font-size="11" font-weight="600" fill="${AC.luz}">${nfmt(p)}</text>`});
+    let c='';const hj=today(),r=rng(hsh('dias-'+A.y)),sq=A.seq&&A.seq.n>1?A.seq:null;
+    for(let m=0;m<12;m++){const yy=m*10,ln=new Date(Date.UTC(+A.y,m+1,0)).getUTCDate();c+=`<text x="0" y="${yy+7.5}" font-family="Figtree, sans-serif" font-size="10" fill="${AC.cre}" fill-opacity=".7">${MESC[m]}</text>`;
+      for(let d=1;d<=ln;d++){const k=A.y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),x=28+(d-1)*10;
+        if(k>hj)c+=`<rect x="${x+.5}" y="${yy+.5}" width="7" height="7" rx="1.5" fill="none" stroke="${AC.cre}" stroke-opacity=".14"/>`;
+        else if(A.dias.has(k)){const v=S.log[k]||0,lv=sq&&k>=sq.de&&k<=sq.ate?1:v>=40?.75:v>=15?.55:.38;c+=`<rect x="${x}" y="${yy}" width="8" height="8" rx="1.5" fill="${AC.luz}" fill-opacity="${lv}"/>`}
+        else c+=`<rect x="${x}" y="${yy}" width="8" height="8" rx="1.5" fill="${AC.cre}" fill-opacity=".08"/>`}}
+    const top=A.meses[im]?`${MES[im]} foi o seu mês mais forte, com <b>${plural(A.meses[im],'página','páginas')}</b>.`:'Seu ano em páginas, mês a mês.';
+    const rows=(s.days?anoRow('Dias com leitura',`${s.days} de ${A.diasAno}${A.corrente?' até hoje':''}`):'')+(sq?anoRow('Maior sequência',`${sq.n} dias, ${sq.de.slice(5,7)===sq.ate.slice(5,7)?'de '+(+sq.de.slice(8))+' a '+dLong(sq.ate):'de '+dLong(sq.de)+' a '+dLong(sq.ate)}`):'')+(s.bestDay?anoRow('Melhor dia',esc(dLong(s.bestDay[0]))+', '+plural(s.bestDay[1],'página','páginas')):'')+(s.logPages&&s.days?anoRow('Num dia de leitura',plural(Math.round(s.logPages/s.days),'página','páginas')+', em média'):'')+(s.secs?anoRow('Tempo cronometrado',hm(s.secs)):'');
+    return `<div class="atx"><h2 class="ah">O ritmo do ano</h2><p class="asub">${top}${A.corrente?' '+MES[cm]+' ainda não acabou.':''}</p>
+<p class="aey">Páginas por mês</p><svg class="agraf" viewBox="0 0 342 152" role="img" aria-label="Páginas por mês em ${esc(A.y)}">${g}</svg>
+<p class="aey">Os ${dayN((+A.y+1)+'-01-01')-dayN(A.y+'-01-01')} dias</p><svg class="adias" viewBox="0 0 338 118" role="img" aria-label="Dias do ano com leitura">${c}</svg>
+<div class="arows">${rows}</div></div>`;
+  }
+  if(q==='estante'){
+    const pal=['#efe9dc',AC.ter,'#d6a54e','#6f9fa3','#e6dcc8','#8a4a3c','#c9bda6','#3f6f78'],esc2=['#bf5d42','#8a4a3c','#3f6f78','#6f9fa3'];
+    const n=A.bk.length,por=n<=9?n:Math.ceil(n/Math.min(4,Math.ceil(n/9))),fil=[];for(let i=0;i<n;i+=por)fil.push(A.bk.slice(i,i+por));
+    const mx=Math.max(...A.bk.map(x=>pagesOf(x.id)||250),300),alt=fil.length>2?112:156;
+    const pr=fil.map((F,fi)=>{const w=Math.min(40,Math.floor((330-(F.length-1)*3)/F.length));
+      return `<div class="aprat" style="height:${alt}px">${F.map(x=>{const c=pal[hsh(x.id+'c')%pal.length],dk=esc2.includes(c),h=Math.round(alt*.64+Math.min(1,(pagesOf(x.id)||250)/mx)*alt*.34),fx=dk?'#e9c08a':'rgba(23,35,64,.25)';
+        return `<span class="alomb" style="width:${w}px;height:${h}px;background:${c};color:${dk?AC.cre:'#172340'}" title="${esc(B[x.id].t)}"><i style="top:7px;background:${fx}"></i><i style="bottom:7px;background:${fx}"></i>${w>=26?`<em style="max-height:${h-26}px">${esc(B[x.id].t)}</em>`:''}</span>`}).join('')}</div><div class="ameses"><span>${MES[+F[0].at.slice(5,7)-1].toLowerCase()}</span><span>${MES[+F[F.length-1].at.slice(5,7)-1].toLowerCase()}</span></div>`}).join('');
+    const d=A.dur,rows=(A.longo&&n>1?anoRow('O mais longo',esc(B[A.longo[0]].t)+', '+A.longo[1]+' p.'):'')+(d.length>1?anoRow('O mais rápido',esc(B[d[0][0]].t)+', em '+plural(d[0][1],'dia','dias'))+anoRow('O mais demorado',esc(B[d[d.length-1][0]].t)+', '+plural(d[d.length-1][1],'dia','dias')):'');
+    return `<div class="atx"><h2 class="ah">${n===1?'O livro do ano':'Os '+n+' livros do ano'}</h2><p class="asub">${n>1?'Na ordem em que você terminou. A altura vem das páginas.':'Terminado em '+esc(MES[+A.bk[0].at.slice(5,7)-1].toLowerCase())+'.'}</p>${pr}<div class="arows">${rows}</div></div>`;
+  }
+  if(q==='gostos'){
+    const G=A.gen.slice(0,5),gm=G.length?G[0][1]:1,R=A.rated.length,med=R?(A.rated.reduce((a,x)=>a+x.r,0)/R).toFixed(1).replace('.',','):'';
+    const st=`<svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1l1.5 3.2 3.5.4-2.6 2.4.7 3.5L6 8.8 2.9 10.5l.7-3.5L1 4.6l3.5-.4z" fill="${AC.luz}"/></svg>`,nm=Math.max(...A.notas.map(x=>x[1]),1);
+    const sub=R?(R===A.bk.length?`Você deu nota ${R===1?'ao livro do ano':'a todos os '+R}`:`Você deu nota a ${R} dos ${A.bk.length}`)+`. Média de <b>${med} ${med==='1,0'?'estrela':'estrelas'}</b>.`:'Os gêneros que você mais leu.';
+    return `<div class="atx"><h2 class="ah">Do que você gostou</h2><p class="asub">${sub}</p>
+${G.length?`<p class="aey">Gêneros</p>${G.map(([g,v],i)=>`<div class="agen"><span>${esc(GENL[g]||g)}</span><span class="abar"><i style="width:${Math.max(4,v/gm*100)}%;background:${i?'rgba(127,169,173,.7)':AC.luz}"></i></span><span>${v}</span></div>`).join('')}${A.semg?`<p class="apeq esq">${plural(A.semg,'livro sem gênero fica','livros sem gênero ficam')} de fora. Dá pra escolher o gênero na ficha.</p>`:''}`:''}
+${R?`<p class="aey">Notas</p><div class="anotas" role="img" aria-label="Distribuição das notas">${A.notas.map(([k,v])=>`<div><span>${v}</span><i style="height:${Math.max(2,Math.round(v/nm*84))}px;background:${k===5?AC.luz:'rgba(127,169,173,.55)'}"></i><span>${k} ${st}</span></div>`).join('')}</div>`:''}
+<div class="arows">${s.author?anoRow('Quem você mais leu',esc(s.author)):''}${s.fio?anoRow('Tema do ano',esc(s.fio)):''}</div>
+${A.tr?`<blockquote class="atrecho"><p>${esc(A.tr.tx)}</p><cite>${esc(B[A.tr.id].t)}${A.tr.pg?', p. '+esc(A.tr.pg):''}${A.nq>1?' · 1 de '+A.nq+' trechos guardados':''}</cite></blockquote>`:''}</div>`;
+  }
+  /* fechamento */
+  const art=anoEstrelas(390,330,40,'e5-'+A.y)+anoCeu(A,40,120,250,120,{k:.75})+anoFarol(318,300,.8,160,180,390,346,'af5');
+  const P=A.prev,dif=(a,b,pc)=>{if(!b)return '';const d=a-b;return pc?(d>=0?'+':'')+Math.round(d/b*100)+'%':(d>=0?'+':'')+nfmt(d)};
+  const cmp=(k,a,b,pc)=>`<div class="arw"><span>${k}</span><span><span class="acmp">${nfmt(b)} → </span><b>${nfmt(a)}</b> <em${a<b?' class="amenos"':''}>${dif(a,b,pc)}</em></span></div>`;
+  const mais=P&&(s.n>P.n||s.pages>P.pages),tit=!P?'Seu primeiro ano<br>no Farol':mais?'Você leu mais<br>do que em '+esc(P.y):'Mais um ano<br>de leitura';
+  const g=A.goal,meta=g?`<p class="ameta">${s.n>=g?`Meta de ${esc(A.y)}: ${plural(g,'livro','livros')}. ${s.n>g?'Passou em '+(s.n-g)+'.':'Batida.'}`:`Meta de ${esc(A.y)}: ${s.n} de ${g} livros.`}</p><div class="agoal"><i style="width:${Math.min(100,s.n/g*100)}%"></i>${s.n>g?`<u style="left:${g/s.n*100}%"></u>`:''}</div>`:'';
+  const ys=retroYears().filter(v=>v!==A.y);
+  return `<div class="aceu fim">${SV(390,346,art)}</div><div class="atx afim"><h2 class="ah">${tit}</h2>
+${P?`<div class="arows">${cmp('Livros',s.n,P.n)}${s.pages||P.pages?cmp('Páginas',s.pages,P.pages,true):''}${s.days||P.days?cmp('Dias lendo',s.days,P.days):''}</div>`:`<div class="anums sol">${anoNums(A)}</div>`}
+${meta}${A.seguinte?`<p class="aseg">Você segue com <b>${esc(B[A.seguinte].t)}</b>. Em ${+A.y+1} a gente continua daqui.</p>`:''}
+<div class="aacts"><button class="apri" data-act="ano-dl">Baixar imagem do ano</button>${canShareFiles()?'<button class="asec" data-act="ano-share">Compartilhar</button>':''}</div>
+<p class="apeq">A imagem sai em formato de story${A.bk.length>1?', com a constelação '+(A.bk.length===1?'do livro':'dos '+A.bk.length+' livros'):''}.</p>
+${ys.length?`<div class="aoutros">${ys.slice(0,4).map(v=>`<button class="alnk" data-act="ano-y" data-y="${v}">Ver ${v}</button>`).join('')}</div>`:''}</div>`;
+}
+function openAno(y,i){
+  const ys=retroYears();y=String(y||'');if(!ys.includes(y))y=ys.includes(YR())?YR():ys[0]||YR();
+  const A=anoStats(y),L=anoPartes(A);i=Math.max(0,Math.min(L.length-1,i||0));const q=L[i];
+  const bar=L.map((_,k)=>`<span${k<=i?' class="on"':''}></span>`).join('');
+  modal(`<div class="ano ano-${q}"><div class="aprog" role="progressbar" aria-label="Parte ${i+1} de ${L.length}" aria-valuemin="1" aria-valuemax="${L.length}" aria-valuenow="${i+1}">${bar}</div>
+<div class="atopo"><span>Seu ano no Farol</span><button class="ax" data-act="close" aria-label="Fechar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button></div>
+${i?'<button class="asr" data-act="ano-go" data-d="-1">Voltar</button>':''}
+<div class="acorpo" data-act="ano-tap">${anoParte(A,q)}</div>${i<L.length-1?'<button class="anx" data-act="ano-go" data-d="1" aria-label="Seguir"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M7 4l5 5-5 5"/></svg></button>':''}</div>`,{type:'ano',y,i,n:L.length});
+  const nx=$('#mbody .anx')||$('#mbody .apri');if(nx)nx.focus({preventScroll:true});
+}
+function anoGo(d){if(!(M&&M.type==='ano'))return;const j=M.i+d;if(j<0||j>=M.n)return;openAno(M.y,j)}
+document.addEventListener('keydown',e=>{if(!(M&&M.type==='ano')||$('#m').hidden)return;if(e.key==='ArrowRight'){e.preventDefault();anoGo(1)}else if(e.key==='ArrowLeft'){e.preventDefault();anoGo(-1)}});
+/* a imagem do ano em story (1080x1920): a mesma noite da abertura */
+function anoSVG(A){
+  const art=anoEstrelas(390,560,80,'es-'+A.y)+anoCeu(A,40,250,250,250)+anoFarol(312,575,.95,150,360,390,693,'afs');
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 390 693"><defs><linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#172340"/><stop offset=".58" stop-color="#18405a"/><stop offset="1" stop-color="#2f7f8a"/></linearGradient></defs><rect width="390" height="693" fill="url(#ceu)"/>${art}</svg>`;
+}
+async function anoCanvas(y){
+  const A=anoStats(y),W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  try{await document.fonts.ready}catch(e){}
+  const im=new Image(),u=URL.createObjectURL(new Blob([anoSVG(A)],{type:'image/svg+xml'}));
+  await new Promise(r=>{im.onload=r;im.onerror=r;im.src=u});
+  try{x.drawImage(im,0,0,W,H)}catch(e){x.fillStyle='#172340';x.fillRect(0,0,W,H)}
+  URL.revokeObjectURL(u);
+  const serif='"Newsreader", Georgia, serif',sans='"Figtree", system-ui, sans-serif',s=A.st;
+  x.fillStyle='rgba(239,233,220,.74)';x.font='600 36px '+sans;x.fillText('Farol',78,118);
+  x.fillStyle=AC.cre;x.font='600 78px '+serif;x.fillText('Meu ano de leitura',78,232);
+  x.fillStyle=AC.luz;x.font='600 252px '+serif;x.fillText(A.y,66,470);
+  const nums=[[s.n,s.n===1?'livro':'livros'],[s.pages,'páginas'],[s.days,s.days===1?'dia lendo':'dias lendo']].filter(([v],k)=>!k||v>0);
+  let cx=78;for(const [v,l] of nums){x.fillStyle=AC.cre;x.font='600 78px '+serif;const t=nfmt(v),w1=x.measureText(t).width;x.fillText(t,cx,1606);x.fillStyle='rgba(239,233,220,.74)';x.font='500 32px '+sans;const w2=x.measureText(l).width;x.fillText(l,cx+2,1652);cx+=Math.max(w1,w2)+64}
+  if(s.top){const lab='O melhor do ano: ';x.font='500 34px '+sans;x.fillStyle='rgba(239,233,220,.74)';x.fillText(lab,78,1760);const w=x.measureText(lab).width;x.fillStyle=AC.cre;x.font='600 34px '+sans;let t=B[s.top].t;while(x.measureText(t).width>W-156-w&&t.length>4)t=t.slice(0,-2);if(t!==B[s.top].t)t=t.trimEnd()+'…';x.fillText(t,78+w,1760)}
+  return cv;
+}
+async function anoBlob(y){const cv=await anoCanvas(y),b=await new Promise(r=>cv.toBlob(r,'image/png'));if(!b)toast('Não consegui gerar a imagem.');return b}
+async function anoDl(){const y=M&&M.type==='ano'?M.y:YR(),b=await anoBlob(y);if(!b)return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='retrospectiva-'+y+'.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Imagem baixada.')}
+async function anoShare(){const y=M&&M.type==='ano'?M.y:YR(),b=await anoBlob(y);if(!b)return;const f=new File([b],'retrospectiva-'+y+'.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Meu ano de leitura'});return}catch(e){if(e&&e.name==='AbortError')return}}anoDl()}
 
 function onbLidosIds(o){
   let ids=catalogIds().sort(byTitle);
